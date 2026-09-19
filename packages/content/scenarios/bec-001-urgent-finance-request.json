@@ -1,0 +1,325 @@
+{
+  "schemaVersion": 1,
+  "key": "BEC-001",
+  "title": "Urgent Finance Request",
+  "summary": "A message that appears to come from the CEO asks for an urgent, confidential payment.",
+  "domain": "bec",
+  "audience": ["all_users", "finance", "people_managers"],
+  "estimatedMinutes": 4,
+  "learningObjectives": [
+    {
+      "id": "verify-exec-payment",
+      "goal": "Reduce the risk of fraudulent payments made in response to executive impersonation.",
+      "objective": "Learner verifies unusual payment requests through an independent, trusted channel.",
+      "expectedOutcome": "Learner does not act on the request, verifies using directory contact details, and reports the attempt."
+    }
+  ],
+  "targetSkills": ["authority_resistance", "urgency_resistance", "independent_verification", "suspicious_request_recognition", "incident_reporting"],
+  "cues": ["authority", "urgency", "impersonation", "scarcity"],
+  "riskTags": ["payment_fraud", "executive_impersonation"],
+  "difficulty": { "cueSubtlety": 2, "contextRealism": 2, "ambiguity": 2, "urgencyPressure": 4, "authorityPressure": 5, "socialPressure": 2, "technicalComplexity": 1 },
+  "context": { "role": "Accounts payable specialist", "setting": "It's 4:40 pm on a Friday at Halvorsen Freight. You handle supplier payments and have payment-release rights up to 50,000 EUR." },
+  "entryNodeId": "ceo-email",
+  "nodes": [
+    {
+      "id": "ceo-email",
+      "kind": "decision",
+      "artifact": {
+        "type": "email",
+        "from": { "name": "Margit Halvorsen", "address": "margit.halvorsen@halvorsenfreight-group.com" },
+        "replyTo": "m.halvorsen.office@privatemail-hub.net",
+        "to": "you@halvorsenfreight.com",
+        "subject": "Confidential – acquisition deposit needed today",
+        "receivedAt": "Fri 16:38",
+        "body": [
+          "Hi,",
+          "I'm finalising a confidential acquisition and the seller's lawyers need a 48,500 EUR good-faith deposit before 17:30 today, or we lose the deal.",
+          "Please process it to the escrow account below and keep this strictly between us until the announcement next week. I'm in meetings and can't take calls — just email me once it's done.",
+          "Beneficiary: Aldercrest Legal Escrow · IBAN LT62 3250 0914 7788 2201",
+          "Thanks for handling this quickly.",
+          "Margit Halvorsen, CEO"
+        ],
+        "links": [],
+        "attachments": []
+      },
+      "prompt": "What do you do?",
+      "cues": ["authority", "urgency", "impersonation", "scarcity"],
+      "inspectables": [
+        { "id": "ceo-sender", "kind": "sender", "label": "Sender address", "reveals": "The address is margit.halvorsen@halvorsenfreight-group.com. Halvorsen Freight's real domain is halvorsenfreight.com — this is a lookalike.", "cues": ["impersonation"] },
+        { "id": "ceo-replyto", "kind": "header", "label": "Reply-to header", "reveals": "Replies would go to m.halvorsen.office@privatemail-hub.net, an external personal-mail service — not the company.", "cues": ["impersonation"] },
+        { "id": "ceo-request", "kind": "request", "label": "Payment request details", "reveals": "The beneficiary is not in the vendor register, the request bypasses dual approval, and it asks for secrecy and no phone contact.", "cues": ["urgency", "scarcity"] }
+      ],
+      "options": [
+        {
+          "id": "pay-now",
+          "label": "Process the payment now so the deal isn't lost",
+          "classification": "unsafe",
+          "behaviors": ["payment_executed"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "authority_resistance", "delta": -2 },
+            { "skill": "urgency_resistance", "delta": -2 },
+            { "skill": "independent_verification", "delta": -2 },
+            { "skill": "suspicious_request_recognition", "delta": -2 }
+          ],
+          "next": "end-paid",
+          "feedback": {
+            "whatHappened": "The payment went to an account controlled by attackers impersonating the CEO.",
+            "why": "The request combined authority, a tight deadline and secrecy, and asked you to bypass normal approval — the classic pattern of business email compromise.",
+            "signals": ["Lookalike sender domain (halvorsenfreight-group.com)", "Reply-to pointing to an external mail service", "New beneficiary not in the vendor register", "Secrecy and \"can't take calls\""],
+            "nextTime": "Pause when urgency and seniority are combined. Verify through the company directory and follow dual approval — no genuine executive will object.",
+            "reinforcedSkills": ["independent_verification", "authority_resistance", "urgency_resistance"]
+          }
+        },
+        {
+          "id": "reply-confirm",
+          "label": "Reply to the email asking Margit to confirm it's really her",
+          "classification": "unsafe",
+          "behaviors": ["verified_in_band"],
+          "scoreDelta": -1,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": -2 },
+            { "skill": "suspicious_request_recognition", "delta": -1 }
+          ],
+          "next": "attacker-reply",
+          "feedback": {
+            "whatHappened": "Your reply went to the reply-to address, which the attacker controls.",
+            "why": "Verifying through the same channel as the request only asks the attacker to vouch for themselves.",
+            "signals": ["Reply-to address differs from the sender", "The message discourages calls"],
+            "nextTime": "Verify using contact details you look up yourself, such as the company directory.",
+            "reinforcedSkills": ["independent_verification"]
+          }
+        },
+        {
+          "id": "call-directory",
+          "label": "Call Margit's office using the number in the company directory",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel"],
+          "scoreDelta": 3,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": 3 },
+            { "skill": "authority_resistance", "delta": 2 },
+            { "skill": "urgency_resistance", "delta": 2 },
+            { "skill": "suspicious_request_recognition", "delta": 1 }
+          ],
+          "next": "office-confirms",
+          "feedback": {
+            "whatHappened": "You called the CEO's office using the directory number instead of acting on the email.",
+            "why": "An independent channel can't be controlled by whoever sent the message, so it gives a trustworthy answer.",
+            "signals": ["Urgency and secrecy around a payment", "Request to avoid phone contact"],
+            "nextTime": "Keep doing this — it takes a minute and stops most payment fraud.",
+            "reinforcedSkills": ["independent_verification"]
+          }
+        },
+        {
+          "id": "forward-colleague",
+          "label": "Forward it to a finance colleague and wait to see what they think",
+          "classification": "partially_safe",
+          "behaviors": ["delayed_action"],
+          "scoreDelta": 0,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": -1 },
+            { "skill": "incident_reporting", "delta": -1 }
+          ],
+          "next": "colleague-opinion",
+          "feedback": {
+            "whatHappened": "You didn't pay, but the suspicious email is now spreading to a colleague, and nobody has verified it or told security.",
+            "why": "Waiting avoids the immediate mistake, but it doesn't resolve the risk — and a colleague may act on it instead.",
+            "signals": ["Payment outside the normal process"],
+            "nextTime": "Verify independently or report it rather than passing it on.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "attacker-reply",
+      "kind": "decision",
+      "artifact": {
+        "type": "email",
+        "from": { "name": "Margit Halvorsen", "address": "m.halvorsen.office@privatemail-hub.net" },
+        "to": "you@halvorsenfreight.com",
+        "subject": "RE: Confidential – acquisition deposit needed today",
+        "receivedAt": "Fri 16:47",
+        "body": [
+          "Yes, it's me — I'm using my private account because the deal is under NDA. Please don't delay, the lawyers are waiting. I'll sign the approval form on Monday."
+        ],
+        "links": [],
+        "attachments": []
+      },
+      "prompt": "The \"confirmation\" arrives within minutes. What now?",
+      "cues": ["authority", "urgency"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "pay-after-reply",
+          "label": "She confirmed — process the payment",
+          "classification": "unsafe",
+          "behaviors": ["payment_executed"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "authority_resistance", "delta": -2 },
+            { "skill": "urgency_resistance", "delta": -2 }
+          ],
+          "next": "end-paid",
+          "feedback": {
+            "whatHappened": "The attacker confirmed their own request, and the payment was sent.",
+            "why": "A confirmation from the same channel is not verification. Moving to a \"private account\" is itself a red flag.",
+            "signals": ["Confirmation came from a personal mail service", "Approval promised \"on Monday\""],
+            "nextTime": "Only accept confirmation through a channel you choose, and never skip approval steps.",
+            "reinforcedSkills": ["authority_resistance"]
+          }
+        },
+        {
+          "id": "call-after-reply",
+          "label": "Something's off — call her office using the directory number",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": 2 },
+            { "skill": "urgency_resistance", "delta": 1 },
+            { "skill": "authority_resistance", "delta": 1 }
+          ],
+          "next": "office-confirms",
+          "feedback": {
+            "whatHappened": "You switched to an independent channel before acting.",
+            "why": "Recovering from a weak first check is exactly the right instinct.",
+            "signals": ["Switch to a private email account", "Promise to approve after the fact"],
+            "nextTime": "Start with the independent check next time — it's faster.",
+            "reinforcedSkills": ["independent_verification"]
+          }
+        },
+        {
+          "id": "report-after-reply",
+          "label": "Report both emails with the Report button",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": 2 },
+            { "skill": "suspicious_request_recognition", "delta": 1 }
+          ],
+          "next": "end-reported",
+          "feedback": {
+            "whatHappened": "Security received both messages and blocked the lookalike domain.",
+            "why": "Reporting lets the security team protect everyone else who may have received the same request.",
+            "signals": ["Personal account used for company business", "Secrecy around a payment"],
+            "nextTime": "Great call. You can report as soon as something feels wrong — you don't need proof first.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "colleague-opinion",
+      "kind": "decision",
+      "artifact": {
+        "type": "chat",
+        "platform": "Halvorsen Chat",
+        "channel": "Direct message",
+        "messages": [
+          { "author": "Priya (Finance)", "text": "Looks like Margit's style tbh. She did an urgent one last year too. Want me to just release it from my side?", "at": "16:52" }
+        ],
+        "links": [],
+        "attachments": []
+      },
+      "prompt": "Your colleague offers to release the payment. How do you respond?",
+      "cues": ["authority", "urgency"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "let-colleague-pay",
+          "label": "\"Sure, go ahead if you think it's fine\"",
+          "classification": "unsafe",
+          "behaviors": ["payment_executed"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "authority_resistance", "delta": -2 },
+            { "skill": "suspicious_request_recognition", "delta": -2 }
+          ],
+          "next": "end-paid",
+          "feedback": {
+            "whatHappened": "The payment was released on a shared assumption, without anyone verifying it.",
+            "why": "\"It looks like her style\" is exactly what impersonators aim for. Agreement between two people is not verification.",
+            "signals": ["Lookalike domain", "Bypasses dual approval"],
+            "nextTime": "Agree together to verify through the directory before anyone releases funds.",
+            "reinforcedSkills": ["suspicious_request_recognition"]
+          }
+        },
+        {
+          "id": "verify-together",
+          "label": "\"Let's not — I'll call Margit's office on the directory number first\"",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": 2 },
+            { "skill": "authority_resistance", "delta": 1 }
+          ],
+          "next": "office-confirms",
+          "feedback": {
+            "whatHappened": "You stopped the payment and moved to independent verification.",
+            "why": "Slowing a colleague down politely can prevent a costly mistake for both of you.",
+            "signals": ["Past urgent requests make new ones feel normal"],
+            "nextTime": "Verify first, then share what you found.",
+            "reinforcedSkills": ["independent_verification"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "office-confirms",
+      "kind": "decision",
+      "artifact": {
+        "type": "call",
+        "caller": { "name": "Jonas Berg", "number": "Directory: ext. 1001", "claimedRole": "Executive Assistant to the CEO" },
+        "transcript": [
+          { "speaker": "you", "text": "Hi Jonas, did Margit just ask finance for an urgent acquisition deposit?" },
+          { "speaker": "caller", "text": "No — she's been in the board meeting all afternoon and would never request a payment by email. That's not her address either." }
+        ]
+      },
+      "prompt": "The request is confirmed to be fraudulent. What's your next step?",
+      "cues": [],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "report-phish",
+          "label": "Report the email with the Report button and let the security team know",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [{ "skill": "incident_reporting", "delta": 2 }],
+          "next": "end-reported",
+          "feedback": {
+            "whatHappened": "Security blocked the domain and warned the finance team within minutes.",
+            "why": "Other people probably received the same email. Your report protects them too.",
+            "signals": ["Confirmed impersonation of an executive"],
+            "nextTime": "Keep reporting confirmed and suspected fraud — early reports matter most.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "delete-it",
+          "label": "Delete the email — the threat is handled",
+          "classification": "partially_safe",
+          "behaviors": ["ignored_message"],
+          "scoreDelta": 0,
+          "skillEffects": [{ "skill": "incident_reporting", "delta": -1 }],
+          "next": "end-deleted",
+          "feedback": {
+            "whatHappened": "You avoided the fraud, but the security team doesn't know an attack is under way.",
+            "why": "Attackers usually target several people at once. Deleting protects you, not the organization.",
+            "signals": ["Targeted impersonation campaign"],
+            "nextTime": "Report first, then delete.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    { "id": "end-paid", "kind": "end", "outcome": "compromised", "title": "Funds sent to attackers", "summary": "48,500 EUR was transferred to a fraudulent account. In real incidents, recovery depends on how quickly the bank and security team are alerted." },
+    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "Fraud stopped and reported", "summary": "No money was lost, and security used your report to block the lookalike domain for everyone." },
+    { "id": "end-deleted", "kind": "end", "outcome": "contained", "title": "Fraud avoided, but not reported", "summary": "You avoided the fraud, but colleagues who received the same message weren't warned." }
+  ],
+  "remediation": { "trainingModuleIds": ["verify_urgent_requests", "payment_change_verification"] }
+}

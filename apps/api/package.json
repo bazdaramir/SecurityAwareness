@@ -1,0 +1,34 @@
+{
+  "name": "@awareness/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
+    "start": "node dist/main.js",
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json",
+    "migrate": "tsx --env-file-if-exists=../../.env scripts/migrate.ts",
+    "seed": "tsx --env-file-if-exists=../../.env scripts/seed.ts",
+    "rebuild:derived": "tsx --env-file-if-exists=../../.env scripts/rebuild-derived.ts",
+    "retention:apply": "tsx --env-file-if-exists=../../.env scripts/apply-retention.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@awareness/content": "0.1.0",
+    "@awareness/domain": "0.1.0",
+    "@fastify/cookie": "^11.1.2",
+    "@fastify/helmet": "^13.1.1",
+    "@fastify/rate-limit": "^11.2.0",
+    "@node-rs/argon2": "^2.2.1",
+    "fastify": "^5.12.5",
+    "fastify-plugin": "^6.0.0",
+    "pg": "^8.23.0",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "tsup": "^8.5.1",
+    "tsx": "^4.23.13"
+  }
+}

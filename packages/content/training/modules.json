@@ -1,0 +1,193 @@
+[
+  {
+    "id": "verify_urgent_requests",
+    "title": "Pause and verify urgent requests",
+    "summary": "Urgency and authority are the two most common levers in manipulation. The fix is a habit, not a talent.",
+    "durationMinutes": 2,
+    "skills": ["urgency_resistance", "authority_resistance", "independent_verification"],
+    "cues": ["urgency", "authority", "impersonation"],
+    "keyActions": [
+      "Treat \"right now\" and \"don't tell anyone\" as signals to slow down.",
+      "Verify through a channel you look up yourself: the directory, a known phone number, or in person.",
+      "Never verify by replying to the same message or calling a number it gives you.",
+      "Following process is always acceptable, even if the request comes from leadership."
+    ],
+    "sections": [
+      { "heading": "Why pressure works", "body": "When we feel rushed or want to please someone senior, we skip the checks we would normally do. Attackers design requests to create exactly that feeling." },
+      { "heading": "What verification looks like", "body": "Look up the person's contact details in the company directory and ask directly: \"Did you send me this request?\" If it's genuine, they'll appreciate the check. If it isn't, you've stopped an attack." }
+    ],
+    "checkYourself": {
+      "question": "An email from your CEO asks you to handle a confidential payment today and gives a mobile number to call. What's the safest verification?",
+      "answer": "Contact the CEO or their office using details from the company directory — not the number in the email — and follow the normal payment approval process."
+    }
+  },
+  {
+    "id": "inspect_senders_and_links",
+    "title": "Check the sender and the real link destination",
+    "summary": "Display names are easy to fake. The real sender address and link destination are much harder to hide.",
+    "durationMinutes": 2,
+    "skills": ["sender_verification", "link_verification", "phishing_recognition"],
+    "cues": ["impersonation", "familiarity", "trust"],
+    "keyActions": [
+      "Check the full sender address and domain, not just the name.",
+      "Preview a link's real destination before clicking. Watch for lookalike domains.",
+      "If a message asks you to sign in, go to the site yourself instead of using the link.",
+      "Use the Report button when something doesn't add up."
+    ],
+    "sections": [
+      { "heading": "Lookalike domains", "body": "halvorsen-freight.com, halvorsenfreight.co and halv0rsenfreight.com all look like halvorsenfreight.com at a glance. Read the domain slowly, from right to left." },
+      { "heading": "Navigate, don't click", "body": "For anything involving sign-in, payment or personal data, open the service using a bookmark or by typing the address you already know." }
+    ],
+    "checkYourself": {
+      "question": "A link says https://portal.halvorsenfreight.com but the real destination is https://halvorsenfreight.portal-login.net. Which domain actually receives your data?",
+      "answer": "portal-login.net. The part just before the top-level domain (.net) is the real owner of the site."
+    }
+  },
+  {
+    "id": "attachments_and_macros",
+    "title": "Handle unexpected attachments safely",
+    "summary": "Archives, macro-enabled documents and \"enable content\" prompts are common malware delivery routes.",
+    "durationMinutes": 2,
+    "skills": ["attachment_awareness", "suspicious_activity_recognition"],
+    "cues": ["familiarity", "urgency", "curiosity"],
+    "keyActions": [
+      "Be wary of unexpected .zip, .iso, .html or macro-enabled (.docm, .xlsm) files.",
+      "Never click \"Enable content\" or \"Enable editing\" on a document you weren't expecting.",
+      "Confirm with the sender through a known channel before opening.",
+      "If you already opened it, report immediately — speed limits damage."
+    ],
+    "sections": [
+      { "heading": "Known senders can be compromised", "body": "A real vendor's mailbox can be taken over and used to send malware in an existing email thread. Familiarity is not proof of safety." }
+    ],
+    "checkYourself": {
+      "question": "An invoice from a regular supplier arrives as a password-protected .zip, with the password in the email body. Why is that a warning sign?",
+      "answer": "Password-protected archives stop email security tools from scanning the contents. Verify with the supplier through known contact details before opening."
+    }
+  },
+  {
+    "id": "mfa_prompts_and_codes",
+    "title": "MFA prompts and codes are yours alone",
+    "summary": "MFA protects you only if you approve the sign-ins you started — and never share the codes.",
+    "durationMinutes": 2,
+    "skills": ["mfa_awareness", "mfa_fatigue_resistance", "credential_hygiene"],
+    "cues": ["urgency", "authority", "impersonation"],
+    "keyActions": [
+      "Only approve a prompt when you are signing in yourself, right now.",
+      "Repeated unexpected prompts mean someone has your password: deny, change your password, and report.",
+      "No legitimate service desk will ever ask for your MFA code.",
+      "Report prompt floods even if they stop."
+    ],
+    "sections": [
+      { "heading": "What a prompt flood means", "body": "An attacker who already has your password may send prompt after prompt, hoping you approve one to make them stop — sometimes with a call pretending to be IT." }
+    ],
+    "checkYourself": {
+      "question": "You receive five sign-in approval requests at 11pm, then a message from \"IT\" asking you to approve the next one to fix a sync issue. What do you do?",
+      "answer": "Deny the prompts, change your password through the official portal, and report the activity to security."
+    }
+  },
+  {
+    "id": "never_share_credentials",
+    "title": "Keep credentials personal",
+    "summary": "Sharing a login — even with a trusted colleague — removes accountability and spreads risk.",
+    "durationMinutes": 2,
+    "skills": ["credential_hygiene", "password_security", "social_engineering_resistance"],
+    "cues": ["social_pressure", "helpfulness", "familiarity"],
+    "keyActions": [
+      "Never share passwords, even with colleagues or managers.",
+      "Point people to the access request process — it exists for exactly this.",
+      "Store passwords in the approved password manager and keep them unique.",
+      "If you shared a password, change it and tell the service desk."
+    ],
+    "sections": [
+      { "heading": "Helping the right way", "body": "Helping a colleague get access through the proper request is still helping — and it keeps both of you out of trouble if something goes wrong." }
+    ],
+    "checkYourself": {
+      "question": "A colleague on a deadline asks to use your login for a system they don't have access to. What's the helpful and safe response?",
+      "answer": "Decline to share the login and help them raise an urgent access request, or ask your manager to escalate it."
+    }
+  },
+  {
+    "id": "handle_data_safely",
+    "title": "Keep sensitive data in approved places",
+    "summary": "Personal email and consumer file-sharing tools are outside the organization's protection.",
+    "durationMinutes": 2,
+    "skills": ["data_protection", "policy_awareness"],
+    "cues": ["urgency", "helpfulness"],
+    "keyActions": [
+      "Use approved storage and sharing tools for customer and employee data.",
+      "Never forward sensitive files to personal email accounts.",
+      "Share with the minimum audience needed, and set expiry where possible.",
+      "If data went somewhere it shouldn't, report it — quickly."
+    ],
+    "sections": [
+      { "heading": "Why the channel matters", "body": "Approved tools apply access control, logging and encryption. A personal account can be breached, shared or lost without anyone knowing." }
+    ],
+    "checkYourself": {
+      "question": "You need to work on a customer list from home and the VPN is slow. What's the right move?",
+      "answer": "Use the approved remote access or company file share (ask the service desk for help if it's not working) instead of emailing the file to a personal account."
+    }
+  },
+  {
+    "id": "report_early_no_blame",
+    "title": "Report early — mistakes are data, not failures",
+    "summary": "The fastest reports make the biggest difference. Reporting a mistake is always the right call.",
+    "durationMinutes": 2,
+    "skills": ["incident_reporting", "suspicious_activity_recognition", "safe_decision_making"],
+    "cues": ["fear", "social_pressure"],
+    "keyActions": [
+      "Report suspicious messages with the Report button or to the service desk.",
+      "If you clicked or entered details, report immediately — minutes matter.",
+      "Don't try to investigate or clean up on your own.",
+      "You will not be blamed for reporting honestly."
+    ],
+    "sections": [
+      { "heading": "Why speed matters", "body": "Security teams can reset accounts, block domains and warn colleagues — but only once they know. A late report can turn one click into an organization-wide incident." }
+    ],
+    "checkYourself": {
+      "question": "You entered your password on a page and then noticed the address looked wrong. Nothing seems to have happened. Should you still report it?",
+      "answer": "Yes. Change your password through the official portal and report immediately so security can check for misuse."
+    }
+  },
+  {
+    "id": "payment_change_verification",
+    "title": "Verify payment and bank-detail changes",
+    "summary": "Changed bank details and unusual payment requests are the core of business email compromise.",
+    "durationMinutes": 2,
+    "skills": ["independent_verification", "suspicious_request_recognition", "policy_awareness"],
+    "cues": ["trust", "familiarity", "authority", "urgency"],
+    "keyActions": [
+      "Verify any bank-detail change with a call-back to a number already on file.",
+      "Never use contact details from the email or letter requesting the change.",
+      "Follow dual approval, even for executives and long-standing vendors.",
+      "Report suspected fraud attempts to finance leadership and security."
+    ],
+    "sections": [
+      { "heading": "Legitimate-looking is not verified", "body": "Attackers often compromise a real vendor mailbox and reply in an existing thread, with correct invoice numbers and signatures. Only an independent call-back confirms the change." }
+    ],
+    "checkYourself": {
+      "question": "A long-standing supplier emails new bank details on letterhead, with a phone number to confirm. What do you do?",
+      "answer": "Call the supplier using the number already held in the vendor record — not the one in the email — before changing anything."
+    }
+  },
+  {
+    "id": "impersonation_calls_and_chat",
+    "title": "Spot impersonation on calls and chat",
+    "summary": "A confident caller or a new chat contact who needs access is a classic social-engineering setup.",
+    "durationMinutes": 2,
+    "skills": ["social_engineering_resistance", "authority_resistance", "suspicious_request_recognition"],
+    "cues": ["impersonation", "authority", "helpfulness", "social_pressure"],
+    "keyActions": [
+      "Caller ID and chat display names can be faked.",
+      "End the conversation and call back through the service desk's published number.",
+      "Never install tools, share codes or grant access because someone asked in chat or on a call.",
+      "Report impersonation attempts so others can be warned."
+    ],
+    "sections": [
+      { "heading": "The helpful trap", "body": "Social engineers rely on people wanting to be helpful and not wanting to seem difficult. Saying \"I'll call you back through the service desk\" is polite — and it stops most attacks." }
+    ],
+    "checkYourself": {
+      "question": "A caller from \"IT\" knows your name and manager and needs the code texted to you to finish a mailbox migration. What do you do?",
+      "answer": "Don't share the code. End the call, contact the service desk through its published number, and report the call."
+    }
+  }
+]

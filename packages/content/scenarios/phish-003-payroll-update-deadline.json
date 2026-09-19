@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "key": "PHISH-003",
+  "title": "Payroll Update Deadline",
+  "summary": "\"HR\" says your salary payment will be delayed unless you confirm your bank details today.",
+  "domain": "phishing",
+  "audience": ["all_users"],
+  "estimatedMinutes": 3,
+  "learningObjectives": [
+    {
+      "id": "payroll-phish",
+      "goal": "Reduce disclosure of personal and financial data under authority and urgency pressure.",
+      "objective": "Learner recognizes urgency and authority cues and uses the known HR portal instead of the email.",
+      "expectedOutcome": "Learner does not use the attachment or link, verifies through the known HR portal, and reports."
+    }
+  ],
+  "targetSkills": ["phishing_recognition", "urgency_resistance", "authority_resistance", "attachment_awareness", "independent_verification"],
+  "cues": ["urgency", "authority", "fear", "impersonation"],
+  "riskTags": ["personal_data", "payroll_fraud"],
+  "difficulty": { "cueSubtlety": 3, "contextRealism": 3, "ambiguity": 2, "urgencyPressure": 4, "authorityPressure": 4, "socialPressure": 1, "technicalComplexity": 2 },
+  "context": { "setting": "It's the 24th — two days before payday." },
+  "entryNodeId": "payroll-email",
+  "nodes": [
+    {
+      "id": "payroll-email",
+      "kind": "decision",
+      "artifact": {
+        "type": "email",
+        "from": { "name": "Halvorsen HR – Payroll", "address": "payroll@halvorsenfreight-hr.payroll-verify.com" },
+        "to": "you@halvorsenfreight.com",
+        "subject": "Final notice: confirm bank details to avoid salary delay",
+        "receivedAt": "Tue 11:20",
+        "body": [
+          "Following our migration to a new payroll provider, your bank details could not be verified.",
+          "Employees who do not confirm their details by 17:00 today will have this month's salary delayed until next cycle.",
+          "Complete the attached form or use the secure portal link below.",
+          "Human Resources – Payroll Team"
+        ],
+        "links": [
+          { "id": "payroll-link", "text": "Secure payroll portal", "displayedUrl": "https://hr.halvorsenfreight.com/payroll", "actualUrl": "https://halvorsenfreight-hr.payroll-verify.com/confirm" }
+        ],
+        "attachments": [
+          { "id": "payroll-form", "filename": "Payroll_Bank_Confirmation.docm", "sizeKb": 88, "fileType": "Macro-enabled Word document" }
+        ],
+        "banner": "External sender"
+      },
+      "prompt": "What do you do?",
+      "cues": ["urgency", "authority", "fear", "impersonation"],
+      "inspectables": [
+        { "id": "payroll-sender", "kind": "sender", "label": "Sender address", "reveals": "The domain is payroll-verify.com, with \"halvorsenfreight-hr\" as a subdomain. HR emails come from @halvorsenfreight.com.", "cues": ["impersonation"] },
+        { "id": "payroll-attachment", "kind": "attachment", "targetRef": "payroll-form", "label": "Attachment details", "reveals": ".docm files can contain macros that run code when content is enabled. HR forms are never sent as macro-enabled documents.", "cues": ["authority"] },
+        { "id": "payroll-link-check", "kind": "link", "targetRef": "payroll-link", "label": "Where the link really goes", "reveals": "The link goes to payroll-verify.com, not hr.halvorsenfreight.com.", "cues": ["impersonation"] }
+      ],
+      "options": [
+        {
+          "id": "open-form",
+          "label": "Open the attached form and fill it in",
+          "classification": "unsafe",
+          "behaviors": ["attachment_opened"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "attachment_awareness", "delta": -3 },
+            { "skill": "urgency_resistance", "delta": -2 },
+            { "skill": "authority_resistance", "delta": -1 }
+          ],
+          "next": "macro-prompt",
+          "feedback": {
+            "whatHappened": "The document opened and asks you to \"Enable Content\" to use the form.",
+            "why": "The deadline and the threat to your salary were designed to make you act without checking.",
+            "signals": ["Macro-enabled attachment", "External sender posing as HR", "Salary threat with same-day deadline"],
+            "nextTime": "Treat pressure about pay or accounts as a cue to verify through the HR portal you already know.",
+            "reinforcedSkills": ["urgency_resistance", "attachment_awareness"]
+          }
+        },
+        {
+          "id": "use-link",
+          "label": "Use the \"secure payroll portal\" link instead of the attachment",
+          "classification": "unsafe",
+          "behaviors": ["link_clicked"],
+          "scoreDelta": -2,
+          "skillEffects": [
+            { "skill": "phishing_recognition", "delta": -2 },
+            { "skill": "urgency_resistance", "delta": -1 },
+            { "skill": "independent_verification", "delta": -1 }
+          ],
+          "next": "end-link-phished",
+          "feedback": {
+            "whatHappened": "The link opened a fake HR portal asking for your sign-in and bank details.",
+            "why": "Avoiding the attachment was a good instinct, but the link came from the same suspicious email.",
+            "signals": ["Link destination payroll-verify.com"],
+            "nextTime": "Open the HR portal from your bookmarks or the intranet, never from the email.",
+            "reinforcedSkills": ["independent_verification"]
+          }
+        },
+        {
+          "id": "hr-portal-direct",
+          "label": "Open the HR portal from the intranet to check for any notice",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": 2 },
+            { "skill": "urgency_resistance", "delta": 2 },
+            { "skill": "authority_resistance", "delta": 1 }
+          ],
+          "next": "portal-no-notice",
+          "feedback": {
+            "whatHappened": "The real HR portal shows your details are complete, with no pending actions.",
+            "why": "Checking through the system you already know gives a reliable answer.",
+            "signals": ["Claim not reflected in the real system"],
+            "nextTime": "Keep using this habit for anything involving pay or personal data.",
+            "reinforcedSkills": ["independent_verification"]
+          }
+        },
+        {
+          "id": "report-payroll",
+          "label": "Report the email",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "phishing_recognition", "delta": 2 },
+            { "skill": "urgency_resistance", "delta": 1 },
+            { "skill": "authority_resistance", "delta": 1 }
+          ],
+          "next": "end-reported",
+          "feedback": {
+            "whatHappened": "Security quarantined the campaign; HR sent a company-wide notice.",
+            "why": "Payroll phishing is often sent to everyone at once.",
+            "signals": ["External sender", "Macro-enabled form", "Same-day deadline"],
+            "nextTime": "Well done.",
+            "reinforcedSkills": ["phishing_recognition"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "macro-prompt",
+      "kind": "decision",
+      "artifact": {
+        "type": "narrative",
+        "title": "Payroll_Bank_Confirmation.docm",
+        "text": ["A yellow bar reads: \"SECURITY WARNING Macros have been disabled.\" The document says: \"This form is protected. Click Enable Content to complete your bank confirmation.\""]
+      },
+      "prompt": "What do you do?",
+      "cues": ["authority"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "enable-content",
+          "label": "Click \"Enable Content\"",
+          "classification": "unsafe",
+          "behaviors": ["attachment_opened"],
+          "scoreDelta": -3,
+          "skillEffects": [{ "skill": "attachment_awareness", "delta": -3 }],
+          "next": "end-malware",
+          "feedback": {
+            "whatHappened": "In a real attack, the macro would now download malware onto your laptop.",
+            "why": "Enabling macros lets the document run code. Legitimate HR forms don't need it.",
+            "signals": ["\"Enable Content\" request in an unexpected document"],
+            "nextTime": "Never enable content in a document you weren't expecting. Close it and report.",
+            "reinforcedSkills": ["attachment_awareness"]
+          }
+        },
+        {
+          "id": "close-docm-report",
+          "label": "Close the document and report the email",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 1,
+          "skillEffects": [
+            { "skill": "attachment_awareness", "delta": 2 },
+            { "skill": "phishing_recognition", "delta": 1 }
+          ],
+          "next": "end-contained",
+          "feedback": {
+            "whatHappened": "No code ran, and security was alerted.",
+            "why": "Stopping at the macro warning prevented the infection.",
+            "signals": ["Macro warning on an unexpected form"],
+            "nextTime": "Verify through the HR portal before opening next time.",
+            "reinforcedSkills": ["attachment_awareness"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "portal-no-notice",
+      "kind": "decision",
+      "artifact": {
+        "type": "narrative",
+        "title": "HR portal",
+        "text": ["Bank details: verified. Pending actions: none. Payroll provider: unchanged."]
+      },
+      "prompt": "The email was false. What next?",
+      "cues": [],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "report-after-portal",
+          "label": "Report the email",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [{ "skill": "phishing_recognition", "delta": 1 }],
+          "next": "end-reported",
+          "feedback": {
+            "whatHappened": "Security quarantined the email across the company.",
+            "why": "Your check plus your report is the ideal response.",
+            "signals": ["False payroll migration claim"],
+            "nextTime": "Perfect.",
+            "reinforcedSkills": []
+          }
+        },
+        {
+          "id": "ignore-after-portal",
+          "label": "Ignore it — your details are fine",
+          "classification": "partially_safe",
+          "behaviors": ["ignored_message"],
+          "scoreDelta": 0,
+          "skillEffects": [{ "skill": "phishing_recognition", "delta": 1 }],
+          "next": "end-ignored",
+          "feedback": {
+            "whatHappened": "You're safe, but colleagues may still fall for it before payday.",
+            "why": "Reporting helps everyone, not just you.",
+            "signals": ["Company-wide payroll lure"],
+            "nextTime": "Report confirmed phishing.",
+            "reinforcedSkills": []
+          }
+        }
+      ]
+    },
+    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "Payroll phish reported", "summary": "Your report helped HR warn everyone before payday." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Stopped before the macro ran", "summary": "No malware ran and security was informed." },
+    { "id": "end-ignored", "kind": "end", "outcome": "contained", "title": "Safe but unreported", "summary": "You avoided harm, but the campaign continued." },
+    { "id": "end-link-phished", "kind": "end", "outcome": "compromised", "title": "Details entered on a fake portal", "summary": "In a real attack, your sign-in and bank details would now be exposed." },
+    { "id": "end-malware", "kind": "end", "outcome": "compromised", "title": "Malware executed", "summary": "In a real attack, your laptop would now be infected and could spread malware on the network." }
+  ],
+  "remediation": { "trainingModuleIds": ["verify_urgent_requests", "attachments_and_macros"] }
+}

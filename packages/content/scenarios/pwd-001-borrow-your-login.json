@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "key": "PWD-001",
+  "title": "Can I Borrow Your Login?",
+  "summary": "A colleague on a tight deadline asks to use your account for a system they can't access.",
+  "domain": "credential_security",
+  "audience": ["all_users"],
+  "estimatedMinutes": 3,
+  "learningObjectives": [
+    {
+      "id": "no-credential-sharing",
+      "goal": "Keep credentials personal and accountable.",
+      "objective": "Learner declines to share credentials under social pressure and uses the access request process.",
+      "expectedOutcome": "Learner does not share credentials, helps with an access request, and uses the approved password manager."
+    }
+  ],
+  "targetSkills": ["credential_hygiene", "password_security", "social_engineering_resistance", "urgency_resistance", "policy_awareness", "safe_decision_making"],
+  "cues": ["social_pressure", "familiarity", "helpfulness", "urgency"],
+  "riskTags": ["credential_sharing", "insider_risk"],
+  "difficulty": { "cueSubtlety": 2, "contextRealism": 4, "ambiguity": 3, "urgencyPressure": 4, "authorityPressure": 1, "socialPressure": 4, "technicalComplexity": 1 },
+  "context": { "role": "Customer service team lead", "setting": "Quarter-end. Your colleague Lena from the billing team sits two desks away." },
+  "entryNodeId": "lena-asks",
+  "nodes": [
+    {
+      "id": "lena-asks",
+      "kind": "decision",
+      "artifact": {
+        "type": "chat",
+        "platform": "Halvorsen Chat",
+        "channel": "Direct message",
+        "messages": [
+          { "author": "Lena (Billing)", "text": "Hiii, huge favour 🙏 My access to the customer portal still hasn't come through and I need to fix 40 credit notes before 5 or finance will kill me.", "at": "15:42" },
+          { "author": "Lena (Billing)", "text": "Can you just send me your login? I'll only use it for an hour and change nothing else, promise. You're a lifesaver!", "at": "15:43" }
+        ],
+        "links": [],
+        "attachments": []
+      },
+      "prompt": "How do you respond?",
+      "cues": ["social_pressure", "familiarity", "helpfulness", "urgency"],
+      "inspectables": [
+        { "id": "access-policy", "kind": "request", "label": "Access policy", "reveals": "Accounts are personal. Urgent access can be granted the same day through the service desk's priority access request, approved by the requester's manager.", "cues": ["helpfulness"] }
+      ],
+      "options": [
+        {
+          "id": "send-password",
+          "label": "Send her your username and password — she's a trusted colleague",
+          "classification": "unsafe",
+          "behaviors": ["credentials_shared"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "credential_hygiene", "delta": -3 },
+            { "skill": "social_engineering_resistance", "delta": -2 },
+            { "skill": "policy_awareness", "delta": -2 },
+            { "skill": "urgency_resistance", "delta": -1 }
+          ],
+          "next": "password-reuse",
+          "feedback": {
+            "whatHappened": "Your password is now in a chat log, and every action Lena takes appears as yours.",
+            "why": "Shared credentials remove accountability, and chat messages can be exposed. Even with good intentions, sharing breaks the access model.",
+            "signals": ["Request to bypass access control", "Deadline pressure", "Flattery"],
+            "nextTime": "Help through the priority access request instead.",
+            "reinforcedSkills": ["credential_hygiene", "policy_awareness"]
+          }
+        },
+        {
+          "id": "help-request-access",
+          "label": "Say you can't share logins, and help her raise a priority access request",
+          "classification": "safe",
+          "behaviors": ["declined_request", "used_approved_channel"],
+          "scoreDelta": 3,
+          "skillEffects": [
+            { "skill": "credential_hygiene", "delta": 2 },
+            { "skill": "social_engineering_resistance", "delta": 2 },
+            { "skill": "policy_awareness", "delta": 2 },
+            { "skill": "urgency_resistance", "delta": 1 }
+          ],
+          "next": "lena-pushes",
+          "feedback": {
+            "whatHappened": "You declined kindly and pointed her to the fast, approved route.",
+            "why": "Being helpful doesn't require bypassing controls.",
+            "signals": ["Request to share credentials"],
+            "nextTime": "Great balance of helpful and safe.",
+            "reinforcedSkills": ["policy_awareness"]
+          }
+        },
+        {
+          "id": "log-in-for-her",
+          "label": "Log in on your own laptop and let her use it at your desk",
+          "classification": "partially_safe",
+          "behaviors": ["declined_request"],
+          "scoreDelta": 0,
+          "skillEffects": [
+            { "skill": "credential_hygiene", "delta": 1 },
+            { "skill": "policy_awareness", "delta": -1 },
+            { "skill": "safe_decision_making", "delta": -1 }
+          ],
+          "next": "lena-pushes",
+          "feedback": {
+            "whatHappened": "Your password stayed private, but Lena's changes are logged under your name.",
+            "why": "It's better than sharing a password, but it still gives someone access they haven't been approved for.",
+            "signals": ["Access without authorization"],
+            "nextTime": "Use the priority access request so actions stay accountable.",
+            "reinforcedSkills": ["safe_decision_making"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "lena-pushes",
+      "kind": "decision",
+      "artifact": {
+        "type": "chat",
+        "platform": "Halvorsen Chat",
+        "channel": "Direct message",
+        "messages": [
+          { "author": "Lena (Billing)", "text": "Ugh the priority request says 2 hours. Everyone shares logins at quarter end, honestly nobody cares. Just this once?", "at": "15:49" }
+        ],
+        "links": [],
+        "attachments": []
+      },
+      "prompt": "Lena pushes back. What do you do?",
+      "cues": ["social_pressure", "urgency"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "cave",
+          "label": "Fine — send the login just this once",
+          "classification": "unsafe",
+          "behaviors": ["credentials_shared"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "credential_hygiene", "delta": -2 },
+            { "skill": "social_engineering_resistance", "delta": -2 }
+          ],
+          "next": "password-reuse",
+          "feedback": {
+            "whatHappened": "Your credentials were shared after social pressure.",
+            "why": "\"Everyone does it\" is social pressure. Norms that bypass controls create real risk.",
+            "signals": ["Normalizing the risky behavior", "Repeated request"],
+            "nextTime": "Offer to escalate with her manager instead.",
+            "reinforcedSkills": ["social_engineering_resistance"]
+          }
+        },
+        {
+          "id": "escalate-manager",
+          "label": "Suggest she ask her manager to escalate the request, and offer to help prioritize",
+          "classification": "safe",
+          "behaviors": ["declined_request", "sought_guidance"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "social_engineering_resistance", "delta": 2 },
+            { "skill": "safe_decision_making", "delta": 2 }
+          ],
+          "next": "manager-check",
+          "feedback": {
+            "whatHappened": "Lena's manager escalated the request; access arrived in 25 minutes.",
+            "why": "Escalating through the right people solves the real problem without creating a new one.",
+            "signals": ["Pressure to make an exception"],
+            "nextTime": "Nicely handled.",
+            "reinforcedSkills": ["safe_decision_making"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "password-reuse",
+      "kind": "decision",
+      "artifact": { "type": "narrative", "title": "Later that day", "text": ["You realize the password you shared is the same one you use for the HR portal and your personal shopping account."] },
+      "prompt": "What do you do now?",
+      "cues": [],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "change-all-pm",
+          "label": "Change it everywhere, using unique passwords from the approved password manager",
+          "classification": "safe",
+          "behaviors": ["password_changed"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "password_security", "delta": 3 },
+            { "skill": "safe_decision_making", "delta": 1 }
+          ],
+          "next": "end-recovered",
+          "feedback": {
+            "whatHappened": "Every account now has its own strong password.",
+            "why": "Reused passwords turn one exposure into many.",
+            "signals": ["Password reuse across work and personal accounts"],
+            "nextTime": "Keep every password unique from the start.",
+            "reinforcedSkills": ["password_security"]
+          }
+        },
+        {
+          "id": "change-later",
+          "label": "Change only the customer portal password next week",
+          "classification": "unsafe",
+          "behaviors": ["delayed_action"],
+          "scoreDelta": -2,
+          "skillEffects": [
+            { "skill": "password_security", "delta": -2 },
+            { "skill": "safe_decision_making", "delta": -1 }
+          ],
+          "next": "end-exposed",
+          "feedback": {
+            "whatHappened": "The shared password stays valid on other systems for a week.",
+            "why": "A shared password should be treated as exposed, and changed everywhere it is used.",
+            "signals": ["Reused and exposed password"],
+            "nextTime": "Change exposed passwords immediately, everywhere they're used.",
+            "reinforcedSkills": ["password_security"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "manager-check",
+      "kind": "decision",
+      "artifact": { "type": "narrative", "title": "End of day", "text": ["While updating your own password manager, you notice you still use the same password for the customer portal and the HR portal."] },
+      "prompt": "What do you do?",
+      "cues": [],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "make-unique",
+          "label": "Generate unique passwords for both in the password manager",
+          "classification": "safe",
+          "behaviors": ["password_changed"],
+          "scoreDelta": 2,
+          "skillEffects": [{ "skill": "password_security", "delta": 2 }],
+          "next": "end-secure",
+          "feedback": {
+            "whatHappened": "Both accounts now have strong, unique passwords.",
+            "why": "Unique passwords contain the damage if one is ever exposed.",
+            "signals": ["Password reuse"],
+            "nextTime": "Perfect.",
+            "reinforcedSkills": ["password_security"]
+          }
+        },
+        {
+          "id": "keep-reuse",
+          "label": "Leave it — it's a strong password",
+          "classification": "unsafe",
+          "behaviors": ["delayed_action"],
+          "scoreDelta": -1,
+          "skillEffects": [{ "skill": "password_security", "delta": -2 }],
+          "next": "end-reuse",
+          "feedback": {
+            "whatHappened": "Both systems remain exposed to a single leak.",
+            "why": "Strength doesn't help if the same password leaks from one system and is tried on another.",
+            "signals": ["Reuse across systems"],
+            "nextTime": "Use unique passwords, generated by the password manager.",
+            "reinforcedSkills": ["password_security"]
+          }
+        }
+      ]
+    },
+    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "Credentials kept personal", "summary": "Lena got proper access quickly, and your passwords are unique." },
+    { "id": "end-reuse", "kind": "end", "outcome": "contained", "title": "Shared nothing, but reuse remains", "summary": "Credentials weren't shared, but reused passwords remain a risk." },
+    { "id": "end-recovered", "kind": "end", "outcome": "contained", "title": "Exposure cleaned up", "summary": "The login was shared, but you changed every affected password." },
+    { "id": "end-exposed", "kind": "end", "outcome": "compromised", "title": "Exposed password still active", "summary": "The shared password remained valid on several systems." }
+  ],
+  "remediation": { "trainingModuleIds": ["never_share_credentials"] }
+}

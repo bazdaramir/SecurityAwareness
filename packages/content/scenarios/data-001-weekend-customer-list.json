@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "key": "DATA-001",
+  "title": "The Weekend Customer List",
+  "summary": "You need to finish a customer analysis from home, and the quickest route isn't the approved one.",
+  "domain": "data_protection",
+  "audience": ["all_users"],
+  "estimatedMinutes": 3,
+  "learningObjectives": [
+    {
+      "id": "approved-channels",
+      "goal": "Keep personal and customer data within approved systems.",
+      "objective": "Learner chooses approved storage and sharing channels under time pressure, and reports accidental exposure.",
+      "expectedOutcome": "Learner uses approved remote access and restricted sharing, and reports mistakes quickly."
+    }
+  ],
+  "targetSkills": ["data_protection", "policy_awareness", "safe_decision_making", "incident_reporting", "urgency_resistance"],
+  "cues": ["urgency", "helpfulness", "social_pressure"],
+  "riskTags": ["personal_data", "data_leakage"],
+  "difficulty": { "cueSubtlety": 3, "contextRealism": 4, "ambiguity": 4, "urgencyPressure": 3, "authorityPressure": 2, "socialPressure": 3, "technicalComplexity": 2 },
+  "context": { "role": "Account manager", "setting": "Friday 17:30. Your manager needs a churn analysis of 3,200 customers (names, emails, contract values) by Monday 8:00." },
+  "entryNodeId": "friday",
+  "nodes": [
+    {
+      "id": "friday",
+      "kind": "decision",
+      "artifact": {
+        "type": "file_share",
+        "resource": "Customer_Churn_Q2.xlsx",
+        "owner": "You",
+        "sharedWith": ["Sales team (internal)"],
+        "sensitivity": "Confidential – customer personal data",
+        "details": [
+          "The file is on the company file share. From home, you'd need the VPN, which was slow last weekend.",
+          "Your personal laptop has spreadsheet software, and emailing the file to your personal address would take seconds."
+        ]
+      },
+      "prompt": "How do you get the work done over the weekend?",
+      "cues": ["urgency", "helpfulness"],
+      "inspectables": [
+        { "id": "data-policy", "kind": "request", "label": "Data handling policy", "reveals": "Confidential customer data must stay in company systems. Remote work uses the VPN or the virtual desktop; the service desk is available on weekends for access issues.", "cues": ["urgency"] }
+      ],
+      "options": [
+        {
+          "id": "email-personal",
+          "label": "Email the spreadsheet to your personal email account",
+          "classification": "unsafe",
+          "behaviors": ["sensitive_data_shared"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "data_protection", "delta": -3 },
+            { "skill": "policy_awareness", "delta": -2 },
+            { "skill": "urgency_resistance", "delta": -1 }
+          ],
+          "next": "personal-copy",
+          "feedback": {
+            "whatHappened": "3,200 customers' personal data is now in a personal mailbox outside company control.",
+            "why": "Personal accounts lack the company's access controls, logging and retention — and may be reused or breached.",
+            "signals": ["Confidential personal data", "Time pressure encouraging a shortcut"],
+            "nextTime": "Use the VPN or virtual desktop, and contact the service desk if access is slow.",
+            "reinforcedSkills": ["data_protection"]
+          }
+        },
+        {
+          "id": "use-vdi",
+          "label": "Work on it through the company virtual desktop from home",
+          "classification": "safe",
+          "behaviors": ["used_approved_channel"],
+          "scoreDelta": 3,
+          "skillEffects": [
+            { "skill": "data_protection", "delta": 3 },
+            { "skill": "policy_awareness", "delta": 2 },
+            { "skill": "urgency_resistance", "delta": 1 }
+          ],
+          "next": "share-request",
+          "feedback": {
+            "whatHappened": "The data never left company systems.",
+            "why": "Approved remote access keeps protections in place even when you work from home.",
+            "signals": ["Confidential data"],
+            "nextTime": "Great choice.",
+            "reinforcedSkills": ["data_protection"]
+          }
+        },
+        {
+          "id": "usb-copy",
+          "label": "Copy it to your personal USB stick for the weekend",
+          "classification": "unsafe",
+          "behaviors": ["sensitive_data_shared"],
+          "scoreDelta": -2,
+          "skillEffects": [
+            { "skill": "data_protection", "delta": -2 },
+            { "skill": "safe_decision_making", "delta": -2 }
+          ],
+          "next": "personal-copy",
+          "feedback": {
+            "whatHappened": "The data is now on an unencrypted device that can easily be lost.",
+            "why": "Removable media is easy to lose and usually unencrypted.",
+            "signals": ["Unencrypted copy of personal data"],
+            "nextTime": "Keep the data in company systems.",
+            "reinforcedSkills": ["safe_decision_making"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "share-request",
+      "kind": "decision",
+      "artifact": {
+        "type": "chat",
+        "platform": "Halvorsen Chat",
+        "channel": "Direct message",
+        "messages": [
+          { "author": "Marco (External consultant, Corvel Analytics)", "text": "Hey! Your manager said I'm helping with the churn model. Can you share the full customer file so I can start Saturday? A public link is easiest, I can't get into your file share.", "at": "Sat 10:15" }
+        ],
+        "links": [],
+        "attachments": []
+      },
+      "prompt": "How do you share the data?",
+      "cues": ["helpfulness", "social_pressure"],
+      "inspectables": [
+        { "id": "consultant-check", "kind": "request", "label": "Sharing rules", "reveals": "External sharing of confidential data needs a data processing agreement and share restrictions. Anonymized extracts are preferred for analysis.", "cues": ["helpfulness"] }
+      ],
+      "options": [
+        {
+          "id": "public-link",
+          "label": "Create an \"anyone with the link\" share of the full file",
+          "classification": "unsafe",
+          "behaviors": ["sensitive_data_shared"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "data_protection", "delta": -3 },
+            { "skill": "safe_decision_making", "delta": -2 }
+          ],
+          "next": "oops",
+          "feedback": {
+            "whatHappened": "Anyone who gets the link can now download the customer data.",
+            "why": "Public links can be forwarded, indexed or leaked. The consultant's authorization wasn't confirmed.",
+            "signals": ["External party", "Request for full personal data", "Public link"],
+            "nextTime": "Confirm with your manager, share the minimum (ideally anonymized), and use restricted sharing.",
+            "reinforcedSkills": ["data_protection"]
+          }
+        },
+        {
+          "id": "confirm-minimize",
+          "label": "Confirm with your manager, then share an anonymized extract through restricted external sharing",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel", "used_approved_channel"],
+          "scoreDelta": 3,
+          "skillEffects": [
+            { "skill": "data_protection", "delta": 2 },
+            { "skill": "safe_decision_making", "delta": 2 },
+            { "skill": "policy_awareness", "delta": 1 }
+          ],
+          "next": "end-secure",
+          "feedback": {
+            "whatHappened": "Your manager confirmed Marco's role, and he got exactly what he needed — without names or emails.",
+            "why": "Data minimization and restricted sharing reduce harm if anything goes wrong.",
+            "signals": ["External request for personal data"],
+            "nextTime": "Excellent practice.",
+            "reinforcedSkills": ["data_protection", "safe_decision_making"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "personal-copy",
+      "kind": "decision",
+      "artifact": { "type": "narrative", "title": "Sunday evening", "text": ["You finished the analysis. The customer file is still in your personal mailbox (or on the USB stick), which you also use for other things."] },
+      "prompt": "What do you do?",
+      "cues": [],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "tell-privacy",
+          "label": "Delete the copy, and tell your manager and the privacy team on Monday morning",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": 2 },
+            { "skill": "safe_decision_making", "delta": 1 }
+          ],
+          "next": "end-reported",
+          "feedback": {
+            "whatHappened": "The privacy team assessed the exposure and helped you make sure the copies were removed properly.",
+            "why": "Some data exposures have to be assessed, and possibly notified, within strict timeframes. Only reporting makes that possible.",
+            "signals": ["Personal data outside company systems"],
+            "nextTime": "Thank you for reporting — use approved access next time.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "quietly-delete",
+          "label": "Quietly delete the copy — no harm done",
+          "classification": "unsafe",
+          "behaviors": ["incident_concealed"],
+          "scoreDelta": -2,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": -2 },
+            { "skill": "policy_awareness", "delta": -1 }
+          ],
+          "next": "end-concealed",
+          "feedback": {
+            "whatHappened": "The copy may still exist in the email provider's sent items, backups or sync folders.",
+            "why": "Deleting doesn't guarantee removal, and the organization can't meet its obligations if it doesn't know.",
+            "signals": ["Unreported data exposure"],
+            "nextTime": "Report exposures — the privacy team is there to help, not to blame.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "oops",
+      "kind": "decision",
+      "artifact": { "type": "narrative", "title": "Saturday afternoon", "text": ["Marco says he never got the link. You realize you pasted it into the wrong chat — a shared channel with 40 members, including two other vendors."] },
+      "prompt": "What do you do?",
+      "cues": ["social_pressure"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "revoke-report",
+          "label": "Disable the link immediately and report it to security and the privacy team",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": 3 },
+            { "skill": "safe_decision_making", "delta": 1 }
+          ],
+          "next": "end-contained",
+          "feedback": {
+            "whatHappened": "The access log showed no downloads before the link was disabled. The privacy team documented the event.",
+            "why": "Acting quickly — and telling the right people — turns a potential breach into a contained event.",
+            "signals": ["Link posted to a wide audience"],
+            "nextTime": "Great recovery. Restricted sharing prevents this next time.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "delete-message",
+          "label": "Delete the chat message and hope nobody clicked",
+          "classification": "unsafe",
+          "behaviors": ["incident_concealed"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": -3 },
+            { "skill": "data_protection", "delta": -1 }
+          ],
+          "next": "end-breach",
+          "feedback": {
+            "whatHappened": "The link still worked, and one vendor had already downloaded the file.",
+            "why": "Deleting the message doesn't disable the link, and nobody could assess the exposure.",
+            "signals": ["Public link still active"],
+            "nextTime": "Revoke access and report straight away.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "Data kept in approved systems", "summary": "The work got done without exposing customer data." },
+    { "id": "end-reported", "kind": "end", "outcome": "contained", "title": "Exposure reported", "summary": "The privacy team could assess and resolve the exposure." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Link revoked in time", "summary": "No downloads happened, and the event was documented." },
+    { "id": "end-concealed", "kind": "end", "outcome": "compromised", "title": "Unreported data exposure", "summary": "Customer data may still exist outside company control, and nobody knows." },
+    { "id": "end-breach", "kind": "end", "outcome": "compromised", "title": "Customer data leaked", "summary": "A third party downloaded personal data for 3,200 customers." }
+  ],
+  "remediation": { "trainingModuleIds": ["handle_data_safely", "report_early_no_blame"] }
+}

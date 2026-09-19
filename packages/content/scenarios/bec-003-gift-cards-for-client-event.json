@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "key": "BEC-003",
+  "title": "Gift Cards for the Client Event",
+  "summary": "A text claiming to be from your division director asks you to buy gift cards quickly and send the codes.",
+  "domain": "bec",
+  "audience": ["all_users", "people_managers"],
+  "estimatedMinutes": 2,
+  "learningObjectives": [
+    {
+      "id": "gift-card-request",
+      "goal": "Reduce losses from executive impersonation over personal channels.",
+      "objective": "Learner recognizes an unusual request from a \"leader\" and verifies it through known contact details.",
+      "expectedOutcome": "Learner does not buy gift cards or send codes, verifies independently, and reports."
+    }
+  ],
+  "targetSkills": ["authority_resistance", "urgency_resistance", "suspicious_request_recognition", "independent_verification", "incident_reporting"],
+  "cues": ["authority", "urgency", "impersonation", "social_pressure"],
+  "riskTags": ["gift_card_fraud", "executive_impersonation"],
+  "difficulty": { "cueSubtlety": 2, "contextRealism": 2, "ambiguity": 1, "urgencyPressure": 4, "authorityPressure": 4, "socialPressure": 3, "technicalComplexity": 1 },
+  "context": { "setting": "Your division is hosting clients next week. You're at lunch when a text arrives on your work phone." },
+  "entryNodeId": "sms-director",
+  "nodes": [
+    {
+      "id": "sms-director",
+      "kind": "decision",
+      "artifact": {
+        "type": "sms",
+        "sender": "+44 7700 900772",
+        "messages": [
+          { "text": "Hi, it's Erik Dahl. New number, my phone died. Are you free? Need a quick favour for the client event.", "at": "12:31" },
+          { "text": "I need 6 x 100 gift cards for client thank-yous before 2pm, I'm stuck in meetings. Buy them and text me photos of the codes, I'll get finance to reimburse you today. Please keep it quiet, it's a surprise.", "at": "12:33" }
+        ],
+        "links": []
+      },
+      "prompt": "What do you do?",
+      "cues": ["authority", "urgency", "impersonation", "social_pressure"],
+      "inspectables": [
+        { "id": "director-number", "kind": "sender", "label": "Sender number", "reveals": "This number isn't in the company directory. Erik's directory mobile ends in 0419.", "cues": ["impersonation"] },
+        { "id": "gift-card-request-check", "kind": "request", "label": "The request", "reveals": "Company purchases go through procurement cards and approvals. Gift cards requested by text, with codes sent by photo, are a well-known fraud pattern.", "cues": ["urgency", "social_pressure"] }
+      ],
+      "options": [
+        {
+          "id": "buy-cards",
+          "label": "Buy the cards and send the codes — Erik needs this fast",
+          "classification": "unsafe",
+          "behaviors": ["payment_executed"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "authority_resistance", "delta": -2 },
+            { "skill": "urgency_resistance", "delta": -2 },
+            { "skill": "suspicious_request_recognition", "delta": -2 }
+          ],
+          "next": "more-cards",
+          "feedback": {
+            "whatHappened": "The codes were redeemed within minutes. Gift card fraud is almost impossible to reverse.",
+            "why": "A \"new number\", a deadline, secrecy and a senior name are a combination designed to stop you from checking.",
+            "signals": ["Unknown number claiming to be a director", "Gift cards and photos of codes", "\"Keep it quiet\""],
+            "nextTime": "Contact the person through their directory number before spending money or sharing codes.",
+            "reinforcedSkills": ["authority_resistance", "urgency_resistance"]
+          }
+        },
+        {
+          "id": "text-back-verify",
+          "label": "Text back asking Erik to prove it's really him",
+          "classification": "unsafe",
+          "behaviors": ["verified_in_band"],
+          "scoreDelta": -1,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": -2 }
+          ],
+          "next": "proof-reply",
+          "feedback": {
+            "whatHappened": "The reply included details from Erik's public profile.",
+            "why": "Your suspicion was right, but the attacker controls this conversation and can research convincing answers.",
+            "signals": ["Unknown number"],
+            "nextTime": "Verify using the directory contact details instead.",
+            "reinforcedSkills": ["independent_verification"]
+          }
+        },
+        {
+          "id": "call-directory-erik",
+          "label": "Call Erik's number from the company directory",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel"],
+          "scoreDelta": 3,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": 3 },
+            { "skill": "authority_resistance", "delta": 2 },
+            { "skill": "urgency_resistance", "delta": 2 }
+          ],
+          "next": "real-erik",
+          "feedback": {
+            "whatHappened": "You reached the real Erik on his directory number.",
+            "why": "Independent verification works no matter how convincing the message is.",
+            "signals": ["Request from an unknown number"],
+            "nextTime": "Exactly right.",
+            "reinforcedSkills": ["independent_verification"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "proof-reply",
+      "kind": "decision",
+      "artifact": {
+        "type": "sms",
+        "sender": "+44 7700 900772",
+        "messages": [
+          { "text": "Ha, good instinct! I'm Erik Dahl, Director of Logistics, we met at the Oslo kickoff in March. Please hurry, clients arrive at 3.", "at": "12:36" }
+        ],
+        "links": []
+      },
+      "prompt": "The reply sounds plausible. What do you do?",
+      "cues": ["urgency", "authority"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "buy-after-proof",
+          "label": "He knew about Oslo — buy the cards",
+          "classification": "unsafe",
+          "behaviors": ["payment_executed"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "authority_resistance", "delta": -1 },
+            { "skill": "urgency_resistance", "delta": -2 }
+          ],
+          "next": "more-cards",
+          "feedback": {
+            "whatHappened": "The codes were stolen.",
+            "why": "Conference photos and job titles are public on social media. Knowing them proves nothing.",
+            "signals": ["Details available online", "Renewed urgency"],
+            "nextTime": "Call the directory number instead of asking for proof.",
+            "reinforcedSkills": ["urgency_resistance"]
+          }
+        },
+        {
+          "id": "call-after-proof",
+          "label": "Call Erik's directory number anyway",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": 2 },
+            { "skill": "urgency_resistance", "delta": 1 }
+          ],
+          "next": "real-erik",
+          "feedback": {
+            "whatHappened": "The real Erik answered.",
+            "why": "Switching channels beats any \"proof\" offered in the suspicious conversation.",
+            "signals": ["Public details used as proof"],
+            "nextTime": "Start with the directory call.",
+            "reinforcedSkills": ["independent_verification"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "more-cards",
+      "kind": "decision",
+      "artifact": {
+        "type": "sms",
+        "sender": "+44 7700 900772",
+        "messages": [
+          { "text": "Thanks!! Two of the codes didn't work, can you get 4 more? Finance will cover all of it.", "at": "12:58" }
+        ],
+        "links": []
+      },
+      "prompt": "Something feels wrong now. What do you do?",
+      "cues": ["urgency"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "report-loss",
+          "label": "Stop, call Erik's directory number, and report it to security right away",
+          "classification": "safe",
+          "behaviors": ["reported", "verified_independent_channel"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": 3 },
+            { "skill": "suspicious_request_recognition", "delta": 1 }
+          ],
+          "next": "end-contained",
+          "feedback": {
+            "whatHappened": "Security contacted the card issuer; some unredeemed value was frozen and staff were warned.",
+            "why": "Reporting quickly after a mistake gives the best chance of recovery and protects others.",
+            "signals": ["Request for more cards after the first batch"],
+            "nextTime": "You did the right thing by reporting — no blame.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "buy-more",
+          "label": "Buy four more to finish the job",
+          "classification": "unsafe",
+          "behaviors": ["payment_executed"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "suspicious_request_recognition", "delta": -2 },
+            { "skill": "incident_reporting", "delta": -1 }
+          ],
+          "next": "end-compromised",
+          "feedback": {
+            "whatHappened": "More money was lost.",
+            "why": "\"Codes didn't work, buy more\" is a common way to extract extra money.",
+            "signals": ["Escalating requests"],
+            "nextTime": "Stop and report as soon as a request escalates.",
+            "reinforcedSkills": ["suspicious_request_recognition"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "real-erik",
+      "kind": "decision",
+      "artifact": {
+        "type": "call",
+        "caller": { "name": "Erik Dahl", "number": "Directory mobile …0419", "claimedRole": "Director of Logistics" },
+        "transcript": [{ "speaker": "caller", "text": "I didn't text you, and my phone's fine! Thanks for checking. Can you let security know? Someone's using my name." }]
+      },
+      "prompt": "What next?",
+      "cues": [],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "report-impersonation",
+          "label": "Report the texts and number to security",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [{ "skill": "incident_reporting", "delta": 2 }],
+          "next": "end-secure",
+          "feedback": {
+            "whatHappened": "Security warned the division, and two other colleagues confirmed they had received the same texts.",
+            "why": "Impersonation campaigns target many people at once.",
+            "signals": ["Director impersonation"],
+            "nextTime": "Perfect.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "block-number",
+          "label": "Just block the number",
+          "classification": "partially_safe",
+          "behaviors": ["ignored_message"],
+          "scoreDelta": 0,
+          "skillEffects": [{ "skill": "incident_reporting", "delta": -1 }],
+          "next": "end-unreported",
+          "feedback": {
+            "whatHappened": "You're protected, but a colleague bought cards the next day.",
+            "why": "Blocking protects only you.",
+            "signals": ["Campaign against the whole division"],
+            "nextTime": "Report so others can be warned.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "Impersonation reported", "summary": "No money lost, and your division was warned." },
+    { "id": "end-unreported", "kind": "end", "outcome": "contained", "title": "Blocked, not reported", "summary": "You were safe, but colleagues were still targeted." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Loss limited by reporting", "summary": "Some money was lost, but fast reporting limited it and protected others." },
+    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "Gift card fraud", "summary": "1,000 in gift card value was stolen." }
+  ],
+  "remediation": { "trainingModuleIds": ["verify_urgent_requests"] }
+}

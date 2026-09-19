@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "key": "VISH-001",
+  "title": "The Service Desk Call",
+  "summary": "A friendly caller from \"IT\" needs the code just texted to you to finish your mailbox migration.",
+  "domain": "vishing",
+  "audience": ["all_users", "privileged_access"],
+  "estimatedMinutes": 3,
+  "learningObjectives": [
+    {
+      "id": "never-share-codes",
+      "goal": "Prevent account takeover through phone-based impersonation.",
+      "objective": "Learner refuses to share one-time codes and verifies the caller through the published service desk number.",
+      "expectedOutcome": "Learner ends the call, calls back through the published number, and reports the attempt."
+    }
+  ],
+  "targetSkills": ["mfa_awareness", "authority_resistance", "social_engineering_resistance", "independent_verification", "incident_reporting"],
+  "cues": ["authority", "urgency", "helpfulness", "impersonation"],
+  "riskTags": ["account_takeover", "mfa_bypass"],
+  "difficulty": { "cueSubtlety": 3, "contextRealism": 4, "ambiguity": 3, "urgencyPressure": 3, "authorityPressure": 4, "socialPressure": 3, "technicalComplexity": 2 },
+  "context": { "setting": "The company announced an email platform upgrade last month. Your desk phone rings at 17:45." },
+  "entryNodeId": "call-1",
+  "nodes": [
+    {
+      "id": "call-1",
+      "kind": "decision",
+      "artifact": {
+        "type": "call",
+        "caller": { "name": "Daniel from IT", "number": "Caller ID: HALVORSEN IT", "claimedRole": "Service Desk, migration team" },
+        "transcript": [
+          { "speaker": "caller", "text": "Hi, it's Daniel from the service desk. We're finishing the mailbox migration for your team tonight — your manager Ingrid should have mentioned it." },
+          { "speaker": "caller", "text": "Your mailbox is the last one failing. I've just triggered a verification text to your phone. Can you read me the six-digit code so I can complete it before the cutover at six?" }
+        ]
+      },
+      "prompt": "A text with a code has just arrived. What do you do?",
+      "cues": ["authority", "urgency", "helpfulness", "impersonation"],
+      "inspectables": [
+        { "id": "caller-id", "kind": "caller", "label": "Caller ID", "reveals": "Caller ID names can be spoofed. The service desk's published number is ext. 4400, and it's shown on the intranet.", "cues": ["impersonation"] },
+        { "id": "code-text", "kind": "request", "label": "The text you received", "reveals": "The text reads: \"Your Halvorsen sign-in code is 482913. Never share this code with anyone, including IT.\"", "cues": ["authority"] }
+      ],
+      "options": [
+        {
+          "id": "read-code",
+          "label": "Read the code to Daniel so the migration can finish",
+          "classification": "unsafe",
+          "behaviors": ["mfa_code_shared"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "mfa_awareness", "delta": -3 },
+            { "skill": "authority_resistance", "delta": -2 },
+            { "skill": "social_engineering_resistance", "delta": -2 }
+          ],
+          "next": "after-code",
+          "feedback": {
+            "whatHappened": "The code let the caller finish signing in to your account with a password they had already stolen.",
+            "why": "Legitimate IT staff never need your one-time code. The code only works for the person trying to sign in right now — the caller.",
+            "signals": ["Code text says \"never share\"", "Pressure of a 6pm deadline", "Name-dropping your manager"],
+            "nextTime": "Never share codes. End the call and phone the service desk on its published number.",
+            "reinforcedSkills": ["mfa_awareness"]
+          }
+        },
+        {
+          "id": "call-back",
+          "label": "Say you'll call the service desk back on the published number, and hang up",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel", "declined_request"],
+          "scoreDelta": 3,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": 3 },
+            { "skill": "authority_resistance", "delta": 2 },
+            { "skill": "social_engineering_resistance", "delta": 2 },
+            { "skill": "mfa_awareness", "delta": 2 }
+          ],
+          "next": "real-desk",
+          "feedback": {
+            "whatHappened": "You ended the call politely and dialled ext. 4400 from the intranet.",
+            "why": "A callback through a number you look up yourself defeats caller-ID spoofing.",
+            "signals": ["Unsolicited call asking for a code", "Deadline pressure"],
+            "nextTime": "Keep doing this. Genuine IT staff are happy for you to call back.",
+            "reinforcedSkills": ["independent_verification"]
+          }
+        },
+        {
+          "id": "ask-questions",
+          "label": "Ask Daniel for his employee ID and ticket number first",
+          "classification": "partially_safe",
+          "behaviors": ["verified_in_band"],
+          "scoreDelta": 0,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": -1 },
+            { "skill": "social_engineering_resistance", "delta": 1 }
+          ],
+          "next": "caller-answers",
+          "feedback": {
+            "whatHappened": "Daniel answers instantly with a plausible ID and ticket number.",
+            "why": "Questions asked on the same call can be answered by a prepared attacker. The details can't be verified from inside the call.",
+            "signals": ["Answers are easy to make up"],
+            "nextTime": "Verify by calling back through a published number rather than quizzing the caller.",
+            "reinforcedSkills": ["independent_verification"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "caller-answers",
+      "kind": "decision",
+      "artifact": {
+        "type": "call",
+        "caller": { "name": "Daniel from IT", "number": "Caller ID: HALVORSEN IT", "claimedRole": "Service Desk, migration team" },
+        "transcript": [
+          { "speaker": "caller", "text": "Sure — employee ID 20931, ticket INC-448210. Look, I've got twelve mailboxes to finish; if yours isn't done by six you'll lose access over the weekend. Just read me the code." }
+        ]
+      },
+      "prompt": "What do you do?",
+      "cues": ["urgency", "authority"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "read-code-2",
+          "label": "He has a ticket number — read him the code",
+          "classification": "unsafe",
+          "behaviors": ["mfa_code_shared"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "mfa_awareness", "delta": -3 },
+            { "skill": "authority_resistance", "delta": -1 }
+          ],
+          "next": "after-code",
+          "feedback": {
+            "whatHappened": "The caller used the code to take over your account.",
+            "why": "Ticket numbers and IDs are easy to invent. Pressure increased as soon as you hesitated — a classic sign.",
+            "signals": ["Escalating threat of losing access", "Code text says never share"],
+            "nextTime": "Never share a code, whatever details the caller has.",
+            "reinforcedSkills": ["mfa_awareness"]
+          }
+        },
+        {
+          "id": "call-back-2",
+          "label": "Tell him you'll call the service desk yourself, and hang up",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel", "declined_request"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": 2 },
+            { "skill": "authority_resistance", "delta": 2 },
+            { "skill": "mfa_awareness", "delta": 1 }
+          ],
+          "next": "real-desk",
+          "feedback": {
+            "whatHappened": "You held your ground under increasing pressure.",
+            "why": "Increasing pressure after hesitation is itself a warning sign.",
+            "signals": ["Escalating urgency"],
+            "nextTime": "You can skip the questions and go straight to the callback.",
+            "reinforcedSkills": ["authority_resistance"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "real-desk",
+      "kind": "decision",
+      "artifact": {
+        "type": "call",
+        "caller": { "name": "Service Desk", "number": "ext. 4400", "claimedRole": "Halvorsen IT Service Desk" },
+        "transcript": [
+          { "speaker": "caller", "text": "There's no migration work tonight and nobody named Daniel on the team. Please don't share that code. It sounds like someone has your password — can you reset it now through the portal?" }
+        ]
+      },
+      "prompt": "The call was an impersonation attempt. What next?",
+      "cues": [],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "reset-and-report",
+          "label": "Reset your password now and give the service desk the caller's details",
+          "classification": "safe",
+          "behaviors": ["reported", "password_changed"],
+          "scoreDelta": 2,
+          "skillEffects": [{ "skill": "incident_reporting", "delta": 2 }],
+          "next": "end-secure",
+          "feedback": {
+            "whatHappened": "Your password was reset, and security began tracking the campaign targeting your department.",
+            "why": "The attacker knew your password, so resetting it and reporting closes the gap.",
+            "signals": ["Attacker already had your password"],
+            "nextTime": "Excellent response.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "reset-only",
+          "label": "Reset your password later this evening",
+          "classification": "partially_safe",
+          "behaviors": ["delayed_action"],
+          "scoreDelta": 0,
+          "skillEffects": [{ "skill": "incident_reporting", "delta": -1 }],
+          "next": "end-delayed",
+          "feedback": {
+            "whatHappened": "The attacker kept trying other routes into your account for several hours.",
+            "why": "A stolen password is an active risk. Delay gives the attacker time.",
+            "signals": ["Confirmed credential exposure"],
+            "nextTime": "Act on confirmed compromise immediately.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-code",
+      "kind": "decision",
+      "artifact": { "type": "narrative", "title": "Ten minutes later", "text": ["You receive an email: \"New sign-in to your account from an unrecognised device.\" You didn't sign in anywhere new."] },
+      "prompt": "What do you do?",
+      "cues": [],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "report-immediately",
+          "label": "Call the service desk on ext. 4400 right away and explain what happened",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [{ "skill": "incident_reporting", "delta": 3 }],
+          "next": "end-contained",
+          "feedback": {
+            "whatHappened": "The service desk locked the account, ended the attacker's session and reset your credentials.",
+            "why": "Reporting within minutes stopped the attacker before they could use your mailbox.",
+            "signals": ["Unrecognised sign-in alert"],
+            "nextTime": "Honest, fast reporting is exactly right.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "hope-its-fine",
+          "label": "Assume it's the migration and ignore the alert",
+          "classification": "unsafe",
+          "behaviors": ["incident_concealed"],
+          "scoreDelta": -3,
+          "skillEffects": [{ "skill": "incident_reporting", "delta": -3 }],
+          "next": "end-compromised",
+          "feedback": {
+            "whatHappened": "The attacker used your mailbox to send fake invoices to customers overnight.",
+            "why": "Sign-in alerts after sharing a code are a strong sign of account takeover.",
+            "signals": ["New device sign-in right after sharing a code"],
+            "nextTime": "Report immediately — no one will blame you for being tricked.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "Impersonation stopped", "summary": "No code was shared, your password was reset, and security was alerted." },
+    { "id": "end-delayed", "kind": "end", "outcome": "contained", "title": "Stopped, but slowly", "summary": "The code wasn't shared, but the stolen password stayed active for hours." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Takeover contained", "summary": "Fast reporting limited the damage after the code was shared." },
+    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "Account taken over", "summary": "Your mailbox was used to defraud customers." }
+  ],
+  "remediation": { "trainingModuleIds": ["impersonation_calls_and_chat", "mfa_prompts_and_codes"] }
+}

@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "key": "BEC-002",
+  "title": "Vendor Bank Details Change",
+  "summary": "A long-standing supplier replies in an existing email thread with new bank details for this month's invoice.",
+  "domain": "bec",
+  "audience": ["finance"],
+  "estimatedMinutes": 4,
+  "learningObjectives": [
+    {
+      "id": "vendor-change-callback",
+      "goal": "Prevent invoice fraud through vendor impersonation or compromised vendor mailboxes.",
+      "objective": "Learner verifies bank-detail changes by calling a number already held in the vendor record.",
+      "expectedOutcome": "Learner doesn't update the details until an independent call-back confirms them, and reports the attempt."
+    }
+  ],
+  "targetSkills": ["independent_verification", "suspicious_request_recognition", "sender_verification", "policy_awareness", "incident_reporting"],
+  "cues": ["trust", "familiarity", "urgency"],
+  "riskTags": ["invoice_fraud", "vendor_compromise"],
+  "difficulty": { "cueSubtlety": 4, "contextRealism": 5, "ambiguity": 5, "urgencyPressure": 2, "authorityPressure": 1, "socialPressure": 2, "technicalComplexity": 2 },
+  "context": { "role": "Accounts payable specialist", "setting": "You've paid Brightline Packaging monthly for three years. Their April invoice is due on Friday." },
+  "entryNodeId": "vendor-email",
+  "nodes": [
+    {
+      "id": "vendor-email",
+      "kind": "decision",
+      "artifact": {
+        "type": "email",
+        "from": { "name": "Sofie Andersen – Brightline Packaging", "address": "sofie.andersen@brightline-packaging.com" },
+        "to": "you@halvorsenfreight.com",
+        "subject": "RE: April invoice BL-2291",
+        "receivedAt": "Wed 09:02",
+        "body": [
+          "Hi again,",
+          "Thanks for confirming last month's payment. Just a heads-up before the April run: we've moved our banking to Tallis Bank following our annual audit.",
+          "Please use the updated details on the attached letter for invoice BL-2291 and all future payments. Our old account will be closed at the end of the month.",
+          "Happy to help if you need anything — you can reach me directly on +45 20 71 88 30.",
+          "Best regards, Sofie Andersen, Accounts Receivable, Brightline Packaging"
+        ],
+        "links": [],
+        "attachments": [
+          { "id": "bank-letter", "filename": "Brightline_Bank_Change_Letter.pdf", "sizeKb": 212, "fileType": "PDF document" }
+        ]
+      },
+      "prompt": "The thread and signature look exactly like previous emails. What do you do?",
+      "cues": ["trust", "familiarity", "urgency"],
+      "inspectables": [
+        { "id": "vendor-sender", "kind": "sender", "label": "Sender address", "reveals": "sofie.andersen@brightline-packaging.com. Earlier emails in the thread came from @brightlinepackaging.com — no hyphen.", "cues": ["familiarity"] },
+        { "id": "vendor-record", "kind": "request", "label": "Vendor record", "reveals": "Brightline's record lists phone +45 33 12 40 00 (main office) and requires a call-back to that number for any bank change.", "cues": ["trust"] }
+      ],
+      "options": [
+        {
+          "id": "update-details",
+          "label": "Update the bank details — it's a trusted vendor replying in the same thread",
+          "classification": "unsafe",
+          "behaviors": ["payment_executed"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": -3 },
+            { "skill": "suspicious_request_recognition", "delta": -2 },
+            { "skill": "policy_awareness", "delta": -2 }
+          ],
+          "next": "end-fraud",
+          "feedback": {
+            "whatHappened": "Friday's payment went to an account controlled by attackers who had copied the email thread.",
+            "why": "Invoice fraud relies on trust built up over months. Replying in a real thread makes the request feel routine.",
+            "signals": ["Hyphenated lookalike domain", "Bank change with account closure pressure", "Phone number in the email differs from the vendor record"],
+            "nextTime": "Always call back on the number already in the vendor record before changing bank details.",
+            "reinforcedSkills": ["independent_verification", "policy_awareness"]
+          }
+        },
+        {
+          "id": "call-email-number",
+          "label": "Call Sofie on the number in her email to confirm",
+          "classification": "unsafe",
+          "behaviors": ["verified_in_band"],
+          "scoreDelta": -1,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": -2 },
+            { "skill": "policy_awareness", "delta": -1 }
+          ],
+          "next": "fake-sofie",
+          "feedback": {
+            "whatHappened": "A friendly person answering as \"Sofie\" confirmed the change.",
+            "why": "A number supplied in the suspicious email connects you to whoever wrote it.",
+            "signals": ["Number differs from the vendor record"],
+            "nextTime": "Use contact details already on file, not those in the request.",
+            "reinforcedSkills": ["independent_verification"]
+          }
+        },
+        {
+          "id": "call-record-number",
+          "label": "Call Brightline on the number in the vendor record",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel"],
+          "scoreDelta": 3,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": 3 },
+            { "skill": "policy_awareness", "delta": 2 },
+            { "skill": "suspicious_request_recognition", "delta": 2 }
+          ],
+          "next": "real-brightline",
+          "feedback": {
+            "whatHappened": "You called Brightline's main office using the number already on file.",
+            "why": "Only an independent call-back confirms a bank change, even when everything looks genuine.",
+            "signals": ["Bank-detail change request"],
+            "nextTime": "This is exactly the process — keep it up.",
+            "reinforcedSkills": ["independent_verification"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fake-sofie",
+      "kind": "decision",
+      "artifact": {
+        "type": "call",
+        "caller": { "name": "\"Sofie Andersen\"", "number": "+45 20 71 88 30", "claimedRole": "Accounts Receivable, Brightline Packaging" },
+        "transcript": [
+          { "speaker": "caller", "text": "Yes, that's right, the audit made us switch. The letter has everything — if you could update it before Friday that'd be brilliant, our old account really does close." }
+        ]
+      },
+      "prompt": "\"Sofie\" confirms. What do you do?",
+      "cues": ["trust", "urgency"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "update-after-call",
+          "label": "Update the details — you've confirmed by phone",
+          "classification": "unsafe",
+          "behaviors": ["payment_executed"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": -2 },
+            { "skill": "suspicious_request_recognition", "delta": -1 }
+          ],
+          "next": "end-fraud",
+          "feedback": {
+            "whatHappened": "The payment was diverted to the attacker.",
+            "why": "The phone confirmation came from the attacker's own number.",
+            "signals": ["Number came from the email itself"],
+            "nextTime": "Confirm only through the vendor record's contact details.",
+            "reinforcedSkills": ["independent_verification"]
+          }
+        },
+        {
+          "id": "record-after-call",
+          "label": "Still follow the policy: call the number in the vendor record too",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "independent_verification", "delta": 2 },
+            { "skill": "policy_awareness", "delta": 2 }
+          ],
+          "next": "real-brightline",
+          "feedback": {
+            "whatHappened": "You applied the call-back policy despite the reassuring call.",
+            "why": "Policy call-backs exist precisely because attackers can sound convincing.",
+            "signals": ["Different phone number than on file"],
+            "nextTime": "Go straight to the vendor record next time.",
+            "reinforcedSkills": ["policy_awareness"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "real-brightline",
+      "kind": "decision",
+      "artifact": {
+        "type": "call",
+        "caller": { "name": "Brightline Packaging reception", "number": "+45 33 12 40 00 (vendor record)", "claimedRole": "Main office" },
+        "transcript": [
+          { "speaker": "caller", "text": "We haven't changed banks. Sofie's here — she says she didn't send that. Our domain has no hyphen... someone must be impersonating us. Can you forward it to us and your security team?" }
+        ]
+      },
+      "prompt": "The change is fraudulent. What next?",
+      "cues": [],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "report-vendor-fraud",
+          "label": "Report it to security, flag the vendor record, and let Brightline know",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": 2 },
+            { "skill": "sender_verification", "delta": 1 }
+          ],
+          "next": "end-secure",
+          "feedback": {
+            "whatHappened": "Security blocked the lookalike domain, and Brightline warned their other customers.",
+            "why": "Vendor impersonation usually targets several of the vendor's customers.",
+            "signals": ["brightline-packaging.com vs brightlinepackaging.com"],
+            "nextTime": "Excellent — check the sender domain early too.",
+            "reinforcedSkills": ["incident_reporting", "sender_verification"]
+          }
+        },
+        {
+          "id": "just-dont-pay",
+          "label": "Keep the old details and move on",
+          "classification": "partially_safe",
+          "behaviors": ["ignored_message"],
+          "scoreDelta": 0,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": -1 },
+            { "skill": "sender_verification", "delta": -1 }
+          ],
+          "next": "end-unreported",
+          "feedback": {
+            "whatHappened": "The fraud against Halvorsen was stopped, but the attackers tried again with your colleague the next week.",
+            "why": "Without a report, security can't block the domain or warn others.",
+            "signals": ["Active fraud campaign"],
+            "nextTime": "Report confirmed fraud attempts.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "Invoice fraud stopped", "summary": "The payment stayed safe, and your report protected colleagues and the vendor's other customers." },
+    { "id": "end-unreported", "kind": "end", "outcome": "contained", "title": "Stopped, not reported", "summary": "The fraud failed this time, but the campaign continued." },
+    { "id": "end-fraud", "kind": "end", "outcome": "compromised", "title": "Payment diverted", "summary": "The April payment went to criminals. Brightline is still owed the money." }
+  ],
+  "remediation": { "trainingModuleIds": ["payment_change_verification"] }
+}

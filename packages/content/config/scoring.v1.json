@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "description": "Initial V1 configuration. All values are product decisions (docs/ARCHITECTURE.md §G.2, §H). staleAfterDays=90 is informed by NIST SP 800-50r1 §2.4.1.1's example of retesting three months after training.",
+  "skillModel": {
+    "priorSuccess": 1,
+    "priorFailure": 1,
+    "recencyHalfLifeDays": 120,
+    "minEvidenceForLevel": 3,
+    "bandUpperBounds": { "emerging": 0.45, "developing": 0.65, "proficient": 0.82 },
+    "confidenceThresholds": { "medium": 4, "high": 9 },
+    "recentWindow": 5,
+    "trendWindow": 3,
+    "trendThreshold": 0.1,
+    "staleAfterDays": 90,
+    "maxAbsDelta": 3
+  },
+  "adaptive": {
+    "remediationWindowDays": 14,
+    "lookbackDays": 180,
+    "repeatCooldownDays": 21,
+    "cuePattern": { "minUnsafe": 2, "minUnsafeRate": 0.5 },
+    "challengeByLevel": { "insufficient_evidence": 2, "emerging": 1, "developing": 2, "proficient": 3, "strong": 4 },
+    "streakForStepUp": 3,
+    "maxChallengeDistance": 2,
+    "weights": {
+      "focusSkill": 3,
+      "focusCue": 2,
+      "allFocusCuesBonus": 2,
+      "challengeDistance": 2,
+      "neverCompleted": 1,
+      "sameAsTriggerScenario": 3
+    }
+  }
+}

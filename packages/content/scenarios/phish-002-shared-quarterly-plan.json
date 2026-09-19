@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "key": "PHISH-002",
+  "title": "Shared Quarterly Plan",
+  "summary": "A familiar colleague appears to share a planning document you were half-expecting.",
+  "domain": "phishing",
+  "audience": ["all_users"],
+  "estimatedMinutes": 4,
+  "learningObjectives": [
+    {
+      "id": "familiar-sender-check",
+      "goal": "Improve resilience to phishing that exploits familiarity and trust.",
+      "objective": "Learner checks the sender domain and link destination even when the name and topic are familiar.",
+      "expectedOutcome": "Learner identifies the lookalike sender, does not sign in, and reports."
+    }
+  ],
+  "targetSkills": ["phishing_recognition", "sender_verification", "link_verification", "credential_hygiene", "incident_reporting"],
+  "cues": ["familiarity", "trust", "curiosity"],
+  "riskTags": ["credential_harvesting", "lookalike_domain"],
+  "difficulty": { "cueSubtlety": 4, "contextRealism": 4, "ambiguity": 3, "urgencyPressure": 1, "authorityPressure": 1, "socialPressure": 2, "technicalComplexity": 2 },
+  "context": { "role": "Operations coordinator", "setting": "Your team is preparing next quarter's plan. Your colleague Tomas said last week he'd share a draft." },
+  "entryNodeId": "share-email",
+  "nodes": [
+    {
+      "id": "share-email",
+      "kind": "decision",
+      "artifact": {
+        "type": "email",
+        "from": { "name": "Tomas Lindqvist", "address": "tomas.lindqvist@halvorsenfreight.co" },
+        "to": "you@halvorsenfreight.com",
+        "subject": "Tomas shared \"Q3 Operations Plan – draft v2\" with you",
+        "receivedAt": "Wed 14:05",
+        "body": [
+          "Tomas Lindqvist has shared a document with you.",
+          "\"Hey — here's the draft we talked about. Can you add your regional numbers before Friday?\"",
+          "This link will work for anyone at Halvorsen Freight."
+        ],
+        "links": [
+          { "id": "open-doc", "text": "Open document", "displayedUrl": "Open document", "actualUrl": "https://halvorsenfreight-docs.secure-docs.io/share/Q3-plan" }
+        ],
+        "attachments": []
+      },
+      "prompt": "What do you do?",
+      "cues": ["familiarity", "trust", "curiosity"],
+      "inspectables": [
+        { "id": "share-sender", "kind": "sender", "label": "Sender address", "reveals": "The address ends in halvorsenfreight.co — missing the \"m\". Tomas's real address is @halvorsenfreight.com.", "cues": ["familiarity"] },
+        { "id": "share-link", "kind": "link", "targetRef": "open-doc", "label": "Where the link really goes", "reveals": "The link goes to secure-docs.io, not the company's file-sharing system.", "cues": ["trust"] }
+      ],
+      "options": [
+        {
+          "id": "open-doc-link",
+          "label": "Open the document — you were expecting it",
+          "classification": "unsafe",
+          "behaviors": ["link_clicked"],
+          "scoreDelta": -2,
+          "skillEffects": [
+            { "skill": "sender_verification", "delta": -2 },
+            { "skill": "link_verification", "delta": -2 },
+            { "skill": "phishing_recognition", "delta": -1 }
+          ],
+          "next": "doc-login",
+          "feedback": {
+            "whatHappened": "The link opened a sign-in page on secure-docs.io.",
+            "why": "Attackers research real projects and colleagues so the message feels expected. Expected is not the same as verified.",
+            "signals": ["Sender domain halvorsenfreight.co", "Link to an external document site"],
+            "nextTime": "Check the full sender address and hover over links, especially when a message feels routine.",
+            "reinforcedSkills": ["sender_verification", "link_verification"]
+          }
+        },
+        {
+          "id": "check-shared-folder",
+          "label": "Look for the file in the team's shared folder, or ask Tomas in chat",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "sender_verification", "delta": 1 },
+            { "skill": "link_verification", "delta": 2 },
+            { "skill": "phishing_recognition", "delta": 1 }
+          ],
+          "next": "tomas-replies",
+          "feedback": {
+            "whatHappened": "You checked through a channel you already trust instead of the email link.",
+            "why": "Independent checks work even when the attacker gets every detail right.",
+            "signals": ["Share notification from outside the usual tool"],
+            "nextTime": "Nice habit — it works for any unexpected share.",
+            "reinforcedSkills": ["link_verification"]
+          }
+        },
+        {
+          "id": "report-share",
+          "label": "Report it — something about the sender looks off",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "sender_verification", "delta": 2 },
+            { "skill": "phishing_recognition", "delta": 2 },
+            { "skill": "incident_reporting", "delta": 2 }
+          ],
+          "next": "end-reported",
+          "feedback": {
+            "whatHappened": "Security confirmed a lookalike domain registered two days ago and blocked it.",
+            "why": "A single missing letter in a domain is easy to miss; you caught it.",
+            "signals": ["halvorsenfreight.co vs halvorsenfreight.com", "External document link"],
+            "nextTime": "Great catch.",
+            "reinforcedSkills": ["sender_verification", "incident_reporting"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "doc-login",
+      "kind": "decision",
+      "artifact": {
+        "type": "web_page",
+        "url": "https://halvorsenfreight-docs.secure-docs.io/share/Q3-plan",
+        "title": "Sign in to view \"Q3 Operations Plan – draft v2\"",
+        "description": ["A document preview is blurred behind a sign-in box asking for your company email and password."],
+        "fieldLabels": ["Company email", "Password"]
+      },
+      "prompt": "The document is blurred until you sign in. What do you do?",
+      "cues": ["curiosity"],
+      "inspectables": [
+        { "id": "doc-url", "kind": "url", "label": "Address bar", "reveals": "secure-docs.io is not a Halvorsen Freight service. The company's documents never ask you to sign in again from a share link.", "cues": ["trust"] }
+      ],
+      "options": [
+        {
+          "id": "doc-sign-in",
+          "label": "Sign in to see the plan",
+          "classification": "unsafe",
+          "behaviors": ["credentials_submitted"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "credential_hygiene", "delta": -3 },
+            { "skill": "phishing_recognition", "delta": -1 }
+          ],
+          "next": "end-compromised",
+          "feedback": {
+            "whatHappened": "In a real attack, your credentials would now be captured. (Nothing was collected.)",
+            "why": "A blurred preview behind a sign-in box is designed to exploit curiosity.",
+            "signals": ["External domain in the address bar", "Unexpected re-authentication"],
+            "nextTime": "If you're asked to sign in after clicking a link, close the page and navigate to the service yourself.",
+            "reinforcedSkills": ["credential_hygiene"]
+          }
+        },
+        {
+          "id": "doc-close-report",
+          "label": "Close it and report the email",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 1,
+          "skillEffects": [
+            { "skill": "credential_hygiene", "delta": 2 },
+            { "skill": "incident_reporting", "delta": 2 }
+          ],
+          "next": "end-contained",
+          "feedback": {
+            "whatHappened": "You stopped before entering credentials and alerted security.",
+            "why": "Recognizing the unfamiliar sign-in page prevented account compromise.",
+            "signals": ["secure-docs.io"],
+            "nextTime": "Checking the sender first would have caught it even earlier.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "tomas-replies",
+      "kind": "decision",
+      "artifact": {
+        "type": "chat",
+        "platform": "Halvorsen Chat",
+        "channel": "Direct message",
+        "messages": [
+          { "author": "Tomas Lindqvist", "text": "Haven't shared it yet, still fixing the numbers! Why?", "at": "14:11" }
+        ],
+        "links": [],
+        "attachments": []
+      },
+      "prompt": "Tomas didn't send it. What now?",
+      "cues": [],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "report-after-tomas",
+          "label": "Report the email and let Tomas know someone is impersonating him",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [{ "skill": "incident_reporting", "delta": 2 }],
+          "next": "end-reported",
+          "feedback": {
+            "whatHappened": "Security blocked the lookalike domain and warned the operations team.",
+            "why": "Targeted phishing usually hits several people on the same team.",
+            "signals": ["Impersonation of a named colleague"],
+            "nextTime": "Exactly right.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "ignore-after-tomas",
+          "label": "Ignore the email",
+          "classification": "partially_safe",
+          "behaviors": ["ignored_message"],
+          "scoreDelta": 0,
+          "skillEffects": [{ "skill": "incident_reporting", "delta": -1 }],
+          "next": "end-ignored",
+          "feedback": {
+            "whatHappened": "You're safe, but your teammates may not check as carefully.",
+            "why": "Security can't block a campaign it doesn't know about.",
+            "signals": ["Targeted campaign"],
+            "nextTime": "Report confirmed impersonation.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "Lookalike domain blocked", "summary": "Your report stopped a targeted campaign against the operations team." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Stopped at the sign-in page", "summary": "No credentials were entered, and security was alerted." },
+    { "id": "end-ignored", "kind": "end", "outcome": "contained", "title": "Safe, but unreported", "summary": "You avoided the trap, but the campaign continued." },
+    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "Credentials captured", "summary": "In a real attack, your account would now be accessible to the attacker." }
+  ],
+  "remediation": { "trainingModuleIds": ["inspect_senders_and_links"] }
+}

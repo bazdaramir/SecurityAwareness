@@ -1,0 +1,15 @@
+{
+  "name": "@awareness/content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Taxonomy, scenario definitions, micro-trainings and default configuration (data, not code).",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@awareness/domain": "0.1.0"
+  }
+}

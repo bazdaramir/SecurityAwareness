@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "key": "PHISH-001",
+  "title": "Mailbox Almost Full",
+  "summary": "An \"IT Helpdesk\" email warns that your mailbox will stop receiving mail unless you act now.",
+  "domain": "phishing",
+  "audience": ["all_users"],
+  "estimatedMinutes": 3,
+  "learningObjectives": [
+    {
+      "id": "spot-credential-phish",
+      "goal": "Improve recognition of credential-harvesting phishing.",
+      "objective": "Learner checks the real link destination and uses a known route instead of the email link.",
+      "expectedOutcome": "Learner does not follow the link, and reports the message."
+    }
+  ],
+  "targetSkills": ["phishing_recognition", "link_verification", "urgency_resistance", "credential_hygiene", "incident_reporting"],
+  "cues": ["urgency", "fear", "impersonation"],
+  "riskTags": ["credential_harvesting"],
+  "difficulty": { "cueSubtlety": 1, "contextRealism": 1, "ambiguity": 1, "urgencyPressure": 3, "authorityPressure": 2, "socialPressure": 1, "technicalComplexity": 1 },
+  "context": { "setting": "Monday morning. You're working through your inbox at Halvorsen Freight." },
+  "entryNodeId": "storage-email",
+  "nodes": [
+    {
+      "id": "storage-email",
+      "kind": "decision",
+      "artifact": {
+        "type": "email",
+        "from": { "name": "Halvorsen IT Helpdesk", "address": "helpdesk@hf-it-support.com" },
+        "to": "you@halvorsenfreight.com",
+        "subject": "ACTION REQUIRED: Mailbox 98% full – incoming mail will be blocked",
+        "receivedAt": "Mon 08:12",
+        "body": [
+          "Dear User,",
+          "Your mailbox has reached 98% of its storage limit. Incoming messages will be rejected within 2 hours.",
+          "To avoid losing emails, verify your account and upgrade your storage now.",
+          "IT Helpdesk"
+        ],
+        "links": [
+          { "id": "upgrade-link", "text": "Upgrade storage now", "displayedUrl": "https://mail.halvorsenfreight.com/storage", "actualUrl": "https://halvorsenfreight.portal-login.net/verify" }
+        ],
+        "attachments": [],
+        "banner": "External sender"
+      },
+      "prompt": "What do you do?",
+      "cues": ["urgency", "fear", "impersonation"],
+      "inspectables": [
+        { "id": "storage-sender", "kind": "sender", "label": "Sender address", "reveals": "helpdesk@hf-it-support.com is an external domain. Halvorsen IT emails come from @halvorsenfreight.com.", "cues": ["impersonation"] },
+        { "id": "storage-link", "kind": "link", "targetRef": "upgrade-link", "label": "Where the link really goes", "reveals": "The link actually opens https://halvorsenfreight.portal-login.net/verify — a site owned by portal-login.net, not Halvorsen Freight.", "cues": ["impersonation"] }
+      ],
+      "options": [
+        {
+          "id": "click-upgrade",
+          "label": "Click \"Upgrade storage now\"",
+          "classification": "unsafe",
+          "behaviors": ["link_clicked"],
+          "scoreDelta": -2,
+          "skillEffects": [
+            { "skill": "phishing_recognition", "delta": -2 },
+            { "skill": "link_verification", "delta": -2 },
+            { "skill": "urgency_resistance", "delta": -1 }
+          ],
+          "next": "fake-login",
+          "feedback": {
+            "whatHappened": "The link opened a fake sign-in page on an external domain.",
+            "why": "The email used a deadline and fear of losing mail to rush you past checking where the link goes.",
+            "signals": ["External sender pretending to be IT", "Generic greeting \"Dear User\"", "Link destination is portal-login.net"],
+            "nextTime": "Preview the real link destination, or open your mailbox settings yourself.",
+            "reinforcedSkills": ["link_verification"]
+          }
+        },
+        {
+          "id": "check-myself",
+          "label": "Open your mailbox settings yourself to check the storage",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "link_verification", "delta": 2 },
+            { "skill": "urgency_resistance", "delta": 1 },
+            { "skill": "phishing_recognition", "delta": 1 }
+          ],
+          "next": "storage-fine",
+          "feedback": {
+            "whatHappened": "Your real mailbox settings show 41% of storage used.",
+            "why": "Going to the service yourself bypasses whatever the email links to.",
+            "signals": ["Claim can't be confirmed in the real system"],
+            "nextTime": "Keep using known routes for anything account-related.",
+            "reinforcedSkills": ["link_verification"]
+          }
+        },
+        {
+          "id": "report-now",
+          "label": "Report the email with the Report button",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "phishing_recognition", "delta": 2 },
+            { "skill": "incident_reporting", "delta": 2 },
+            { "skill": "urgency_resistance", "delta": 1 }
+          ],
+          "next": "end-reported",
+          "feedback": {
+            "whatHappened": "Security received the report and removed the email from other inboxes.",
+            "why": "Mass phishing reaches many people. Early reports let security pull it before someone clicks.",
+            "signals": ["External sender", "Urgent deadline", "Mismatched link"],
+            "nextTime": "Exactly right.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "delete-storage",
+          "label": "Delete the email",
+          "classification": "partially_safe",
+          "behaviors": ["ignored_message"],
+          "scoreDelta": 0,
+          "skillEffects": [
+            { "skill": "phishing_recognition", "delta": 1 },
+            { "skill": "incident_reporting", "delta": -1 }
+          ],
+          "next": "end-deleted",
+          "feedback": {
+            "whatHappened": "You avoided the trap, but colleagues who received the same email weren't protected.",
+            "why": "Deleting keeps you safe; reporting keeps everyone safe.",
+            "signals": ["Mass phishing campaign"],
+            "nextTime": "Use the Report button — it also removes the email for you.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fake-login",
+      "kind": "decision",
+      "artifact": {
+        "type": "web_page",
+        "url": "https://halvorsenfreight.portal-login.net/verify",
+        "title": "Halvorsen Freight – Mailbox Verification",
+        "description": ["A sign-in page with the Halvorsen Freight logo asks for your email address and password to \"confirm ownership\" before increasing storage."],
+        "fieldLabels": ["Email address", "Password"]
+      },
+      "prompt": "The page looks like the company sign-in. What do you do?",
+      "cues": ["impersonation"],
+      "inspectables": [
+        { "id": "login-url", "kind": "url", "label": "Address bar", "reveals": "The address is halvorsenfreight.portal-login.net — the company name is only a subdomain of someone else's site.", "cues": ["impersonation"] }
+      ],
+      "options": [
+        {
+          "id": "enter-password",
+          "label": "Sign in to upgrade the storage",
+          "classification": "unsafe",
+          "behaviors": ["credentials_submitted"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "credential_hygiene", "delta": -3 },
+            { "skill": "phishing_recognition", "delta": -1 }
+          ],
+          "next": "after-submit",
+          "feedback": {
+            "whatHappened": "In a real attack, your password would now belong to the attacker. (Nothing was collected in this simulation.)",
+            "why": "Sign-in pages reached from email links are the most common way passwords are stolen.",
+            "signals": ["Address bar shows portal-login.net"],
+            "nextTime": "Only sign in on pages you opened yourself. Check the address bar first.",
+            "reinforcedSkills": ["credential_hygiene"]
+          }
+        },
+        {
+          "id": "close-and-report",
+          "label": "Close the page and report the email",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 1,
+          "skillEffects": [
+            { "skill": "credential_hygiene", "delta": 2 },
+            { "skill": "incident_reporting", "delta": 2 }
+          ],
+          "next": "end-contained",
+          "feedback": {
+            "whatHappened": "You stopped before entering anything and alerted security.",
+            "why": "Recognizing a fake page before entering credentials prevents the damage.",
+            "signals": ["Unfamiliar domain in the address bar"],
+            "nextTime": "Check the link before clicking so you never reach this point.",
+            "reinforcedSkills": ["credential_hygiene", "incident_reporting"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-submit",
+      "kind": "decision",
+      "artifact": {
+        "type": "narrative",
+        "title": "A few minutes later",
+        "text": ["The page said \"Storage upgraded successfully\". Your mailbox looks normal. You now notice the address bar showed portal-login.net."]
+      },
+      "prompt": "Nothing seems wrong. What do you do?",
+      "cues": ["fear"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "report-and-reset",
+          "label": "Change your password through the official portal and report what happened",
+          "classification": "safe",
+          "behaviors": ["reported", "password_changed"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": 3 },
+            { "skill": "credential_hygiene", "delta": 1 }
+          ],
+          "next": "end-contained",
+          "feedback": {
+            "whatHappened": "Security reset your sessions and checked your account — no misuse had happened yet.",
+            "why": "Fast, honest reporting is the most important step after a mistake. Attackers often wait before using stolen credentials.",
+            "signals": ["Credentials entered on an external site"],
+            "nextTime": "You did the right thing. Report just as quickly next time.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "say-nothing",
+          "label": "Keep quiet — nothing bad seems to have happened",
+          "classification": "unsafe",
+          "behaviors": ["incident_concealed"],
+          "scoreDelta": -3,
+          "skillEffects": [{ "skill": "incident_reporting", "delta": -3 }],
+          "next": "end-compromised",
+          "feedback": {
+            "whatHappened": "Two days later, your account was used to send phishing emails to customers.",
+            "why": "Stolen credentials are often used later, when nobody is watching. Only a report would have triggered a reset.",
+            "signals": ["You knew the site was suspicious"],
+            "nextTime": "Always report — you won't be blamed for an honest mistake.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "storage-fine",
+      "kind": "decision",
+      "artifact": {
+        "type": "narrative",
+        "title": "Mailbox settings",
+        "text": ["Storage used: 41% of 50 GB. There's no warning in the real mail system."]
+      },
+      "prompt": "The email's claim was false. What now?",
+      "cues": [],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "report-after-check",
+          "label": "Report the email",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": 2 },
+            { "skill": "phishing_recognition", "delta": 1 }
+          ],
+          "next": "end-reported",
+          "feedback": {
+            "whatHappened": "Security removed the email from 214 other inboxes.",
+            "why": "Your check confirmed it was phishing; your report protected everyone else.",
+            "signals": ["False storage warning"],
+            "nextTime": "Perfect sequence: check safely, then report.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "delete-after-check",
+          "label": "Delete it and move on",
+          "classification": "partially_safe",
+          "behaviors": ["ignored_message"],
+          "scoreDelta": 0,
+          "skillEffects": [{ "skill": "incident_reporting", "delta": -1 }],
+          "next": "end-deleted",
+          "feedback": {
+            "whatHappened": "You were safe, but the phishing email stayed in other people's inboxes.",
+            "why": "Security can only remove messages it knows about.",
+            "signals": ["Mass phishing"],
+            "nextTime": "Report confirmed phishing so others are protected.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "Phish reported", "summary": "No credentials were exposed, and your report helped remove the campaign for everyone." },
+    { "id": "end-deleted", "kind": "end", "outcome": "contained", "title": "Avoided, not reported", "summary": "You stayed safe, but the campaign kept reaching colleagues." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Contained by reporting", "summary": "Quick reporting limited the damage. Security could act because you told them." },
+    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "Account misused", "summary": "The stolen password was used to phish customers before anyone noticed." }
+  ],
+  "remediation": { "trainingModuleIds": ["inspect_senders_and_links", "report_early_no_blame"] }
+}

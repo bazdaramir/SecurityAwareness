@@ -1,0 +1,1641 @@
+SECURITY AWARENESS PLATFORM — MASTER RESEARCH & IMPLEMENTATION REFERENCE
+Version 1.0
+Purpose: Scientific and engineering reference for implementing a cybersecurity Security Awareness Training platform with Claude Code.
+
+============================================================
+0. IMPORTANT INSTRUCTION TO THE IMPLEMENTATION AGENT
+============================================================
+
+This document is a research-to-product reference, not a replacement for the original source PDFs.
+
+Primary source files supplied by the project owner:
+1. NIST SP 800-50 Rev. 1 — Building a Cybersecurity and Privacy Learning Program
+2. SANS Security Awareness Maturity Model — Leveraging the SANS Security Awareness Maturity Model to Effectively Manage Human Risk
+
+Use the original PDFs as the authoritative source whenever an exact interpretation is required.
+
+Do not invent claims and do not present an implementation decision as if it were explicitly required by NIST or SANS.
+
+Every important design decision should be classified as one of:
+[STANDARD] Directly supported by a cited standard/framework.
+[RESEARCH] Supported by research literature or empirical evidence.
+[PRODUCT DECISION] A deliberate product choice made for this project.
+[INFERENCE] A reasoned design inference from the sources.
+[ENGINEERING] Technical implementation detail needed to realize the model.
+
+The project is specifically:
+CYBERSECURITY SECURITY AWARENESS.
+
+It is NOT:
+- a generic workplace safety platform
+- a fire-safety training platform
+- a first-aid platform
+- a generic HR learning platform
+- a plain LMS
+- only a quiz application
+- only a phishing simulator
+- a Gophish clone
+- an AI chatbot for security advice
+
+The central product thesis is:
+
+SIMULATE -> OBSERVE -> SCORE -> PROFILE -> ADAPT -> RETRAIN -> REASSESS
+
+The system should help organizations manage and improve human cybersecurity behavior through realistic, measurable, repeatable and adaptive scenarios.
+
+============================================================
+1. PRODUCT VISION
+============================================================
+
+The platform should model cybersecurity awareness as an ongoing behavior-improvement program rather than a one-time training event.
+
+Core idea:
+
+A learner encounters a realistic cybersecurity situation.
+The learner makes a decision.
+The system records what happened.
+The system analyzes the behavior.
+The system updates the learner's skill state.
+The system identifies strengths and weaknesses.
+The system selects an appropriate next learning experience.
+The learner is reassessed later.
+The system measures change over time.
+
+The goal is not simply:
+"Did the employee finish training?"
+
+The deeper questions are:
+- Can the person recognize the threat?
+- Can they resist common manipulation cues?
+- Can they verify information independently?
+- Can they choose a safe action?
+- Can they report suspicious activity?
+- Does performance improve after intervention?
+- Does the behavior remain stable over time?
+- Which specific skills need reinforcement?
+
+NIST SP 800-50 Rev. 1 frames a cybersecurity/privacy learning program as a strategic, risk-based and continuous organizational program, combining awareness, role-based training and education, with assessment and improvement. It explicitly discusses behavior change, measurement, specialized training, and continuous improvement.
+
+SANS frames mature security awareness around managing human risk, ongoing engagement, behavior change, culture change and a metrics framework.
+
+============================================================
+2. SOURCE HIERARCHY
+============================================================
+
+Priority order for this project:
+
+1. Original NIST SP 800-50 Rev. 1 PDF
+2. Original SANS Security Awareness Maturity Model PDF
+3. Other official standards supplied later by the project owner
+4. Peer-reviewed research supplied later
+5. Official framework documentation
+6. Engineering inference
+7. General model knowledge
+
+When sources conflict:
+- do not silently reconcile them;
+- explicitly identify the conflict;
+- prefer the higher-priority source for the specific claim;
+- distinguish the product decision from the source requirement.
+
+Do not fabricate citations.
+
+============================================================
+3. NIST SP 800-50 REV. 1 — CORE IDEAS
+============================================================
+
+NIST SP 800-50 Rev. 1 is titled:
+"Building a Cybersecurity and Privacy Learning Program"
+
+It describes a lifecycle approach for creating and managing a Cybersecurity and Privacy Learning Program (CPLP).
+
+Relevant concepts:
+
+3.1 Strategic and risk-based program
+
+The learning program is part of a larger organizational effort to reduce cybersecurity and privacy risks.
+
+Implication:
+The software should connect training activities to organizational risk rather than treating training as an isolated content library.
+
+[STANDARD]
+Training should contribute to risk management.
+
+[PRODUCT DECISION]
+Represent human-risk areas, target behaviors, training interventions and outcome measurements as first-class product concepts.
+
+3.2 Behavior change
+
+NIST emphasizes that the learning program should contribute to appropriate workforce behavior and positive security/privacy culture.
+
+Implication:
+The system should measure behavioral decisions where possible, not only course completion.
+
+3.3 Continuous lifecycle
+
+NIST describes a lifecycle including:
+- Plan and Strategy
+- Analysis and Design
+- Development and Implementation
+- Assessment and Improvement
+
+The phases can be iterative and need not be treated as a rigid one-time sequence.
+
+Product implication:
+The platform architecture should support:
+- planning
+- scenario design
+- implementation
+- assessment
+- improvement
+as a continuous loop.
+
+3.4 Learning objectives and outcomes
+
+The system should distinguish:
+- learning goal
+- learning objective
+- expected outcome
+- actual learner behavior
+
+A scenario should have an intended behavioral outcome.
+
+Example:
+
+Goal:
+Improve phishing resilience.
+
+Objective:
+Learner verifies sender and destination before interacting.
+
+Expected outcome:
+Learner identifies suspicious indicators and chooses safe verification/reporting behavior.
+
+Observed behavior:
+Learner clicked the link without verification.
+
+3.5 Role and audience segmentation
+
+NIST distinguishes broad "all users" training from users with privileged access and users with significant cybersecurity/privacy responsibilities who require role-based training.
+
+Product implication:
+The platform should support:
+- general users
+- privileged/high-impact users
+- role-specific populations
+
+This does not mean every learner receives the same scenarios.
+
+3.6 Ongoing updates
+
+NIST describes updating awareness/training content in response to:
+- new attack schemes
+- policy changes
+- system changes
+- assessment findings
+- audits
+- incidents/breaches
+- changes in laws, regulations, standards and guidelines
+
+Product implication:
+Scenario content must be versioned and updateable.
+
+3.7 Measurement
+
+NIST gives examples where a phishing test can measure:
+- who received a phishing test
+- who reported it appropriately
+- analysis of the impact of training on recognition and reporting
+
+Product implication:
+The event model must capture meaningful learner actions.
+
+3.8 Assessment and improvement
+
+NIST emphasizes reviewing the quality and appropriateness of learning materials and determining whether goals were met.
+
+Product implication:
+Scenario effectiveness itself should be measurable.
+
+A scenario is not automatically effective because users completed it.
+
+3.9 Positive improvement culture
+
+NIST explicitly encourages a positive culture and cautions against penalizing people who do not adapt as others do. It recommends recognizing improvement and making the program nimble when feedback shows that changes are required.
+
+Product implication:
+UX and reporting should be improvement-oriented.
+
+Avoid:
+- "dangerous employee"
+- "bad employee"
+- humiliation
+- punitive public leaderboards
+- fear-driven design
+
+Prefer:
+- skill development
+- improvement over time
+- recommended practice
+- targeted reinforcement
+- positive recognition
+
+============================================================
+4. SANS SECURITY AWARENESS MATURITY MODEL
+============================================================
+
+SANS presents a maturity model for security awareness programs.
+
+The model contains five stages:
+
+Stage 1 — No Security Awareness
+Stage 2 — Compliance Focused
+Stage 3 — Promoting Awareness & Behavior Change
+Stage 4 — Long-term Sustainment & Culture Change
+Stage 5 — Metrics Framework
+
+The model should be treated as a maturity reference for the organization's awareness program, not as a mandatory score for each individual learner.
+
+4.1 Stage 1
+
+Characteristics:
+- little/no awareness program
+- employees have limited understanding of human security risk
+- little measurement
+
+Metrics tend to be process-oriented.
+
+Examples:
+- training completion
+- policy acknowledgement
+- number of sessions
+- materials distributed
+
+4.2 Stage 2 — Compliance Focused
+
+Training exists primarily to satisfy compliance/audit requirements.
+
+Typical characteristics:
+- annual or ad hoc training
+- limited leadership engagement
+- limited human-risk management
+
+Product implication:
+The platform should support compliance reporting, but compliance completion must not become the entire product.
+
+4.3 Stage 3 — Awareness and Behavior Change
+
+This stage emphasizes:
+- ongoing engagement
+- behavior change
+- phishing/social-engineering awareness
+- employee responsibility
+- proactive reporting
+- effectiveness metrics
+
+Potential metrics include:
+- phishing click rate
+- phishing report rate
+- infected devices
+- lost/stolen devices
+- policy violations
+
+Product implication:
+Behavior metrics should become more important than completion metrics as the program matures.
+
+4.4 Stage 4 — Long-term Sustainment and Culture Change
+
+Security awareness becomes embedded into organizational operations.
+
+Product implication:
+Support continuous engagement, recurring assessments, organizational dashboards and long-term trends.
+
+4.5 Stage 5 — Metrics Framework
+
+SANS emphasizes:
+- ongoing metric collection
+- trend analysis
+- data visualization
+- leadership reporting
+- alignment with technical security metrics
+- continuous improvement
+- audience-specific reporting
+
+Product implication:
+The platform needs a metrics layer capable of longitudinal analysis.
+
+Important:
+Do not reduce the maturity model to a simplistic "score 1–5" dashboard without context.
+
+============================================================
+5. CORE PRODUCT ARCHITECTURE
+============================================================
+
+Recommended conceptual architecture:
+
+                    SECURITY AWARENESS
+                           |
+                    SCENARIO ENGINE
+                           |
+       +-------------------+-------------------+
+       |          |         |         |         |
+    Phishing   Social     MFA       BEC       Data
+               Engineering          ...       Protection
+       |
+   Scenario Data
+       |
+   Decision/Event Log
+       |
+   Behavioral Analysis
+       |
+   Skill State
+       |
+   Human Risk / Weakness Profile
+       |
+   Adaptive Selector
+       |
+   Next Scenario / Training
+       |
+   Reassessment
+       |
+   Metrics & Reporting
+
+The Scenario Engine should be domain-independent.
+
+That means the same engine can run:
+- phishing
+- smishing
+- vishing
+- social engineering
+- BEC
+- MFA security
+- credential security
+- data protection
+- malware/ransomware awareness
+- incident reporting
+
+The threat domain changes.
+The underlying scenario mechanics do not.
+
+============================================================
+6. SECURITY AWARENESS DOMAINS
+============================================================
+
+Initial domains:
+
+1. Phishing
+2. Smishing
+3. Vishing
+4. Social Engineering
+5. Business Email Compromise (BEC)
+6. MFA Security
+7. Password and Credential Security
+8. Data Protection
+9. Malware/Ransomware Awareness
+10. Incident Reporting
+
+Future domains can be added without changing the Scenario Engine.
+
+Each domain should define:
+- threat model
+- target behaviors
+- skills
+- psychological/manipulation cues where relevant
+- scenario templates
+- outcome metrics
+
+============================================================
+7. HUMAN SKILL MODEL
+============================================================
+
+Do not model the learner using only one global "security score".
+
+Represent multiple dimensions.
+
+Suggested skills:
+
+phishing_recognition
+sender_verification
+link_verification
+attachment_awareness
+attachment_safety
+independent_verification
+authority_resistance
+urgency_resistance
+social_engineering_resistance
+suspicious_request_recognition
+credential_hygiene
+password_security
+mfa_awareness
+mfa_fatigue_resistance
+data_protection
+incident_reporting
+suspicious_activity_recognition
+safe_decision_making
+policy_awareness
+
+This list is a PRODUCT MODEL, not a claim that NIST defines these exact fields.
+
+[INFERENCE]
+These dimensions operationalize the behavioral goals of a scenario-driven awareness system.
+
+A learner might have:
+- strong phishing recognition
+- weak authority resistance
+- weak urgency resistance
+- strong reporting behavior
+
+This is more useful than:
+"Security score = 72."
+
+============================================================
+8. SCENARIO AS DATA
+============================================================
+
+Scenarios should be data-driven.
+
+Do not hard-code scenario logic into React components.
+
+Conceptual structure:
+
+scenario:
+  id
+  title
+  description
+  domain
+  difficulty
+  target_skills
+  psychological_cues
+  learning_objectives
+  risk_tags
+  entry_node
+  version
+  status
+
+node:
+  id
+  type
+  content
+  context
+  options
+
+option:
+  id
+  label
+  next_node
+  outcome
+  score_delta
+  skill_delta
+  event_type
+
+Example conceptual scenario:
+
+scenario:
+  domain: phishing
+  target_skills:
+    - phishing_recognition
+    - sender_verification
+    - urgency_resistance
+  psychological_cues:
+    - urgency
+    - authority
+
+node:
+  type: message
+  content:
+    "Your account requires immediate verification."
+
+options:
+  - "Open the link"
+  - "Verify the sender/domain"
+  - "Report the message"
+  - "Ignore"
+
+The implementation must not use real credential harvesting.
+
+============================================================
+9. SCENARIO ENGINE
+============================================================
+
+The Scenario Engine should support:
+
+- branching
+- multiple decision points
+- scoring
+- skill updates
+- event generation
+- conditional branches
+- feedback
+- completion states
+- scenario versions
+- difficulty
+- tags
+- reusable templates
+
+Possible flow:
+
+START
+ -> present situation
+ -> user decision
+ -> generate event
+ -> update session state
+ -> branch
+ -> present consequence/feedback
+ -> continue
+ -> completion
+ -> behavioral analysis
+
+The engine must be deterministic and testable.
+
+Do not make the core learning logic depend on an LLM.
+
+============================================================
+10. EVENT MODEL
+============================================================
+
+Every meaningful learner action should create an event.
+
+Example:
+
+event:
+  session_id
+  user_id
+  scenario_id
+  scenario_version
+  node_id
+  option_id
+  event_type
+  timestamp
+  metadata
+
+Possible event types:
+
+scenario_started
+node_viewed
+option_selected
+link_inspected
+sender_inspected
+attachment_inspected
+verification_attempted
+report_attempted
+scenario_completed
+scenario_abandoned
+feedback_viewed
+
+The event log should be append-oriented.
+
+Why?
+
+Because raw behavioral events allow:
+- auditing
+- debugging
+- reproducibility
+- recalculation
+- analytics
+- historical comparisons
+
+Do not store only the final score.
+
+============================================================
+11. SCORING
+============================================================
+
+Scoring should be explainable.
+
+Do not create an opaque formula that nobody can understand.
+
+A scenario may produce:
+
+overall_score
+domain_score
+skill_delta
+behavioral_outcome
+risk_signal
+
+Example:
+
+User chooses suspicious link:
+phishing_recognition: -2
+link_verification: -2
+urgency_resistance: -1
+
+User verifies sender:
+sender_verification: +2
+phishing_recognition: +1
+
+The exact numbers are PRODUCT DECISIONS and should be configurable.
+
+Avoid false precision.
+
+"87.432 human risk" is usually less meaningful than a transparent skill state.
+
+============================================================
+12. SKILL STATE
+============================================================
+
+Store a longitudinal skill state per user.
+
+Example:
+
+user_skill_state:
+  user_id
+  skill_id
+  level
+  confidence
+  evidence_count
+  recent_success_rate
+  recent_failure_rate
+  last_assessed_at
+  trend
+  decay_or_staleness_indicator
+
+The system should preserve evidence rather than overwrite history.
+
+Potential state categories:
+- emerging
+- developing
+- proficient
+- strong
+
+These labels are PRODUCT DECISIONS and should be explained to users.
+
+============================================================
+13. ADAPTIVE TRAINING
+============================================================
+
+The first version should use transparent rule-based adaptation.
+
+Example:
+
+IF phishing_recognition < threshold:
+    increase phishing scenarios
+
+IF urgency_resistance < threshold:
+    choose scenarios containing urgency cues
+
+IF authority_resistance < threshold:
+    choose executive/IT impersonation scenarios
+
+IF reporting_behavior is weak:
+    increase reporting-focused scenarios
+
+IF repeated success:
+    increase difficulty
+
+IF recently completed the same scenario:
+    avoid unnecessary repetition
+
+This produces:
+
+User behavior
+ -> skill state
+ -> weakness detection
+ -> scenario selection
+
+The system should be able to answer:
+
+"Why did I receive this scenario?"
+
+Example:
+"You recently performed well when checking links, but your last two scenarios showed difficulty resisting urgent requests. This scenario focuses on urgency resistance."
+
+This explanation is a major trust feature.
+
+============================================================
+14. DIFFICULTY MODEL
+============================================================
+
+Difficulty should be multidimensional.
+
+Potential dimensions:
+
+- number of cues
+- ambiguity
+- realism
+- time pressure
+- authority pressure
+- urgency
+- complexity
+- number of decision points
+- competing legitimate signals
+- similarity to normal workplace communication
+
+Do not make difficulty simply:
+easy / medium / hard
+
+A scenario can be:
+- low technical complexity
+- high psychological pressure
+
+or:
+- high ambiguity
+- low urgency
+
+This is useful for behavioral measurement.
+
+============================================================
+15. PSYCHOLOGICAL CUES
+============================================================
+
+For social-engineering-related scenarios, model cues such as:
+
+- urgency
+- authority
+- scarcity
+- fear
+- reward
+- familiarity
+- trust
+- social pressure
+- impersonation
+
+These tags allow the platform to detect patterns.
+
+Example:
+
+A user may fail mostly when:
+authority + urgency
+
+That is a more actionable finding than:
+"User failed 3 scenarios."
+
+Use these tags as analytical metadata, not as a psychological diagnosis.
+
+============================================================
+16. FEEDBACK
+============================================================
+
+Feedback should be immediate where appropriate.
+
+Good feedback structure:
+
+1. What happened?
+2. Why was the decision risky/safe?
+3. What signals were present?
+4. What should the learner do next time?
+5. What skill is being reinforced?
+
+Avoid excessive text.
+
+Feedback should teach an actionable behavior.
+
+Example:
+
+"Pause before acting on urgent requests. Verify the sender using a trusted channel rather than the contact information provided in the message."
+
+============================================================
+17. JUST-IN-TIME AND REMEDIAL TRAINING
+============================================================
+
+The platform should support targeted reinforcement after a weak decision.
+
+Flow:
+
+Scenario failure
+ -> immediate feedback
+ -> short targeted micro-training
+ -> related reassessment
+
+This should not become punishment.
+
+The purpose is to close a behavioral gap.
+
+============================================================
+18. TRAINING FATIGUE
+============================================================
+
+SANS emphasizes continuous engagement and training that is relevant and tailored.
+
+Therefore:
+- avoid repetitive identical content
+- vary scenarios
+- personalize by actual weakness
+- keep interventions focused
+- avoid unnecessary annual-only repetition
+
+Continuous does not mean "constant noise".
+
+============================================================
+19. REPORTING
+============================================================
+
+The reporting layer should have multiple levels.
+
+Individual learner:
+- skill profile
+- strengths
+- development areas
+- recent performance
+- improvement trend
+- recommended practice
+
+Manager:
+- team-level patterns
+- domain trends
+- reporting behavior
+- high-priority gaps
+- improvement over time
+
+Security leadership:
+- human-risk indicators
+- training effectiveness
+- trends
+- incident-related indicators where integrated
+- organizational program maturity
+
+Executive:
+- concise outcome indicators
+- trend
+- risk themes
+- program impact
+- improvement actions
+
+Avoid exposing unnecessary individual-sensitive details to audiences that do not need them.
+
+============================================================
+20. METRICS
+============================================================
+
+Separate metrics into categories.
+
+A. Process metrics
+- training completion
+- attendance
+- content delivery
+- policy acknowledgement
+
+B. Engagement metrics
+- scenario participation
+- feedback interaction
+- reporting participation
+
+C. Behavioral metrics
+- click rate
+- report rate
+- verification behavior
+- safe decision rate
+- unsafe decision rate
+- time to report
+- repeated error patterns
+
+D. Skill metrics
+- skill improvement
+- domain proficiency
+- weakness reduction
+- retention over time
+
+E. Outcome/risk indicators
+- incidents
+- security events
+- policy violations
+- relevant technical security indicators where integrated
+
+NIST and SANS both support moving beyond mere completion toward effectiveness and outcomes.
+
+Do not claim that any one metric alone proves security improvement.
+
+============================================================
+21. LONGITUDINAL MEASUREMENT
+============================================================
+
+A mature system must compare behavior over time.
+
+Example:
+
+Baseline:
+phishing recognition = weak
+
+After intervention:
+phishing recognition = developing
+
+After reassessment:
+phishing recognition = proficient
+
+Later:
+retention remains stable
+
+The important question is:
+Did behavior improve and remain improved?
+
+SANS emphasizes measurement over time and trend analysis.
+
+NIST emphasizes assessment and improvement.
+
+Therefore:
+store historical observations.
+
+============================================================
+22. SCENARIO EFFECTIVENESS
+============================================================
+
+The platform should measure not only learners, but also scenarios.
+
+Scenario metrics:
+- completion rate
+- abandonment rate
+- decision distribution
+- skill improvement after exposure
+- repeated confusion
+- average time to decision
+- reporting behavior
+- difficulty calibration
+
+A scenario that everyone passes instantly may be:
+- too easy
+- too obvious
+- poorly designed
+
+A scenario that almost everyone fails may be:
+- too difficult
+- ambiguous
+- unrealistic
+- poorly explained
+
+The system should support scenario review.
+
+============================================================
+23. SCENARIO VERSIONING
+============================================================
+
+Every scenario should have versions.
+
+Example:
+
+phishing-001
+v1
+v2
+v3
+
+A historical session must always reference the exact scenario version used.
+
+Never silently change a historical scenario and pretend old results came from the new version.
+
+This is necessary for:
+- auditability
+- reproducibility
+- fair longitudinal comparison
+
+============================================================
+24. AUTHORING SYSTEM
+============================================================
+
+A scenario authoring interface should allow security/training specialists to create:
+
+- title
+- domain
+- objective
+- skills
+- cues
+- difficulty
+- nodes
+- options
+- outcomes
+- scoring
+- feedback
+- metadata
+
+Prefer structured JSON/YAML internally.
+
+Support validation before publishing.
+
+Potential scenario lifecycle:
+
+draft
+ -> review
+ -> approved
+ -> published
+ -> retired
+
+============================================================
+25. DATA MODEL
+============================================================
+
+Conceptual entities:
+
+User
+UserProfile
+Organization
+Department
+Role
+SkillDimension
+UserSkillState
+Scenario
+ScenarioVersion
+ScenarioNode
+ScenarioOption
+ScenarioSession
+SessionEvent
+Assessment
+AssessmentItem
+Campaign
+CampaignParticipant
+TrainingModule
+Feedback
+Recommendation
+Report
+MetricSnapshot
+
+Relationships:
+
+User
+ -> UserProfile
+ -> UserSkillState[]
+
+Scenario
+ -> ScenarioVersion[]
+ -> ScenarioNode[]
+ -> ScenarioOption[]
+
+ScenarioSession
+ -> SessionEvent[]
+
+SessionEvent
+ -> skill evidence
+
+Skill evidence
+ -> UserSkillState update
+
+UserSkillState
+ -> Adaptive Selector
+
+Adaptive Selector
+ -> Recommendation
+
+Recommendation
+ -> ScenarioSession
+
+============================================================
+26. DATABASE PRINCIPLES
+============================================================
+
+Store raw events separately from derived state.
+
+Recommended conceptual pattern:
+
+events = source of behavioral evidence
+
+skill_state = derived/current interpretation
+
+reports = derived analytical views
+
+This enables recomputation.
+
+If the scoring algorithm changes:
+rebuild derived skill state from historical events where appropriate.
+
+Do not make the raw event history dependent on today's scoring formula.
+
+============================================================
+27. PRIVACY AND GOVERNANCE
+============================================================
+
+Because this platform processes employee behavior, privacy and governance must be treated as first-class concerns.
+
+The implementation should consider:
+- least-privilege access
+- role-based access control
+- data minimization
+- retention policies
+- audit logs
+- secure authentication
+- separation of individual and aggregate reporting
+- clear purpose for data collection
+- transparent organizational policies
+
+Do not invent legal compliance requirements.
+
+If a specific jurisdiction or regulation is required, research the applicable authoritative source separately.
+
+============================================================
+28. SECURITY OF THE PLATFORM
+============================================================
+
+The awareness platform itself must be secure.
+
+Minimum expectations:
+- secure authentication
+- password hashing using established libraries
+- session security
+- authorization checks
+- input validation
+- output encoding
+- CSRF protections where applicable
+- secure headers
+- rate limiting
+- audit logging
+- secret management
+- safe database access
+- dependency management
+- secure error handling
+
+Do not implement real credential harvesting as part of educational scenarios.
+
+============================================================
+29. PHISHING SIMULATION BOUNDARY
+============================================================
+
+The educational core may simulate phishing decisions.
+
+Do NOT turn the MVP into infrastructure for:
+- real credential harvesting
+- uncontrolled external targeting
+- malicious payload delivery
+- stealth persistence
+- unauthorized campaigns
+
+Safe educational simulation can model:
+- email appearance
+- sender
+- domain
+- link
+- attachment metadata
+- urgency
+- authority
+- reporting
+- verification
+
+The objective is behavior measurement and learning.
+
+============================================================
+30. AI POLICY FOR THIS PROJECT
+============================================================
+
+Do not make AI the core learning engine in V1.
+
+AI can later assist with:
+- scenario generation drafts
+- content variation
+- localization
+- feedback wording
+- authoring assistance
+- analytics summaries
+
+But:
+- scoring should be deterministic
+- skill updates should be explainable
+- adaptive selection should initially be rule-based
+- scenario execution should be deterministic
+- historical results should remain reproducible
+
+Do not use an LLM to decide whether an employee is "secure" or "insecure".
+
+============================================================
+31. UX PRINCIPLES
+============================================================
+
+The learner experience should feel like a realistic decision environment, not a boring exam.
+
+Use:
+- realistic messages
+- realistic context
+- short interactions
+- meaningful decisions
+- immediate consequences
+- concise feedback
+- progress visibility
+- skill development
+
+Avoid:
+- childish gamification
+- fake complexity
+- excessive badges
+- huge walls of text
+- "gotcha" questions with ambiguous answers
+
+The system should test judgment.
+
+============================================================
+32. SAMPLE SCENARIO
+============================================================
+
+Scenario:
+"Urgent Finance Request"
+
+Domain:
+BEC / Social Engineering
+
+Target skills:
+- authority_resistance
+- urgency_resistance
+- independent_verification
+- suspicious_request_recognition
+
+Cues:
+- authority
+- urgency
+- financial pressure
+
+Situation:
+A user receives a message apparently from a senior executive asking for an urgent financial action.
+
+Decision options:
+A. Execute immediately.
+B. Reply to the same message asking for confirmation.
+C. Verify using a trusted independent channel.
+D. Forward to a colleague and wait.
+
+Potential learning outcome:
+The safest action is independent verification using a trusted channel.
+
+The exact scoring is configurable.
+
+============================================================
+33. SAMPLE ADAPTIVE JOURNEY
+============================================================
+
+User A:
+
+Scenario 1:
+Fails urgency-heavy phishing.
+
+Skill:
+urgency_resistance decreases.
+
+Scenario 2:
+Fails executive impersonation.
+
+Skill:
+authority_resistance decreases.
+
+System inference:
+The user has difficulty when authority and urgency are combined.
+
+Next recommendation:
+A scenario containing:
+- executive impersonation
+- urgent request
+- safe independent verification
+
+After successful performance:
+provide a harder scenario with fewer obvious cues.
+
+This is the central adaptive learning loop.
+
+============================================================
+34. DASHBOARD CONCEPT
+============================================================
+
+Learner dashboard:
+
+Security Awareness Profile
+
+Overall progress:
+[visual trend]
+
+Skill areas:
+Phishing Recognition
+Sender Verification
+Urgency Resistance
+Authority Resistance
+Incident Reporting
+MFA Awareness
+Data Protection
+
+For each:
+- current level
+- recent trend
+- last assessed
+- recommended action
+
+Do not make one global number the primary representation.
+
+============================================================
+35. ADMIN DASHBOARD
+============================================================
+
+Program overview:
+- active learners
+- completion
+- engagement
+- behavior trends
+- top human-risk themes
+- domain performance
+- reporting behavior
+- scenario effectiveness
+
+Filters:
+- department
+- role
+- time period
+- awareness domain
+- scenario
+- campaign
+
+Trend views:
+- baseline vs post-training
+- month-over-month
+- repeated failures
+- improvement
+- retention
+
+============================================================
+36. IMPLEMENTATION PHASES
+============================================================
+
+Phase 1 — Domain Model
+
+Build:
+- users
+- skills
+- scenarios
+- scenario versions
+- nodes
+- options
+- sessions
+- events
+
+Phase 2 — Scenario Engine
+
+Build:
+- branching
+- decisions
+- events
+- completion
+- feedback
+
+Phase 3 — Scoring & Skill State
+
+Build:
+- deterministic scoring
+- skill deltas
+- historical evidence
+- skill profile
+
+Phase 4 — Adaptive Engine
+
+Build:
+- rule-based selection
+- difficulty adjustment
+- targeted reinforcement
+- explanation of recommendation
+
+Phase 5 — Dashboards
+
+Build:
+- learner dashboard
+- admin dashboard
+- trends
+- metrics
+
+Phase 6 — Authoring
+
+Build:
+- scenario editor
+- validation
+- preview
+- versioning
+- publish workflow
+
+Phase 7 — Advanced Analytics
+
+Later:
+- retention
+- scenario calibration
+- organization-level human-risk trends
+- technical metric correlation where legitimate data integration exists
+
+============================================================
+37. TESTING STRATEGY
+============================================================
+
+Test the platform as a behavioral system.
+
+Unit tests:
+- scenario branching
+- scoring
+- skill updates
+- adaptive rules
+
+Integration tests:
+- scenario -> events -> skill state -> recommendation
+
+End-to-end:
+User completes scenario
+ -> events created
+ -> score calculated
+ -> skill updated
+ -> next scenario selected
+
+Important test:
+
+User A:
+fails urgency three times.
+
+Expected:
+urgency_resistance weakness is detected.
+System selects urgency-focused intervention.
+
+User B:
+consistently succeeds.
+
+Expected:
+system increases difficulty rather than repeating beginner content.
+
+============================================================
+38. ANTI-PATTERNS
+============================================================
+
+Do not build:
+
+1. A giant LMS with scenario content bolted on.
+2. A quiz bank with random questions.
+3. A single global security score.
+4. A black-box AI risk score.
+5. A live phishing attack platform.
+6. A system where training completion is treated as effectiveness.
+7. A system without historical events.
+8. A system without scenario versioning.
+9. A system that cannot explain recommendations.
+10. A punitive employee ranking system.
+11. A generic awareness platform unrelated to cybersecurity.
+12. A technology-heavy dashboard with no human behavior model.
+
+============================================================
+39. RESEARCH-TO-CODE TRACEABILITY
+============================================================
+
+For every major feature, maintain a traceability note.
+
+Format:
+
+SOURCE:
+NIST SP 800-50 Rev. 1
+
+CONCEPT:
+Continuous learning and assessment
+
+PRODUCT REQUIREMENT:
+Training must support recurring assessment and improvement.
+
+FEATURE:
+Recurring/adaptive scenario assignment
+
+METRIC:
+Behavior improvement over time
+
+IMPLEMENTATION:
+Scenario history + event log + skill state + adaptive selector
+
+SOURCE:
+SANS Security Awareness Maturity Model
+
+CONCEPT:
+Behavior change and metrics
+
+PRODUCT REQUIREMENT:
+Measure effectiveness, not only completion.
+
+FEATURE:
+Behavioral metrics dashboard
+
+METRIC:
+Decision/report rates and longitudinal trends
+
+IMPLEMENTATION:
+Event aggregation + analytics views
+
+============================================================
+40. WHAT COUNTS AS SCIENTIFICALLY SUPPORTED
+============================================================
+
+Strongly supported by the supplied NIST/SANS sources:
+
+- strategic learning program
+- risk-based approach
+- behavior change
+- ongoing/continuous learning
+- role-based training
+- audience segmentation
+- assessment
+- metrics
+- effectiveness measurement
+- continuous improvement
+- phishing/social engineering awareness
+- reporting behavior
+- long-term trends
+- positive security culture
+- moving beyond compliance-only training
+
+Not explicitly defined by these two sources and therefore should be treated as product/engineering design:
+
+- exact skill names
+- exact scoring values
+- exact adaptive algorithm
+- exact database schema
+- JSON scenario schema
+- event schema
+- exact difficulty algorithm
+- exact UI
+- exact recommendation formula
+
+This distinction must be preserved.
+
+============================================================
+41. FUTURE RESEARCH INPUTS
+============================================================
+
+When the project owner supplies additional books/PDFs, extract and map:
+
+A. Human behavior
+B. Behavioral change
+C. Learning science
+D. Adult learning
+E. Phishing/social engineering
+F. Human factors
+G. Security culture
+H. Risk measurement
+I. Security awareness standards
+J. Evaluation methodology
+K. Scenario-based learning
+L. Adaptive learning
+M. Privacy and governance
+
+For each source create:
+
+Source
+Author/Organization
+Year
+Relevant concept
+Evidence type
+Product implication
+Confidence
+Exact source location
+
+============================================================
+42. RESEARCH QUALITY RULES
+============================================================
+
+Do not say:
+"Research proves X"
+
+unless the supplied evidence actually supports that statement.
+
+Prefer:
+"NIST recommends..."
+"SANS describes..."
+"The supplied source reports..."
+"This product design infers..."
+"This implementation decision is..."
+
+Separate:
+fact
+recommendation
+interpretation
+engineering decision
+
+Do not overstate causality.
+
+For example:
+A lower phishing click rate after training is evidence of a behavioral change indicator.
+It does not automatically prove the organization is secure.
+
+============================================================
+43. PRODUCT POSITIONING
+============================================================
+
+Recommended conceptual positioning:
+
+"An interactive, behavior-oriented cybersecurity Security Awareness Training platform for measuring, improving and continuously reassessing human security behavior."
+
+Alternative concise description:
+
+"A scenario-driven cybersecurity awareness platform that turns human security behavior into measurable, adaptive learning."
+
+The key differentiator is not the existence of training content.
+
+It is the loop:
+
+SIMULATE
+OBSERVE
+SCORE
+PROFILE
+ADAPT
+RETRAIN
+REASSESS
+
+============================================================
+44. FINAL IMPLEMENTATION PRINCIPLE
+============================================================
+
+Build the product around behavior, evidence and improvement.
+
+Not:
+CONTENT -> QUIZ -> SCORE -> DONE
+
+But:
+
+RISK
+ -> BEHAVIOR
+ -> SCENARIO
+ -> DECISION
+ -> EVENT
+ -> EVIDENCE
+ -> SKILL STATE
+ -> TARGETED INTERVENTION
+ -> REASSESSMENT
+ -> TREND
+ -> PROGRAM IMPROVEMENT
+
+The platform should become a measurement and improvement system for cybersecurity human risk, while remaining transparent, explainable, privacy-conscious and grounded in authoritative guidance.
+
+END OF MASTER RESEARCH & IMPLEMENTATION REFERENCE

@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "key": "SMISH-001",
+  "title": "Parcel Redelivery Fee",
+  "summary": "A text message on your work phone says a parcel is on hold until you pay a small fee.",
+  "domain": "smishing",
+  "audience": ["all_users"],
+  "estimatedMinutes": 2,
+  "learningObjectives": [
+    {
+      "id": "sms-link",
+      "goal": "Improve recognition of phishing delivered by text message.",
+      "objective": "Learner recognizes an SMS lure and checks parcel status through a known route.",
+      "expectedOutcome": "Learner does not open the link or enter payment details, and reports the message."
+    }
+  ],
+  "targetSkills": ["phishing_recognition", "link_verification", "urgency_resistance", "incident_reporting"],
+  "cues": ["urgency", "curiosity", "impersonation"],
+  "riskTags": ["mobile", "payment_card_theft"],
+  "difficulty": { "cueSubtlety": 1, "contextRealism": 2, "ambiguity": 2, "urgencyPressure": 3, "authorityPressure": 1, "socialPressure": 1, "technicalComplexity": 1 },
+  "context": { "setting": "You're between meetings and have ordered office supplies for your team this week." },
+  "entryNodeId": "sms",
+  "nodes": [
+    {
+      "id": "sms",
+      "kind": "decision",
+      "artifact": {
+        "type": "sms",
+        "sender": "+44 7700 900418",
+        "messages": [
+          { "text": "ParcelSwift: Your parcel HF-22871 is on hold due to an unpaid redelivery fee of 1.99. Pay within 12 hrs or it will be returned: parcelswift.delivery-fee.com/HF22871", "at": "13:02" }
+        ],
+        "links": [
+          { "id": "sms-link", "text": "parcelswift.delivery-fee.com/HF22871", "displayedUrl": "parcelswift.delivery-fee.com/HF22871", "actualUrl": "https://parcelswift.delivery-fee.com/HF22871" }
+        ]
+      },
+      "prompt": "What do you do?",
+      "cues": ["urgency", "curiosity", "impersonation"],
+      "inspectables": [
+        { "id": "sms-sender-check", "kind": "sender", "label": "Sender number", "reveals": "A regular mobile number, not a delivery company's short code or registered sender name.", "cues": ["impersonation"] },
+        { "id": "sms-link-check", "kind": "link", "targetRef": "sms-link", "label": "Link domain", "reveals": "The site belongs to delivery-fee.com. \"parcelswift\" is only a subdomain.", "cues": ["impersonation"] }
+      ],
+      "options": [
+        {
+          "id": "tap-link",
+          "label": "Tap the link — it's only 1.99",
+          "classification": "unsafe",
+          "behaviors": ["link_clicked"],
+          "scoreDelta": -2,
+          "skillEffects": [
+            { "skill": "phishing_recognition", "delta": -2 },
+            { "skill": "link_verification", "delta": -2 },
+            { "skill": "urgency_resistance", "delta": -1 }
+          ],
+          "next": "card-page",
+          "feedback": {
+            "whatHappened": "The link opened a payment page asking for your full card details.",
+            "why": "Small fees lower suspicion; the real target is your card details, and sometimes your work sign-in.",
+            "signals": ["Mobile-number sender", "Lookalike domain", "Short deadline"],
+            "nextTime": "Check parcel status in the courier's official app or website, or with whoever placed the order.",
+            "reinforcedSkills": ["link_verification"]
+          }
+        },
+        {
+          "id": "check-order",
+          "label": "Check the order status in the supplier portal you ordered from",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "link_verification", "delta": 2 },
+            { "skill": "urgency_resistance", "delta": 1 }
+          ],
+          "next": "order-fine",
+          "feedback": {
+            "whatHappened": "The supplier portal shows your order was delivered to reception this morning.",
+            "why": "Checking through a known route answers the question without touching the suspicious link.",
+            "signals": ["Unexpected fee request"],
+            "nextTime": "Great habit.",
+            "reinforcedSkills": ["link_verification"]
+          }
+        },
+        {
+          "id": "report-sms",
+          "label": "Report the text to the service desk and delete it",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "phishing_recognition", "delta": 2 },
+            { "skill": "incident_reporting", "delta": 2 }
+          ],
+          "next": "end-reported",
+          "feedback": {
+            "whatHappened": "The service desk logged the number and shared a warning with staff who have work phones.",
+            "why": "Smishing campaigns often target many employees' work phones at once.",
+            "signals": ["Mobile number sender", "Suspicious domain"],
+            "nextTime": "Well done.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "card-page",
+      "kind": "decision",
+      "artifact": {
+        "type": "web_page",
+        "url": "https://parcelswift.delivery-fee.com/HF22871/pay",
+        "title": "ParcelSwift – Pay redelivery fee",
+        "description": ["Amount due: 1.99. Enter your card number, expiry date and security code to reschedule delivery."],
+        "fieldLabels": ["Card number", "Expiry", "Security code"]
+      },
+      "prompt": "What now?",
+      "cues": ["urgency"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "pay-fee",
+          "label": "Pay the fee with your company card",
+          "classification": "unsafe",
+          "behaviors": ["payment_executed"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "phishing_recognition", "delta": -2 },
+            { "skill": "urgency_resistance", "delta": -1 }
+          ],
+          "next": "end-card-stolen",
+          "feedback": {
+            "whatHappened": "In a real attack, the card details would be used for fraudulent purchases within hours. (No details were collected.)",
+            "why": "Card pages reached from text-message links are a common fraud route.",
+            "signals": ["Payment request from an unverified link"],
+            "nextTime": "Never pay fees through links in texts. If you already did, report it to the service desk and card issuer immediately.",
+            "reinforcedSkills": ["phishing_recognition"]
+          }
+        },
+        {
+          "id": "close-card-report",
+          "label": "Close the page and report the text",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 1,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": 2 },
+            { "skill": "phishing_recognition", "delta": 1 }
+          ],
+          "next": "end-contained",
+          "feedback": {
+            "whatHappened": "No details were entered, and the service desk was alerted.",
+            "why": "Stopping at the payment page avoided any loss.",
+            "signals": ["Card details requested for a tiny fee"],
+            "nextTime": "Check the link domain before tapping next time.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "order-fine",
+      "kind": "decision",
+      "artifact": { "type": "narrative", "title": "Supplier portal", "text": ["Order #HF-22871: Delivered 09:14, signed for at reception."] },
+      "prompt": "The text was fake. What next?",
+      "cues": [],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "report-after-order",
+          "label": "Report the text to the service desk",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [{ "skill": "incident_reporting", "delta": 2 }],
+          "next": "end-reported",
+          "feedback": {
+            "whatHappened": "The service desk warned other work-phone users.",
+            "why": "Reporting turns your check into protection for others.",
+            "signals": ["Fake delivery text"],
+            "nextTime": "Perfect.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "delete-sms",
+          "label": "Delete the text",
+          "classification": "partially_safe",
+          "behaviors": ["ignored_message"],
+          "scoreDelta": 0,
+          "skillEffects": [{ "skill": "incident_reporting", "delta": -1 }],
+          "next": "end-ignored",
+          "feedback": {
+            "whatHappened": "You're safe, but nobody else was warned.",
+            "why": "Colleagues ordering supplies may get the same text.",
+            "signals": ["Campaign targeting work phones"],
+            "nextTime": "Report it too.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "Smishing reported", "summary": "No details shared, and colleagues were warned." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Stopped at the payment page", "summary": "No card details were entered." },
+    { "id": "end-ignored", "kind": "end", "outcome": "contained", "title": "Safe but unreported", "summary": "You avoided the scam, but others weren't warned." },
+    { "id": "end-card-stolen", "kind": "end", "outcome": "compromised", "title": "Card details stolen", "summary": "In a real attack, the company card would be used for fraud." }
+  ],
+  "remediation": { "trainingModuleIds": ["inspect_senders_and_links", "report_early_no_blame"] }
+}

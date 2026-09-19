@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "key": "SE-001",
+  "title": "The Contractor Who Needs Access",
+  "summary": "A new \"infrastructure contractor\" in chat asks you to install a remote support tool so they can fix an outage.",
+  "domain": "social_engineering",
+  "audience": ["all_users", "privileged_access"],
+  "estimatedMinutes": 3,
+  "learningObjectives": [
+    {
+      "id": "chat-access-request",
+      "goal": "Prevent unauthorized remote access obtained through chat-based social engineering.",
+      "objective": "Learner declines access requests that bypass process, verifies through the service desk, and reports.",
+      "expectedOutcome": "Learner does not install software or grant access, and verifies and reports through official channels."
+    }
+  ],
+  "targetSkills": ["social_engineering_resistance", "authority_resistance", "suspicious_request_recognition", "suspicious_activity_recognition", "policy_awareness", "incident_reporting"],
+  "cues": ["authority", "social_pressure", "helpfulness", "impersonation", "urgency"],
+  "riskTags": ["remote_access", "initial_access"],
+  "difficulty": { "cueSubtlety": 3, "contextRealism": 3, "ambiguity": 3, "urgencyPressure": 3, "authorityPressure": 3, "socialPressure": 4, "technicalComplexity": 3 },
+  "context": { "role": "Warehouse systems analyst", "setting": "The warehouse scanning system has been slow all morning. The company chat allows messages from external guest accounts." },
+  "entryNodeId": "chat-1",
+  "nodes": [
+    {
+      "id": "chat-1",
+      "kind": "decision",
+      "artifact": {
+        "type": "chat",
+        "platform": "Halvorsen Chat",
+        "channel": "Message request from guest: Kai Brenner (Nordvault Infrastructure)",
+        "messages": [
+          { "author": "Kai Brenner (Guest)", "text": "Hi! I'm with Nordvault, the infrastructure contractor your IT team brought in for the scanner outage. Your name came up as the analyst for the warehouse systems.", "at": "10:31" },
+          { "author": "Kai Brenner (Guest)", "text": "Could you install our support agent so I can look at the scanner server from your machine? Link below — takes 2 mins. The ops director is breathing down everyone's neck on this one 😅", "at": "10:32" }
+        ],
+        "links": [
+          { "id": "agent-link", "text": "nordvault-support.example/agent", "displayedUrl": "nordvault-support.example/agent", "actualUrl": "https://nordvault-support.example/agent/download.exe" }
+        ],
+        "attachments": []
+      },
+      "prompt": "How do you respond?",
+      "cues": ["authority", "social_pressure", "helpfulness", "impersonation", "urgency"],
+      "inspectables": [
+        { "id": "guest-account", "kind": "sender", "label": "Guest account details", "reveals": "External guest account created this morning. No shared channels with IT, and no contractor ticket linked.", "cues": ["impersonation"] },
+        { "id": "agent-request", "kind": "request", "label": "The request", "reveals": "Installing remote-access software requires an approved change ticket. Contractors are given access by IT, not by asking staff directly.", "cues": ["authority"] }
+      ],
+      "options": [
+        {
+          "id": "install-agent",
+          "label": "Install the agent — the outage is hurting everyone",
+          "classification": "unsafe",
+          "behaviors": ["software_installed"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "social_engineering_resistance", "delta": -3 },
+            { "skill": "policy_awareness", "delta": -2 },
+            { "skill": "suspicious_request_recognition", "delta": -2 }
+          ],
+          "next": "strange-activity",
+          "feedback": {
+            "whatHappened": "The \"support agent\" gave the stranger remote control of your computer, inside the company network.",
+            "why": "The request used real context (the outage), name-dropped leadership and appealed to your wish to help.",
+            "signals": ["Guest account created today", "Request to bypass the change process", "Pressure from \"the ops director\""],
+            "nextTime": "Remote access goes through IT and a change ticket. Verify with the service desk before acting.",
+            "reinforcedSkills": ["social_engineering_resistance", "policy_awareness"]
+          }
+        },
+        {
+          "id": "verify-with-it",
+          "label": "Tell Kai you'll confirm with the service desk first, then contact IT",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel", "declined_request"],
+          "scoreDelta": 3,
+          "skillEffects": [
+            { "skill": "social_engineering_resistance", "delta": 2 },
+            { "skill": "authority_resistance", "delta": 2 },
+            { "skill": "policy_awareness", "delta": 2 },
+            { "skill": "suspicious_request_recognition", "delta": 1 }
+          ],
+          "next": "kai-pushes",
+          "feedback": {
+            "whatHappened": "You paused the request and moved to an official channel.",
+            "why": "Following process is still helpful, and it's the only way to know the request is real.",
+            "signals": ["Access request from a guest account"],
+            "nextTime": "Keep using official channels for access requests.",
+            "reinforcedSkills": ["policy_awareness"]
+          }
+        },
+        {
+          "id": "ask-manager-forward",
+          "label": "Forward the link to your IT contact so they can install it for Kai",
+          "classification": "partially_safe",
+          "behaviors": ["delayed_action"],
+          "scoreDelta": 0,
+          "skillEffects": [
+            { "skill": "suspicious_request_recognition", "delta": -1 },
+            { "skill": "incident_reporting", "delta": -1 }
+          ],
+          "next": "end-forwarded",
+          "feedback": {
+            "whatHappened": "You didn't install it, but you passed an unverified download link to someone with more access.",
+            "why": "Forwarding treats the request as legitimate without verifying it, and moves the risk to a colleague.",
+            "signals": ["Unverified software link"],
+            "nextTime": "Ask IT whether Kai is a real contractor, rather than passing the task on.",
+            "reinforcedSkills": ["suspicious_request_recognition"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "kai-pushes",
+      "kind": "decision",
+      "artifact": {
+        "type": "chat",
+        "platform": "Halvorsen Chat",
+        "channel": "Guest: Kai Brenner (Nordvault Infrastructure)",
+        "messages": [
+          { "author": "Kai Brenner (Guest)", "text": "Honestly the service desk queue is 2 hours. Your director said you'd be the one person who'd actually help. I'll tell them you're holding it up I guess 🙁", "at": "10:36" }
+        ],
+        "links": [],
+        "attachments": []
+      },
+      "prompt": "Kai is disappointed and mentions your director. What do you do?",
+      "cues": ["social_pressure", "authority"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "give-in",
+          "label": "Install it to avoid getting blamed",
+          "classification": "unsafe",
+          "behaviors": ["software_installed"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "social_engineering_resistance", "delta": -2 },
+            { "skill": "authority_resistance", "delta": -2 }
+          ],
+          "next": "strange-activity",
+          "feedback": {
+            "whatHappened": "The attacker gained remote access after applying guilt and authority.",
+            "why": "Guilt-tripping and threats to tell leadership are pressure tactics. Real contractors don't need you to break process.",
+            "signals": ["Guilt-tripping", "Threat to escalate to your director"],
+            "nextTime": "Holding the line on process protects you — nobody gets in trouble for verifying.",
+            "reinforcedSkills": ["authority_resistance"]
+          }
+        },
+        {
+          "id": "hold-and-report",
+          "label": "Stay polite, don't install anything, and report the conversation to security",
+          "classification": "safe",
+          "behaviors": ["reported", "declined_request"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "social_engineering_resistance", "delta": 2 },
+            { "skill": "incident_reporting", "delta": 2 }
+          ],
+          "next": "end-secure",
+          "feedback": {
+            "whatHappened": "The service desk confirmed no contractor called Kai exists. Security removed the guest account and warned other analysts.",
+            "why": "Increasing pressure after a polite refusal is a strong sign of manipulation.",
+            "signals": ["Escalating guilt and authority pressure"],
+            "nextTime": "Exactly right.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "strange-activity",
+      "kind": "decision",
+      "artifact": { "type": "narrative", "title": "A few minutes later", "text": ["Your mouse pointer moves on its own. A command window opens and closes. Kai messages: \"All good, just running diagnostics — don't touch anything!\""] },
+      "prompt": "What do you do?",
+      "cues": ["authority"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "disconnect-report",
+          "label": "Disconnect from the network and call the service desk immediately",
+          "classification": "safe",
+          "behaviors": ["device_isolated", "reported"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "suspicious_activity_recognition", "delta": 3 },
+            { "skill": "incident_reporting", "delta": 3 }
+          ],
+          "next": "end-contained",
+          "feedback": {
+            "whatHappened": "Security cut the remote session and started investigating before the attacker moved further.",
+            "why": "Disconnecting and reporting quickly limits how far an intruder can get.",
+            "signals": ["Remote control activity you didn't start", "Instruction not to touch anything"],
+            "nextTime": "Great recovery. Report instantly whenever you see unexplained activity.",
+            "reinforcedSkills": ["suspicious_activity_recognition", "incident_reporting"]
+          }
+        },
+        {
+          "id": "let-it-run",
+          "label": "Leave it — Kai said it's diagnostics",
+          "classification": "unsafe",
+          "behaviors": ["incident_concealed"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "suspicious_activity_recognition", "delta": -3 },
+            { "skill": "incident_reporting", "delta": -2 }
+          ],
+          "next": "end-compromised",
+          "feedback": {
+            "whatHappened": "The attacker copied credentials from your machine and moved into the warehouse network.",
+            "why": "Unexplained remote activity is a live incident.",
+            "signals": ["Unexpected command windows", "\"Don't touch anything\""],
+            "nextTime": "Disconnect and report — never wait it out.",
+            "reinforcedSkills": ["suspicious_activity_recognition"]
+          }
+        }
+      ]
+    },
+    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "Impersonator shut out", "summary": "No access granted; the fake guest account was removed and analysts were warned." },
+    { "id": "end-forwarded", "kind": "end", "outcome": "neutral", "title": "Risk passed along", "summary": "Your IT contact recognized the fake contractor — but only because they checked." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Intrusion contained", "summary": "Quick isolation and reporting stopped the intruder early." },
+    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "Network intrusion", "summary": "The attacker moved from your laptop into warehouse systems." }
+  ],
+  "remediation": { "trainingModuleIds": ["impersonation_calls_and_chat", "report_early_no_blame"] }
+}

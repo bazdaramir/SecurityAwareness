@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "key": "MAL-001",
+  "title": "Invoice Archive from a Known Vendor",
+  "summary": "A real vendor's email thread delivers a password-protected invoice archive — and then your files start changing.",
+  "domain": "malware_ransomware",
+  "audience": ["all_users", "finance"],
+  "estimatedMinutes": 4,
+  "learningObjectives": [
+    {
+      "id": "risky-attachments",
+      "goal": "Reduce malware infections through email attachments and limit ransomware impact.",
+      "objective": "Learner treats unexpected archives as suspicious even from known senders, and isolates and reports at the first signs of infection.",
+      "expectedOutcome": "Learner verifies before opening; if infected, disconnects the device and reports immediately."
+    }
+  ],
+  "targetSkills": ["attachment_awareness", "suspicious_activity_recognition", "incident_reporting", "independent_verification", "safe_decision_making"],
+  "cues": ["familiarity", "trust", "urgency"],
+  "riskTags": ["ransomware", "compromised_vendor"],
+  "difficulty": { "cueSubtlety": 4, "contextRealism": 4, "ambiguity": 3, "urgencyPressure": 3, "authorityPressure": 1, "socialPressure": 1, "technicalComplexity": 4 },
+  "context": { "role": "Accounts payable specialist", "setting": "You regularly receive invoices from Corvel Transport, usually as PDFs." },
+  "entryNodeId": "archive-email",
+  "nodes": [
+    {
+      "id": "archive-email",
+      "kind": "decision",
+      "artifact": {
+        "type": "email",
+        "from": { "name": "Henrik Moe – Corvel Transport", "address": "henrik.moe@corveltransport.com" },
+        "to": "you@halvorsenfreight.com",
+        "subject": "RE: RE: March haulage invoices",
+        "receivedAt": "Thu 08:47",
+        "body": [
+          "Morning,",
+          "As discussed, attached are the outstanding March invoices. Our accounting system now encrypts attachments, so the password is: CT2025",
+          "Could you confirm payment scheduling today? Otherwise the account goes on credit hold.",
+          "Kind regards, Henrik"
+        ],
+        "links": [],
+        "attachments": [
+          { "id": "invoice-zip", "filename": "Corvel_Invoices_March.zip", "sizeKb": 740, "fileType": "Password-protected ZIP archive" }
+        ]
+      },
+      "prompt": "The sender and thread are genuine. What do you do?",
+      "cues": ["familiarity", "trust", "urgency"],
+      "inspectables": [
+        { "id": "zip-details", "kind": "attachment", "targetRef": "invoice-zip", "label": "Attachment details", "reveals": "The archive contains \"Invoice_March.pdf.js\" — a script disguised as a PDF. Password protection stops email scanning.", "cues": ["trust"] },
+        { "id": "thread-check", "kind": "header", "label": "Thread history", "reveals": "Earlier messages in the thread had PDF attachments and no mention of encryption. The sender address is real — the mailbox itself may be compromised.", "cues": ["familiarity"] }
+      ],
+      "options": [
+        {
+          "id": "open-zip",
+          "label": "Open the archive with the password and review the invoices",
+          "classification": "unsafe",
+          "behaviors": ["attachment_opened"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "attachment_awareness", "delta": -3 },
+            { "skill": "independent_verification", "delta": -1 }
+          ],
+          "next": "files-changing",
+          "feedback": {
+            "whatHappened": "The \"invoice\" was a script that started running as soon as you opened it.",
+            "why": "Compromised vendor mailboxes let attackers reply in real threads. Password-protected archives hide malware from scanners.",
+            "signals": ["Change from PDFs to a password-protected ZIP", "Password in the same email", "File ending .pdf.js"],
+            "nextTime": "Call the vendor on a known number before opening unusual attachments, even in a genuine thread.",
+            "reinforcedSkills": ["attachment_awareness"]
+          }
+        },
+        {
+          "id": "call-vendor",
+          "label": "Call Corvel on the number in the vendor record before opening anything",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel"],
+          "scoreDelta": 3,
+          "skillEffects": [
+            { "skill": "attachment_awareness", "delta": 2 },
+            { "skill": "independent_verification", "delta": 2 },
+            { "skill": "safe_decision_making", "delta": 1 }
+          ],
+          "next": "vendor-hacked",
+          "feedback": {
+            "whatHappened": "Corvel's office said they haven't changed their invoice format.",
+            "why": "A change in how a trusted contact usually sends things is worth verifying.",
+            "signals": ["Unusual attachment format from a known sender"],
+            "nextTime": "Great instinct.",
+            "reinforcedSkills": ["independent_verification"]
+          }
+        },
+        {
+          "id": "report-zip",
+          "label": "Report the email without opening the archive",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "attachment_awareness", "delta": 2 },
+            { "skill": "incident_reporting", "delta": 2 }
+          ],
+          "next": "end-reported",
+          "feedback": {
+            "whatHappened": "Security analyzed the archive in a sandbox and found ransomware. They warned Corvel that their mailbox was compromised.",
+            "why": "Security can safely examine suspicious files so you don't have to.",
+            "signals": ["Encrypted archive", "Payment pressure"],
+            "nextTime": "Well done.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "files-changing",
+      "kind": "decision",
+      "artifact": { "type": "narrative", "title": "A few minutes later", "text": ["Nothing seemed to open. Now file names in your shared finance folder are changing to \".locked\", and your laptop fan is running loudly."] },
+      "prompt": "What do you do first?",
+      "cues": ["urgency"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "isolate-report",
+          "label": "Disconnect from Wi-Fi and the network cable, then call the service desk",
+          "classification": "safe",
+          "behaviors": ["device_isolated", "reported"],
+          "scoreDelta": 3,
+          "skillEffects": [
+            { "skill": "suspicious_activity_recognition", "delta": 3 },
+            { "skill": "incident_reporting", "delta": 3 },
+            { "skill": "safe_decision_making", "delta": 2 }
+          ],
+          "next": "end-contained",
+          "feedback": {
+            "whatHappened": "Disconnecting stopped the encryption from spreading further across the file share; security restored the affected files from backup.",
+            "why": "Ransomware spreads across the network. Every minute of connection means more encrypted files.",
+            "signals": ["Files renamed to .locked", "Unexplained high activity"],
+            "nextTime": "Perfect incident response — and verify attachments first next time.",
+            "reinforcedSkills": ["suspicious_activity_recognition", "incident_reporting"]
+          }
+        },
+        {
+          "id": "try-fix",
+          "label": "Restart the laptop and try to rename the files back",
+          "classification": "unsafe",
+          "behaviors": ["incident_concealed"],
+          "scoreDelta": -2,
+          "skillEffects": [
+            { "skill": "suspicious_activity_recognition", "delta": -2 },
+            { "skill": "safe_decision_making", "delta": -2 }
+          ],
+          "next": "end-spread",
+          "feedback": {
+            "whatHappened": "The laptop reconnected after restarting and the ransomware continued encrypting shared drives.",
+            "why": "Trying to fix an infection yourself delays the response, and restarting can destroy evidence.",
+            "signals": ["Active encryption"],
+            "nextTime": "Disconnect and report — don't try to fix it.",
+            "reinforcedSkills": ["safe_decision_making"]
+          }
+        },
+        {
+          "id": "finish-work",
+          "label": "Finish your urgent payments first, then mention it to IT",
+          "classification": "unsafe",
+          "behaviors": ["delayed_action"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": -3 },
+            { "skill": "suspicious_activity_recognition", "delta": -1 }
+          ],
+          "next": "end-spread",
+          "feedback": {
+            "whatHappened": "Within an hour, the finance and operations shares were encrypted.",
+            "why": "Signs of ransomware are an emergency. Delay multiplies the impact.",
+            "signals": ["Files changing to .locked"],
+            "nextTime": "Stop, disconnect and report immediately.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "vendor-hacked",
+      "kind": "decision",
+      "artifact": {
+        "type": "call",
+        "caller": { "name": "Corvel Transport accounts", "number": "Vendor record number", "claimedRole": "Accounts office" },
+        "transcript": [{ "speaker": "caller", "text": "We don't send ZIP files — Henrik's been getting bounce-backs all morning. Maybe his account's been hacked? Please don't open it." }]
+      },
+      "prompt": "What next?",
+      "cues": [],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "report-after-call",
+          "label": "Report the email to security and tell them Corvel may be compromised",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [{ "skill": "incident_reporting", "delta": 2 }],
+          "next": "end-reported",
+          "feedback": {
+            "whatHappened": "Security blocked the attachment for all recipients and flagged Corvel's mailbox as untrusted.",
+            "why": "Colleagues likely received the same thread reply.",
+            "signals": ["Compromised vendor mailbox"],
+            "nextTime": "Excellent.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "delete-zip",
+          "label": "Delete the email",
+          "classification": "partially_safe",
+          "behaviors": ["ignored_message"],
+          "scoreDelta": 0,
+          "skillEffects": [{ "skill": "incident_reporting", "delta": -1 }],
+          "next": "end-unreported",
+          "feedback": {
+            "whatHappened": "A colleague in finance opened the same archive that afternoon.",
+            "why": "Security couldn't block what it didn't know about.",
+            "signals": ["Thread reply sent to multiple finance staff"],
+            "nextTime": "Report so others are protected.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "Ransomware stopped at the inbox", "summary": "The malware never ran, and security protected colleagues." },
+    { "id": "end-unreported", "kind": "end", "outcome": "contained", "title": "Avoided, not reported", "summary": "You were safe, but a colleague was infected." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Infection contained", "summary": "Fast isolation limited the damage to a few files, which were restored from backup." },
+    { "id": "end-spread", "kind": "end", "outcome": "compromised", "title": "Ransomware spread", "summary": "Shared drives across finance and operations were encrypted." }
+  ],
+  "remediation": { "trainingModuleIds": ["attachments_and_macros", "report_early_no_blame"] }
+}

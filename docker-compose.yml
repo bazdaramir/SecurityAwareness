@@ -1,0 +1,22 @@
+# Local development infrastructure. Credentials below are for local development only.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: awareness
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-awareness_dev_only}
+      POSTGRES_DB: awareness
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./infra/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U awareness -d awareness"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:

@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "key": "IR-001",
+  "title": "I Think I Clicked Something",
+  "summary": "You realize a link you opened earlier was suspicious. Nobody knows — yet.",
+  "domain": "incident_reporting",
+  "audience": ["all_users"],
+  "estimatedMinutes": 3,
+  "learningObjectives": [
+    {
+      "id": "report-own-mistake",
+      "goal": "Increase timely reporting of possible incidents, including one's own mistakes.",
+      "objective": "Learner reports promptly and accurately through the official channel despite embarrassment.",
+      "expectedOutcome": "Learner reports within minutes, shares the relevant details, and follows the security team's instructions."
+    }
+  ],
+  "targetSkills": ["incident_reporting", "suspicious_activity_recognition", "safe_decision_making", "credential_hygiene"],
+  "cues": ["fear", "social_pressure"],
+  "riskTags": ["delayed_reporting"],
+  "difficulty": { "cueSubtlety": 2, "contextRealism": 4, "ambiguity": 3, "urgencyPressure": 2, "authorityPressure": 1, "socialPressure": 3, "technicalComplexity": 2 },
+  "context": { "setting": "Tuesday, 15:20. This morning you opened a \"shipment delay\" email link and entered your email address before the page closed. You just saw a company-wide warning about that exact email." },
+  "entryNodeId": "warning",
+  "nodes": [
+    {
+      "id": "warning",
+      "kind": "decision",
+      "artifact": {
+        "type": "email",
+        "from": { "name": "Halvorsen Security Team", "address": "security@halvorsenfreight.com" },
+        "to": "all-staff@halvorsenfreight.com",
+        "subject": "Warning: fake \"shipment delay\" emails",
+        "receivedAt": "Tue 15:12",
+        "body": [
+          "We're seeing phishing emails with the subject \"Shipment delay – action needed\". The link leads to a fake sign-in page.",
+          "If you clicked the link or entered any information, please contact the service desk immediately. You will not get into trouble — speed matters more than anything else."
+        ],
+        "links": [],
+        "attachments": []
+      },
+      "prompt": "This is the email you clicked this morning. What do you do?",
+      "cues": ["fear", "social_pressure"],
+      "inspectables": [
+        { "id": "warning-sender", "kind": "sender", "label": "Sender address", "reveals": "security@halvorsenfreight.com — the genuine internal security team address.", "cues": [] },
+        { "id": "what-you-did", "kind": "request", "label": "What you remember doing", "reveals": "You typed your email address, and possibly the first characters of your password, before the page closed unexpectedly.", "cues": ["fear"] }
+      ],
+      "options": [
+        {
+          "id": "report-now",
+          "label": "Call the service desk now and explain exactly what happened",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 3,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": 3 },
+            { "skill": "safe_decision_making", "delta": 2 }
+          ],
+          "next": "desk-questions",
+          "feedback": {
+            "whatHappened": "The service desk opened an incident straight away.",
+            "why": "The warning shows others were hit too. Your details help security understand how far the attack got.",
+            "signals": ["Warning matches what you clicked", "Possible credential entry"],
+            "nextTime": "Report the moment you suspect something — even before a warning goes out.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "wait-and-see",
+          "label": "Wait and see — you only typed part of it, so it's probably fine",
+          "classification": "unsafe",
+          "behaviors": ["incident_concealed"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": -3 },
+            { "skill": "safe_decision_making", "delta": -2 }
+          ],
+          "next": "odd-activity",
+          "feedback": {
+            "whatHappened": "Your account stayed exposed while security assumed it was safe.",
+            "why": "Fake pages can capture text as it's typed. Security can't protect an account it doesn't know is at risk.",
+            "signals": ["Security explicitly asked people who clicked to report"],
+            "nextTime": "Report even if you're unsure — let security decide whether it matters.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "change-quietly",
+          "label": "Quietly change your password and not mention it",
+          "classification": "partially_safe",
+          "behaviors": ["password_changed"],
+          "scoreDelta": 0,
+          "skillEffects": [
+            { "skill": "credential_hygiene", "delta": 1 },
+            { "skill": "incident_reporting", "delta": -2 }
+          ],
+          "next": "odd-activity",
+          "feedback": {
+            "whatHappened": "Your new password helps, but security doesn't know your session tokens or mailbox rules might already be compromised.",
+            "why": "Changing a password doesn't always end an attacker's existing session, and security loses data about the attack.",
+            "signals": ["Possible credential capture"],
+            "nextTime": "Change your password and report.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "desk-questions",
+      "kind": "decision",
+      "artifact": {
+        "type": "call",
+        "caller": { "name": "Service Desk", "number": "ext. 4400", "claimedRole": "Halvorsen IT Service Desk" },
+        "transcript": [
+          { "speaker": "caller", "text": "Thanks for calling so quickly. Roughly when did you click, and did you enter anything or download a file?" }
+        ]
+      },
+      "prompt": "How do you answer?",
+      "cues": ["social_pressure"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "full-details",
+          "label": "Give the time (about 9:30), and say you typed your email and possibly part of your password",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": 2 },
+            { "skill": "suspicious_activity_recognition", "delta": 1 }
+          ],
+          "next": "end-secure",
+          "feedback": {
+            "whatHappened": "Security reset your credentials, revoked active sessions and found an attacker sign-in attempt from 10:05 — blocked in time.",
+            "why": "Accurate details let security check exactly the right time window.",
+            "signals": ["Specific timing helps log analysis"],
+            "nextTime": "Honest, specific reporting is the best thing you can do.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "downplay",
+          "label": "Say you only clicked and didn't type anything, to avoid embarrassment",
+          "classification": "unsafe",
+          "behaviors": ["incident_concealed"],
+          "scoreDelta": -2,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": -2 },
+            { "skill": "safe_decision_making", "delta": -1 }
+          ],
+          "next": "odd-activity",
+          "feedback": {
+            "whatHappened": "Security marked your account as low risk and didn't reset it.",
+            "why": "Incomplete information leads to the wrong response. Security teams handle mistakes every day — no one is judging.",
+            "signals": ["Possible credential entry left out"],
+            "nextTime": "Share everything, even if it feels embarrassing.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "odd-activity",
+      "kind": "decision",
+      "artifact": { "type": "narrative", "title": "Next morning", "text": ["Several colleagues reply to an email \"from you\" that you never sent, asking why you shared a payment link. Your Sent folder shows nothing."] },
+      "prompt": "What do you do?",
+      "cues": ["fear"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "report-full-now",
+          "label": "Call the service desk immediately and tell them everything, including yesterday's click",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": 2 },
+            { "skill": "suspicious_activity_recognition", "delta": 3 }
+          ],
+          "next": "end-contained",
+          "feedback": {
+            "whatHappened": "Security removed a hidden mailbox rule, reset your account and warned recipients.",
+            "why": "Emails you didn't send, with nothing in Sent items, strongly suggest account takeover.",
+            "signals": ["Emails sent in your name", "Hidden from your Sent folder"],
+            "nextTime": "Report at the first sign — you did the right thing now.",
+            "reinforcedSkills": ["suspicious_activity_recognition"]
+          }
+        },
+        {
+          "id": "reply-all-ignore",
+          "label": "Reply to colleagues to ignore the email, and don't involve IT",
+          "classification": "unsafe",
+          "behaviors": ["incident_concealed"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "suspicious_activity_recognition", "delta": -2 },
+            { "skill": "incident_reporting", "delta": -2 }
+          ],
+          "next": "end-compromised",
+          "feedback": {
+            "whatHappened": "The attacker kept access and sent more messages to customers.",
+            "why": "Warning colleagues doesn't remove the attacker from your account.",
+            "signals": ["Clear signs of account takeover"],
+            "nextTime": "Report account takeover signs immediately.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        }
+      ]
+    },
+    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "Reported in time", "summary": "Your quick, honest report stopped the attacker before they got in." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Takeover contained late", "summary": "The attacker was removed, but only after messages were sent in your name." },
+    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "Account still compromised", "summary": "The attacker kept using your account to target customers." }
+  ],
+  "remediation": { "trainingModuleIds": ["report_early_no_blame"] }
+}

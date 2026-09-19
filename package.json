@@ -1,0 +1,36 @@
+{
+  "name": "security-awareness-platform",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Behavior-oriented, scenario-driven cybersecurity Security Awareness Training platform",
+  "type": "module",
+  "workspaces": [
+    "packages/domain",
+    "packages/content",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test:unit && npm run test:api",
+    "test:unit": "vitest run --project domain --project content",
+    "test:api": "npm run test --workspace @awareness/api",
+    "db:up": "docker compose up -d db",
+    "db:migrate": "npm run migrate --workspace @awareness/api",
+    "db:seed": "npm run seed --workspace @awareness/api",
+    "db:seed:demo": "npm run seed --workspace @awareness/api -- --demo",
+    "rebuild:derived": "npm run rebuild:derived --workspace @awareness/api",
+    "retention:apply": "npm run retention:apply --workspace @awareness/api --",
+    "dev:api": "npm run dev --workspace @awareness/api",
+    "dev:web": "npm run dev --workspace @awareness/web",
+    "build": "npm run build --workspace @awareness/api && npm run build --workspace @awareness/web"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.3",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

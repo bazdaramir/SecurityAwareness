@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "key": "MFA-001",
+  "title": "Late-Night Sign-In Prompts",
+  "summary": "Your phone lights up with repeated sign-in approval requests, followed by a message from \"IT\".",
+  "domain": "mfa_security",
+  "audience": ["all_users", "privileged_access"],
+  "estimatedMinutes": 3,
+  "learningObjectives": [
+    {
+      "id": "mfa-fatigue",
+      "goal": "Prevent account takeover through MFA fatigue attacks.",
+      "objective": "Learner denies unexpected prompts, changes their password and reports prompt floods.",
+      "expectedOutcome": "Learner never approves a prompt they didn't start, and reports the activity."
+    }
+  ],
+  "targetSkills": ["mfa_fatigue_resistance", "mfa_awareness", "suspicious_activity_recognition", "credential_hygiene", "incident_reporting"],
+  "cues": ["urgency", "impersonation", "authority", "fear"],
+  "riskTags": ["mfa_fatigue", "account_takeover"],
+  "difficulty": { "cueSubtlety": 2, "contextRealism": 3, "ambiguity": 2, "urgencyPressure": 3, "authorityPressure": 3, "socialPressure": 1, "technicalComplexity": 2 },
+  "context": { "setting": "It's 23:10. You're at home and not using your work laptop." },
+  "entryNodeId": "prompts",
+  "nodes": [
+    {
+      "id": "prompts",
+      "kind": "decision",
+      "artifact": {
+        "type": "mfa_prompt",
+        "app": "Halvorsen Authenticator",
+        "requestCount": 6,
+        "location": "Sign-in attempt: Rotterdam, NL",
+        "device": "Windows · Browser",
+        "at": "23:04 – 23:10",
+        "note": "Approve sign-in to Halvorsen Freight?"
+      },
+      "prompt": "The prompts keep coming. What do you do?",
+      "cues": ["urgency", "fear"],
+      "inspectables": [
+        { "id": "prompt-details", "kind": "request", "label": "Prompt details", "reveals": "Six requests in six minutes, from a location and device you don't recognize. You aren't trying to sign in.", "cues": ["urgency"] }
+      ],
+      "options": [
+        {
+          "id": "approve-to-stop",
+          "label": "Approve one so they stop — it's probably a glitch",
+          "classification": "unsafe",
+          "behaviors": ["mfa_prompt_approved"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "mfa_fatigue_resistance", "delta": -3 },
+            { "skill": "mfa_awareness", "delta": -2 },
+            { "skill": "suspicious_activity_recognition", "delta": -1 }
+          ],
+          "next": "after-approve",
+          "feedback": {
+            "whatHappened": "Approving let someone with your password sign in to your account.",
+            "why": "Prompt floods are designed to wear you down. Every prompt means someone is typing your password right now.",
+            "signals": ["Repeated prompts", "Unfamiliar location", "You weren't signing in"],
+            "nextTime": "Deny every prompt you didn't start, change your password and report.",
+            "reinforcedSkills": ["mfa_fatigue_resistance"]
+          }
+        },
+        {
+          "id": "deny-and-report",
+          "label": "Deny them, change your password in the official portal, and report to the service desk",
+          "classification": "safe",
+          "behaviors": ["mfa_prompt_denied", "password_changed", "reported"],
+          "scoreDelta": 3,
+          "skillEffects": [
+            { "skill": "mfa_fatigue_resistance", "delta": 3 },
+            { "skill": "credential_hygiene", "delta": 2 },
+            { "skill": "incident_reporting", "delta": 2 },
+            { "skill": "suspicious_activity_recognition", "delta": 2 }
+          ],
+          "next": "it-message",
+          "feedback": {
+            "whatHappened": "The prompts stopped once your password changed, and the service desk logged the attempt.",
+            "why": "The attacker had your password. Changing it removed their access; reporting let security look for the source.",
+            "signals": ["Prompt flood from an unfamiliar location"],
+            "nextTime": "Exactly right.",
+            "reinforcedSkills": ["mfa_fatigue_resistance", "incident_reporting"]
+          }
+        },
+        {
+          "id": "deny-only",
+          "label": "Deny them and go to bed",
+          "classification": "partially_safe",
+          "behaviors": ["mfa_prompt_denied"],
+          "scoreDelta": 1,
+          "skillEffects": [
+            { "skill": "mfa_fatigue_resistance", "delta": 2 },
+            { "skill": "credential_hygiene", "delta": -1 },
+            { "skill": "incident_reporting", "delta": -1 }
+          ],
+          "next": "it-message",
+          "feedback": {
+            "whatHappened": "The prompts paused, but your password is still known to the attacker.",
+            "why": "Denying is essential, but the root problem — a stolen password — remains.",
+            "signals": ["Someone has your password"],
+            "nextTime": "Also change your password and report.",
+            "reinforcedSkills": ["credential_hygiene"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "it-message",
+      "kind": "decision",
+      "artifact": {
+        "type": "sms",
+        "sender": "HF-IT",
+        "messages": [{ "text": "Halvorsen IT: We're resolving a sync fault on your account. You'll receive one more prompt in 2 min — please APPROVE it to avoid a lockout tomorrow.", "at": "23:14" }],
+        "links": []
+      },
+      "prompt": "A message says IT needs you to approve the next prompt. What do you do?",
+      "cues": ["impersonation", "authority", "fear"],
+      "inspectables": [
+        { "id": "it-sender-check", "kind": "sender", "label": "Sender", "reveals": "Text sender names can be spoofed. Halvorsen IT never asks you to approve prompts.", "cues": ["impersonation"] }
+      ],
+      "options": [
+        {
+          "id": "approve-for-it",
+          "label": "Approve the next prompt as IT asked",
+          "classification": "unsafe",
+          "behaviors": ["mfa_prompt_approved"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "mfa_awareness", "delta": -3 },
+            { "skill": "mfa_fatigue_resistance", "delta": -2 }
+          ],
+          "next": "after-approve",
+          "feedback": {
+            "whatHappened": "The attacker got in using your approval.",
+            "why": "No legitimate IT team asks you to approve a sign-in you didn't start.",
+            "signals": ["Request to approve a prompt", "Lockout threat"],
+            "nextTime": "Deny, and contact the service desk through its published number.",
+            "reinforcedSkills": ["mfa_awareness"]
+          }
+        },
+        {
+          "id": "deny-call-desk",
+          "label": "Deny the prompt and call the 24/7 service desk on the published number",
+          "classification": "safe",
+          "behaviors": ["mfa_prompt_denied", "verified_independent_channel", "reported"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "mfa_awareness", "delta": 3 },
+            { "skill": "incident_reporting", "delta": 1 }
+          ],
+          "next": "end-secure",
+          "feedback": {
+            "whatHappened": "The service desk confirmed there was no sync fault and locked down your account.",
+            "why": "Verifying through the published number exposed the impersonation.",
+            "signals": ["IT asking you to approve a prompt"],
+            "nextTime": "Great.",
+            "reinforcedSkills": ["mfa_awareness"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-approve",
+      "kind": "decision",
+      "artifact": { "type": "narrative", "title": "Moments later", "text": ["The prompts stop. An email arrives: \"New inbox rule created: forward invoices to external address.\""] },
+      "prompt": "What do you do?",
+      "cues": [],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "report-takeover",
+          "label": "Call the 24/7 service desk now and report that you approved a prompt",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": 3 },
+            { "skill": "suspicious_activity_recognition", "delta": 2 }
+          ],
+          "next": "end-contained",
+          "feedback": {
+            "whatHappened": "The service desk revoked the session, removed the rule and reset your credentials.",
+            "why": "A new forwarding rule is a classic sign of account takeover. Reporting within minutes stopped data leaving.",
+            "signals": ["Unexpected inbox rule"],
+            "nextTime": "Fast, honest reporting — well done.",
+            "reinforcedSkills": ["incident_reporting"]
+          }
+        },
+        {
+          "id": "wait-till-morning",
+          "label": "Deal with it in the morning",
+          "classification": "unsafe",
+          "behaviors": ["incident_concealed"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "incident_reporting", "delta": -2 },
+            { "skill": "suspicious_activity_recognition", "delta": -2 }
+          ],
+          "next": "end-compromised",
+          "feedback": {
+            "whatHappened": "Overnight, invoices and customer data were forwarded to the attacker.",
+            "why": "Attackers act fastest right after gaining access.",
+            "signals": ["Inbox rule to an external address"],
+            "nextTime": "Report account compromise immediately, whatever the time.",
+            "reinforcedSkills": ["suspicious_activity_recognition"]
+          }
+        }
+      ]
+    },
+    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "Fatigue attack defeated", "summary": "The attacker never got in, and the service desk secured your account." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Takeover contained", "summary": "Fast reporting stopped data from leaving your mailbox." },
+    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "Mailbox compromised", "summary": "Invoices and customer data were exfiltrated overnight." }
+  ],
+  "remediation": { "trainingModuleIds": ["mfa_prompts_and_codes"] }
+}

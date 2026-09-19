@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "key": "PHISH-004",
+  "title": "Board Review Portal",
+  "summary": "A polished, well-timed email invites you to review confidential board materials before tomorrow's meeting.",
+  "domain": "phishing",
+  "audience": ["all_users", "privileged_access", "people_managers", "significant_responsibility"],
+  "estimatedMinutes": 4,
+  "learningObjectives": [
+    {
+      "id": "spear-phish-subtle",
+      "goal": "Improve resilience to targeted, high-quality phishing with few obvious warning signs.",
+      "objective": "Learner checks the sender and link details and navigates independently, even when a message closely matches real work.",
+      "expectedOutcome": "Learner identifies the subtle domain mismatch, doesn't sign in, and reports."
+    }
+  ],
+  "targetSkills": ["phishing_recognition", "sender_verification", "link_verification", "authority_resistance", "urgency_resistance", "credential_hygiene"],
+  "cues": ["authority", "urgency", "familiarity", "trust", "impersonation"],
+  "riskTags": ["spear_phishing", "executive_targeting"],
+  "difficulty": { "cueSubtlety": 5, "contextRealism": 5, "ambiguity": 4, "urgencyPressure": 3, "authorityPressure": 4, "socialPressure": 2, "technicalComplexity": 3 },
+  "context": { "role": "Head of department", "setting": "The quarterly board meeting is tomorrow. Board packs are normally shared through the governance portal." },
+  "entryNodeId": "board-email",
+  "nodes": [
+    {
+      "id": "board-email",
+      "kind": "decision",
+      "artifact": {
+        "type": "email",
+        "from": { "name": "Corporate Governance Office", "address": "governance@halvorsenfreight.com.board-review.example" },
+        "to": "you@halvorsenfreight.com",
+        "subject": "Q2 Board Pack – pre-read required (Restricted)",
+        "receivedAt": "Mon 18:05",
+        "body": [
+          "Dear colleague,",
+          "The Q2 board pack is now available for heads of department. The Chair has asked that all pre-reads are confirmed by 09:00 tomorrow.",
+          "Please review section 4 (organisational changes) — it contains restricted information relevant to your department.",
+          "Access is through the secure governance portal using your normal company sign-in.",
+          "Corporate Governance Office · Halvorsen Freight"
+        ],
+        "links": [
+          { "id": "board-link", "text": "Open Q2 Board Pack", "displayedUrl": "https://governance.halvorsenfreight.com/q2-pack", "actualUrl": "https://governance.halvorsenfreight.com.board-review.example/q2-pack" }
+        ],
+        "attachments": []
+      },
+      "prompt": "The email matches what you'd expect the day before a board meeting. What do you do?",
+      "cues": ["authority", "urgency", "familiarity", "trust", "impersonation"],
+      "inspectables": [
+        { "id": "board-sender", "kind": "sender", "label": "Full sender address", "reveals": "governance@halvorsenfreight.com.board-review.example — the domain actually ends in board-review.example. \"halvorsenfreight.com\" is only part of the subdomain.", "cues": ["impersonation"] },
+        { "id": "board-link-check", "kind": "link", "targetRef": "board-link", "label": "Where the link really goes", "reveals": "The link leads to governance.halvorsenfreight.com.board-review.example — not the governance portal.", "cues": ["trust"] },
+        { "id": "board-context", "kind": "request", "label": "Usual process", "reveals": "Board packs are announced in the governance portal itself, and the governance office signs emails with a named person.", "cues": ["familiarity"] }
+      ],
+      "options": [
+        {
+          "id": "open-pack",
+          "label": "Open the board pack and sign in",
+          "classification": "unsafe",
+          "behaviors": ["link_clicked", "credentials_submitted"],
+          "scoreDelta": -3,
+          "skillEffects": [
+            { "skill": "sender_verification", "delta": -2 },
+            { "skill": "link_verification", "delta": -2 },
+            { "skill": "credential_hygiene", "delta": -2 },
+            { "skill": "authority_resistance", "delta": -1 }
+          ],
+          "next": "after-signin",
+          "feedback": {
+            "whatHappened": "In a real attack, your credentials — and possibly your session — would be captured. (Nothing was collected.)",
+            "why": "High-quality spear phishing copies real processes and timing. The only visible sign was the domain's true ending.",
+            "signals": ["Domain ends in board-review.example", "Unsigned governance email", "Deadline set by \"the Chair\""],
+            "nextTime": "For restricted material, open the governance portal yourself rather than following email links.",
+            "reinforcedSkills": ["sender_verification", "link_verification"]
+          }
+        },
+        {
+          "id": "portal-direct",
+          "label": "Open the governance portal from your bookmarks to find the pack",
+          "classification": "safe",
+          "behaviors": ["verified_independent_channel"],
+          "scoreDelta": 3,
+          "skillEffects": [
+            { "skill": "link_verification", "delta": 3 },
+            { "skill": "credential_hygiene", "delta": 2 },
+            { "skill": "urgency_resistance", "delta": 1 },
+            { "skill": "authority_resistance", "delta": 1 }
+          ],
+          "next": "no-pack",
+          "feedback": {
+            "whatHappened": "The real governance portal doesn't list a Q2 pack for heads of department.",
+            "why": "Navigating independently makes lookalike links irrelevant.",
+            "signals": ["Restricted material offered through an email link"],
+            "nextTime": "Excellent habit for high-value accounts.",
+            "reinforcedSkills": ["link_verification"]
+          }
+        },
+        {
+          "id": "report-board",
+          "label": "Report it — the sender domain doesn't end in halvorsenfreight.com",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 3,
+          "skillEffects": [
+            { "skill": "sender_verification", "delta": 3 },
+            { "skill": "phishing_recognition", "delta": 3 }
+          ],
+          "next": "end-reported",
+          "feedback": {
+            "whatHappened": "Security found the email had been sent to all heads of department, and pulled it before anyone signed in.",
+            "why": "You read the domain carefully — the hardest cue in this scenario.",
+            "signals": ["Domain ends in board-review.example"],
+            "nextTime": "Outstanding catch.",
+            "reinforcedSkills": ["sender_verification", "phishing_recognition"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-signin",
+      "kind": "decision",
+      "artifact": { "type": "narrative", "title": "After signing in", "text": ["The page shows \"Pack is being prepared, please check back later\". Something feels off."] },
+      "prompt": "What do you do?",
+      "cues": ["authority"],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "report-exec",
+          "label": "Report immediately and change your password through the official portal",
+          "classification": "safe",
+          "behaviors": ["reported", "password_changed"],
+          "scoreDelta": 2,
+          "skillEffects": [
+            { "skill": "phishing_recognition", "delta": 2 },
+            { "skill": "credential_hygiene", "delta": 1 }
+          ],
+          "next": "end-contained",
+          "feedback": {
+            "whatHappened": "Security revoked your sessions within minutes and blocked the domain for all heads of department.",
+            "why": "A dead-end page after sign-in is a common sign of credential phishing.",
+            "signals": ["Page with no content after sign-in"],
+            "nextTime": "Fast reporting — well done.",
+            "reinforcedSkills": ["phishing_recognition"]
+          }
+        },
+        {
+          "id": "check-tomorrow",
+          "label": "Check again tomorrow morning",
+          "classification": "unsafe",
+          "behaviors": ["delayed_action"],
+          "scoreDelta": -2,
+          "skillEffects": [
+            { "skill": "phishing_recognition", "delta": -2 },
+            { "skill": "urgency_resistance", "delta": -1 }
+          ],
+          "next": "end-compromised",
+          "feedback": {
+            "whatHappened": "Overnight, your account was used to read restricted HR and board correspondence.",
+            "why": "High-value accounts are exploited quickly after credential theft.",
+            "signals": ["Suspicious dead-end page"],
+            "nextTime": "When something feels off after signing in, report immediately.",
+            "reinforcedSkills": ["phishing_recognition"]
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-pack",
+      "kind": "decision",
+      "artifact": { "type": "narrative", "title": "Governance portal", "text": ["No new board packs. Last update: Q1 minutes, published five weeks ago."] },
+      "prompt": "What next?",
+      "cues": [],
+      "inspectables": [],
+      "options": [
+        {
+          "id": "report-after-portal",
+          "label": "Report the email",
+          "classification": "safe",
+          "behaviors": ["reported"],
+          "scoreDelta": 2,
+          "skillEffects": [{ "skill": "phishing_recognition", "delta": 2 }],
+          "next": "end-reported",
+          "feedback": {
+            "whatHappened": "Security pulled the email from every department head's inbox.",
+            "why": "Targeted campaigns hit groups of similar roles.",
+            "signals": ["Fake governance notice"],
+            "nextTime": "Perfect.",
+            "reinforcedSkills": ["phishing_recognition"]
+          }
+        },
+        {
+          "id": "ask-governance",
+          "label": "Email the governance office asking whether the pack is delayed",
+          "classification": "partially_safe",
+          "behaviors": ["sought_guidance"],
+          "scoreDelta": 0,
+          "skillEffects": [{ "skill": "phishing_recognition", "delta": -1 }],
+          "next": "end-unreported",
+          "feedback": {
+            "whatHappened": "The governance office replied the next morning. By then, two colleagues had signed in on the fake page.",
+            "why": "Asking was reasonable, but reporting would have protected others straight away.",
+            "signals": ["No pack in the real portal"],
+            "nextTime": "When the real system contradicts the email, report it.",
+            "reinforcedSkills": ["phishing_recognition"]
+          }
+        }
+      ]
+    },
+    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "Spear phish stopped", "summary": "Your report protected every head of department." },
+    { "id": "end-unreported", "kind": "end", "outcome": "contained", "title": "Safe, but slow to alert", "summary": "You were safe, but colleagues were phished before the warning." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Contained by reporting", "summary": "Your sessions were revoked before restricted data was accessed." },
+    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "Restricted data accessed", "summary": "Board and HR correspondence was read by the attacker." }
+  ],
+  "remediation": { "trainingModuleIds": ["inspect_senders_and_links"] }
+}
