@@ -349,13 +349,13 @@ code,
   }
   .grid.three,
   .grid.sidebar-right {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 640px) {
   .grid.two,
   .grid.four {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .stack {
@@ -538,6 +538,7 @@ label.field {
 
 /* ---------- tables ---------- */
 .table-wrap {
+  position: relative;
   overflow-x: auto;
 }
 table.data {
@@ -755,4 +756,97 @@ details.disclosure summary {
   .player-aside {
     position: static;
   }
+}
+
+/* ---------- behavior intelligence (Stage 3) ---------- */
+.evidence-badge {
+  gap: 6px;
+}
+.evidence-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  border: 1.5px solid currentColor;
+}
+.evidence-dot.observed {
+  background: currentColor;
+}
+.evidence-dot.inferred {
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+.interval {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 150px;
+}
+.interval-track {
+  position: relative;
+  flex: 1 1 80px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+}
+.interval-range {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--level-2);
+}
+.chain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+.chain-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--baseline);
+}
+.chain-step.good {
+  border-top-color: var(--good);
+}
+.chain-step.warning {
+  border-top-color: var(--warning);
+}
+.chain-label {
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+.chain-value {
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+.gap-worse {
+  color: var(--warning-ink);
+  font-weight: 600;
+}
+.gap-better {
+  color: var(--good-ink);
+  font-weight: 600;
+}
+.risk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.section-title {
+  font-size: 1.05rem;
+  margin: 8px 0 0;
 }

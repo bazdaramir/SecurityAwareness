@@ -5,6 +5,7 @@ import { requirePermission } from "../auth/auth.js";
 import type { Services } from "../services.js";
 import { many } from "../db/db.js";
 import { notFound, parseInput, uuidParam } from "../http/errors.js";
+import { learnerBehavior } from "./behavior.js";
 
 export function registerLearnerRoutes(app: FastifyInstance, services: Services): void {
   const { pool, catalog, sessions, recommendations, clock } = services;
@@ -175,6 +176,11 @@ export function registerLearnerRoutes(app: FastifyInstance, services: Services):
         unsafe: d.unsafe,
       })),
     };
+  });
+
+  app.get("/api/learner/behavior", async (request) => {
+    const auth = requirePermission(request, "practice:self");
+    return learnerBehavior(pool, catalog, services.projector, auth.user.id, clock());
   });
 
   app.get("/api/learner/history", async (request) => {

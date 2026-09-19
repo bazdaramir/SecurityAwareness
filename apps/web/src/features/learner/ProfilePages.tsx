@@ -3,8 +3,10 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { get, post } from "../../api/client";
 import { BarList, LevelHistory } from "../../components/charts";
+import { EvidenceBadge, IntervalBar, type Evidence } from "../../components/behavior";
 import { Card, ChallengeDots, Empty, ErrorNotice, LevelMeter, Loading, OutcomeBadge, PageHeader, TrendBadge, type Level } from "../../components/ui";
 import { date, relativeDays, titleCase } from "../../lib/format";
+import { DecisionHabitsCard, PressureCard, RecoveryCard, type BehaviorDto } from "./BehaviorSections";
 
 interface ProfileDto {
   asOf: string;
@@ -29,12 +31,15 @@ interface ProfileDto {
 
 export function ProfilePage() {
   const profile = useQuery({ queryKey: ["profile"], queryFn: () => get<ProfileDto>("/learner/profile") });
+  const behavior = useQuery({ queryKey: ["behavior"], queryFn: () => get<BehaviorDto>("/learner/behavior") });
   const [expanded, setExpanded] = useState<string | null>(null);
-  if (profile.isLoading) return <Loading />;
+  if (profile.isLoading || behavior.isLoading) return <Loading />;
   if (profile.error) return <ErrorNotice error={profile.error} />;
+  if (behavior.error) return <ErrorNotice error={behavior.error} />;
   const p = profile.data!;
+  const b = behavior.data!;
+  const evidence = new Map(b.skills.map((s) => [s.id, s.evidence]));
   const assessed = p.skills.filter((s) => s.evidenceCount > 0);
-  const patterns = p.cuePatterns.filter((c) => c.decisions >= 2);
 
   return (
     <>
@@ -74,6 +79,11 @@ export function ProfilePage() {
         </Card>
       </div>
 
+      <div className="grid two">
+        <PressureCard behavior={b} />
+        <RecoveryCard behavior={b} />
+      </div>
+
       {p.categories.map((category) => (
         <Card key={category} title={titleCase(category)} className="flush">
           <div className="table-wrap">
@@ -91,7 +101,7 @@ export function ProfilePage() {
                 {p.skills
                   .filter((s) => s.category === category)
                   .map((s) => (
-                    <FragmentRow key={s.id} skill={s} expanded={expanded === s.id} onToggle={() => setExpanded(expanded === s.id ? null : s.id)} />
+                    <FragmentRow key={s.id} skill={s} evidence={evidence.get(s.id)} expanded={expanded === s.id} onToggle={() => setExpanded(expanded === s.id ? null : s.id)} />
                   ))}
               </tbody>
             </table>
@@ -100,18 +110,7 @@ export function ProfilePage() {
       ))}
 
       <div className="grid two">
-        <Card title="Situations that were harder for you" subtitle="Share of your decisions that were risky when each kind of pressure was present. A practice pattern — not a judgment about you.">
-          {patterns.length === 0 ? (
-            <p className="small muted">Patterns appear once you've made a few decisions.</p>
-          ) : (
-            <BarList
-              caption="Share of risky decisions by pressure present"
-              items={[...patterns]
-                .sort((a, b) => b.unsafe / b.decisions - a.unsafe / a.decisions)
-                .map((c) => ({ id: c.cue, label: c.name, value: c.unsafe / c.decisions, note: `${c.unsafe} of ${c.decisions} decisions` }))}
-            />
-          )}
-        </Card>
+        <DecisionHabitsCard behavior={b} />
         <Card title="By topic" subtitle="Safe decisions across awareness topics">
           {p.domains.length === 0 ? (
             <p className="small muted">No decisions yet.</p>
@@ -121,13 +120,15 @@ export function ProfilePage() {
         </Card>
       </div>
       <p className="xsmall muted">
-        Levels are estimated from recent decisions, with more weight on recent ones. Fewer than three observations shows as “not enough evidence yet”. Profile as of {date(p.asOf)}.
+        Levels are estimated from recent decisions, with more weight on recent ones. Fewer than three observations shows as “not enough evidence yet”. Evidence is{" "}
+        <strong>observed</strong> when it is recent, repeated and consistent enough to rely on, <strong>inferred</strong> when it is thinner, older or mixed, and <strong>unknown</strong> when
+        there is none. Profile as of {date(p.asOf)}.
       </p>
     </>
   );
 }
 
-function FragmentRow({ skill, expanded, onToggle }: { skill: ProfileDto["skills"][number]; expanded: boolean; onToggle: () => void }) {
+function FragmentRow({ skill, evidence, expanded, onToggle }: { skill: ProfileDto["skills"][number]; evidence: Evidence | undefined; expanded: boolean; onToggle: () => void }) {
   return (
     <>
       <tr>
@@ -137,7 +138,10 @@ function FragmentRow({ skill, expanded, onToggle }: { skill: ProfileDto["skills"
           </button>
         </td>
         <td>
-          <LevelMeter level={skill.level} compact />
+          <div className="stack tight">
+            <LevelMeter level={skill.level} compact />
+            {evidence && <EvidenceBadge evidence={evidence} />}
+          </div>
         </td>
         <td>
           <TrendBadge trend={skill.trend} />
@@ -162,7 +166,13 @@ function FragmentRow({ skill, expanded, onToggle }: { skill: ProfileDto["skills"
                 <strong>Why we think this: </strong>
                 {skill.explanation}
               </span>
-              <span className="xsmall muted">Confidence: {skill.confidence}</span>
+              {evidence?.interval && (
+                <span className="row small" style={{ gap: 10 }}>
+                  <strong>Likely range of safe decisions:</strong>
+                  <IntervalBar interval={evidence.interval} label={skill.name} />
+                </span>
+              )}
+              {evidence && evidence.limitations.length > 0 && evidence.status !== "unknown" && <span className="xsmall muted">{evidence.limitations.join(" ")}</span>}
             </div>
           </td>
         </tr>

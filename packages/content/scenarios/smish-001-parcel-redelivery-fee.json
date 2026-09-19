@@ -15,7 +15,7 @@
     }
   ],
   "targetSkills": ["phishing_recognition", "link_verification", "urgency_resistance", "incident_reporting"],
-  "cues": ["urgency", "curiosity", "impersonation"],
+  "cues": ["urgency", "curiosity", "impersonation", "financial_pressure"],
   "riskTags": ["mobile", "payment_card_theft"],
   "difficulty": { "cueSubtlety": 1, "contextRealism": 2, "ambiguity": 2, "urgencyPressure": 3, "authorityPressure": 1, "socialPressure": 1, "technicalComplexity": 1 },
   "context": { "setting": "You're between meetings and have ordered office supplies for your team this week." },
@@ -35,7 +35,7 @@
         ]
       },
       "prompt": "What do you do?",
-      "cues": ["urgency", "curiosity", "impersonation"],
+      "cues": ["urgency", "curiosity", "impersonation", "financial_pressure"],
       "inspectables": [
         { "id": "sms-sender-check", "kind": "sender", "label": "Sender number", "reveals": "A regular mobile number, not a delivery company's short code or registered sender name.", "cues": ["impersonation"] },
         { "id": "sms-link-check", "kind": "link", "targetRef": "sms-link", "label": "Link domain", "reveals": "The site belongs to delivery-fee.com. \"parcelswift\" is only a subdomain.", "cues": ["impersonation"] }
@@ -112,7 +112,7 @@
         "fieldLabels": ["Card number", "Expiry", "Security code"]
       },
       "prompt": "What now?",
-      "cues": ["urgency"],
+      "cues": ["urgency", "financial_pressure"],
       "inspectables": [],
       "options": [
         {

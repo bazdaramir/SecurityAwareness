@@ -15,7 +15,7 @@
     }
   ],
   "targetSkills": ["authority_resistance", "urgency_resistance", "independent_verification", "suspicious_request_recognition", "incident_reporting"],
-  "cues": ["authority", "urgency", "impersonation", "scarcity"],
+  "cues": ["authority", "urgency", "impersonation", "scarcity", "financial_pressure"],
   "riskTags": ["payment_fraud", "executive_impersonation"],
   "difficulty": { "cueSubtlety": 2, "contextRealism": 2, "ambiguity": 2, "urgencyPressure": 4, "authorityPressure": 5, "socialPressure": 2, "technicalComplexity": 1 },
   "context": { "role": "Accounts payable specialist", "setting": "It's 4:40 pm on a Friday at Halvorsen Freight. You handle supplier payments and have payment-release rights up to 50,000 EUR." },
@@ -43,7 +43,7 @@
         "attachments": []
       },
       "prompt": "What do you do?",
-      "cues": ["authority", "urgency", "impersonation", "scarcity"],
+      "cues": ["authority", "urgency", "impersonation", "scarcity", "financial_pressure"],
       "inspectables": [
         { "id": "ceo-sender", "kind": "sender", "label": "Sender address", "reveals": "The address is margit.halvorsen@halvorsenfreight-group.com. Halvorsen Freight's real domain is halvorsenfreight.com — this is a lookalike.", "cues": ["impersonation"] },
         { "id": "ceo-replyto", "kind": "header", "label": "Reply-to header", "reveals": "Replies would go to m.halvorsen.office@privatemail-hub.net, an external personal-mail service — not the company.", "cues": ["impersonation"] },
@@ -148,7 +148,7 @@
         "attachments": []
       },
       "prompt": "The \"confirmation\" arrives within minutes. What now?",
-      "cues": ["authority", "urgency"],
+      "cues": ["authority", "urgency", "financial_pressure"],
       "inspectables": [],
       "options": [
         {
@@ -225,7 +225,7 @@
         "attachments": []
       },
       "prompt": "Your colleague offers to release the payment. How do you respond?",
-      "cues": ["authority", "urgency"],
+      "cues": ["authority", "urgency", "financial_pressure"],
       "inspectables": [],
       "options": [
         {

@@ -10,7 +10,7 @@ export async function rebuildDerived(services: Services, log: (m: string) => voi
   const config = await catalog.activeConfig();
 
   return withTransaction(pool, async (db) => {
-    await db.query("TRUNCATE skill_state_snapshots, user_skill_states, skill_evidence, decision_facts, session_results");
+    await db.query("TRUNCATE session_paths, skill_state_snapshots, user_skill_states, skill_evidence, decision_facts, session_results");
     const sessions = await many<{ id: string; scenario_version_id: string }>(
       db,
       `SELECT ss.id, ss.scenario_version_id FROM scenario_sessions ss

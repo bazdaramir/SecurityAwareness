@@ -1,5 +1,9 @@
 import {
+  behaviorRoles,
+  HIGH_AMBIGUITY_CONTEXT,
   parseScenarioDefinition,
+  recoveryCoverage,
+  type BehaviorRoles,
   parseScoringConfig,
   type CandidateScenario,
   type DifficultyProfile,
@@ -54,6 +58,7 @@ const VERSION_COLUMNS = `v.id, v.scenario_id, s.key, v.version, v.status, v.defi
 export class Catalog {
   readonly taxonomy: TaxonomyIndex = taxonomyIndex;
   readonly behaviorSignals = behaviorSignals(taxonomyIndex);
+  readonly roles: BehaviorRoles = behaviorRoles(taxonomyIndex);
   readonly trainingModules: ReadonlyMap<string, TrainingModule> = new Map(trainingModules.map((m) => [m.id, m]));
   private readonly versionCache = new Map<string, ScenarioVersionRecord>();
   private configCache: ScoringConfig | null = null;
@@ -107,7 +112,11 @@ export class Catalog {
   }
 
   async candidates(db: Queryable = this.pool): Promise<CandidateScenario[]> {
-    return (await this.publishedVersions(db)).map((v) => ({ scenarioVersionId: v.id, metadata: v.metadata }));
+    return (await this.publishedVersions(db)).map((v) => ({
+      scenarioVersionId: v.id,
+      metadata: v.metadata,
+      recoveryCoverage: recoveryCoverage(v.definition, this.roles).share,
+    }));
   }
 
   skillName(id: string): string {
@@ -115,6 +124,7 @@ export class Catalog {
   }
 
   cueName(id: string): string {
+    if (id === HIGH_AMBIGUITY_CONTEXT) return "High ambiguity";
     return this.taxonomy.cues.get(id)?.name ?? id;
   }
 }

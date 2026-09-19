@@ -15,7 +15,7 @@
     }
   ],
   "targetSkills": ["independent_verification", "suspicious_request_recognition", "sender_verification", "policy_awareness", "incident_reporting"],
-  "cues": ["trust", "familiarity", "urgency"],
+  "cues": ["trust", "familiarity", "urgency", "financial_pressure"],
   "riskTags": ["invoice_fraud", "vendor_compromise"],
   "difficulty": { "cueSubtlety": 4, "contextRealism": 5, "ambiguity": 5, "urgencyPressure": 2, "authorityPressure": 1, "socialPressure": 2, "technicalComplexity": 2 },
   "context": { "role": "Accounts payable specialist", "setting": "You've paid Brightline Packaging monthly for three years. Their April invoice is due on Friday." },
@@ -43,7 +43,7 @@
         ]
       },
       "prompt": "The thread and signature look exactly like previous emails. What do you do?",
-      "cues": ["trust", "familiarity", "urgency"],
+      "cues": ["trust", "familiarity", "urgency", "financial_pressure"],
       "inspectables": [
         { "id": "vendor-sender", "kind": "sender", "label": "Sender address", "reveals": "sofie.andersen@brightline-packaging.com. Earlier emails in the thread came from @brightlinepackaging.com — no hyphen.", "cues": ["familiarity"] },
         { "id": "vendor-record", "kind": "request", "label": "Vendor record", "reveals": "Brightline's record lists phone +45 33 12 40 00 (main office) and requires a call-back to that number for any bank change.", "cues": ["trust"] }
@@ -121,7 +121,7 @@
         ]
       },
       "prompt": "\"Sofie\" confirms. What do you do?",
-      "cues": ["trust", "urgency"],
+      "cues": ["trust", "urgency", "financial_pressure"],
       "inspectables": [],
       "options": [
         {

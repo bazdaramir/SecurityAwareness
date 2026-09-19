@@ -1,8 +1,9 @@
-# Test Report — Stage 2
+# Test Report
 
 Date: 2026-09-19. All results below were produced by executing the commands shown, on Windows 11,
 Node 24, PostgreSQL 16 (Docker, `127.0.0.1:5433`), Chromium via Playwright.
-Nothing in this report is estimated.
+Nothing in this report is estimated. The first part records Stage 2; [Stage 3 results](#stage-3-results-2026-09-19)
+follow at the end.
 
 ## Summary
 
@@ -103,3 +104,65 @@ drift — recomputation at a fixed `asOf` is exactly reproducible, which
   (see [ARCHITECTURE.md §N](ARCHITECTURE.md#n-known-gaps-and-deferred-items-honest-scope)).
 - All longitudinal data used in tests and dashboards is **simulated**; it validates the pipeline, not
   human behaviour.
+
+---
+
+# Stage 3 results (2026-09-19)
+
+Same environment. All results below were produced by executing the commands shown; nothing is estimated.
+Stage 2 results above are kept unchanged as a historical record.
+
+## Summary
+
+| Suite | Command | Stage 2 | Stage 3 |
+|---|---|---|---|
+| Static types | `npm run typecheck` | 0 errors | **0 errors** (exit code 0) |
+| Domain + content unit | `npm run test:unit` | 84 / 6 files | **114 passed / 114**, 8 files |
+| API integration (real Postgres) | `npm run test:api` | 70 / 7 files | **84 passed / 84**, 8 files |
+| Browser (Playwright + axe-core) | `npm run test:e2e` | 26 | **34 passed / 34** |
+| Production build | `npm run build` | success | **success** |
+| Dependency audit | `npm audit --omit=dev` / full | 0 / 1 low | **0 vulnerabilities** prod / **1 low** dev-only (unchanged esbuild advisory) |
+
+Total automated tests: **232** (Stage 2: 180). No existing test was deleted, skipped or weakened. Two
+existing test helpers changed, both documented: the browser `navigateTo` helper now matches link names
+exactly (the new "Human risk map" link would otherwise make "Human risk" ambiguous), and the API harness
+raises the global per-IP rate limit for tests, as it already did for login.
+
+## New tests
+
+| File | Tests | Covers |
+|---|---|---|
+| `packages/domain/test/behavior-intelligence.test.ts` | 21 | Beta quantiles vs closed forms; interval narrowing; Observed/Inferred/Unknown incl. "one mistake is never strong evidence" and staleness; pressure profile (specific vs general weakness, thin evidence, lookback, high ambiguity); decision path and recovery (recovered, concealed, no-opportunity exclusion, knowing–doing gap, incomplete sessions); recovery coverage; point-biserial; discrimination, concentration, redundancy and recovery flags |
+| `packages/domain/test/adaptive-v2.test.ts` | 9 | Recovery-aware R1 (and its absence when reported); intervention history (not repeated, scaffolded down; ignored when too old or after the failure); pressure-specific R2 vs general difficulty and the V1 fallback; interval-ranked R3; determinism with every Stage 3 input |
+| `apps/api/test/behavior-intelligence.test.ts` | 13 | Session paths from real sessions; recovery-gap recommendation stored with config v2; opportunity exclusion; learner behavior profile (own data only; unknowns for a newcomer; 403 for other roles); permissions on all new reports; suppression and no identities; recovery rates vs independent SQL; intervention effectiveness on a constructed population with a known effect (+100 pts vs 0 → "appears helpful", every visible group ≥ k); risk map with complementary suppression at department and role level; hotspot/skill-gap minimums; scenario intelligence incl. financial-pressure coverage; byte-identical rebuild of `session_paths` |
+| `apps/api/test/security-boundaries.test.ts` | +1 | Command rate limit is per session: one learner exhausting 120/min does not throttle a colleague on the same IP |
+| `apps/web/e2e/behavior-intelligence.spec.ts` | 8 | Learner behavior profile with evidence badges and likely range (axe); new learner sees Unknown; Behavior intelligence with caveats (axe); Scenario intelligence (axe); Human risk map with no identities in markup (axe); managers cannot reach org intelligence; mobile and tablet overflow on the three new pages |
+
+## Data-pipeline verification (executed)
+
+| Step | Result |
+|---|---|
+| **Upgrade path** on the existing Stage 2 database: `npm run db:seed` | Applied `005_behavior_paths.sql`; activated scoring config v2; published v2 of exactly the five re-tagged scenarios (BEC-001/002/003, PHISH-003, SMISH-001) and retired their v1 |
+| `npm run rebuild:derived` on the upgraded database | 631 finished sessions reprojected; 601 session paths created for historical sessions |
+| **Clean install**: `docker compose down -v`, `up -d db`, `npm run db:seed` | Migrations 001–005 applied; config v2 active; 15 scenarios published |
+| `npm run db:seed:demo` | 61 users, 616 simulated sessions, 600 session paths; Adaptive 2.0 fired through the real services: 11 recommendations with `recovery_gap`, 1 with `intervention_not_yet_effective` |
+| Determinism | md5 of `session_paths` and of `decision_facts` identical before and after `rebuild:derived` |
+| `npm run skills:refresh` | 58 learners |
+
+## Defects found by testing in Stage 3 (all fixed)
+
+| # | Found by | Defect |
+|---|---|---|
+| 1 | API test (many learners, one IP) | Session commands rate-limited per IP: behind a NAT one office shares 120/min (S-13) |
+| 2 | Self-review of a screenshot | Retention subgroup shown below the privacy threshold (S-14) |
+| 3 | axe-core | New scrollable tables were not keyboard-focusable (`scrollable-region-focusable`, serious) |
+| 4 | Responsive browser test | Mobile profile overflowed by 95 px: visually hidden table captions (`position: absolute`) escaped the scroll container; `.table-wrap` now contains them |
+| 5 | API test | Recovery coverage counted the failed-recovery option itself as a new mistake, under-reporting every scenario; now only possible first mistakes count |
+| 6 | Screenshot review | The same weakness was shown twice ("authority" and "authority + urgency" over identical decisions); subsumed singles are dropped |
+
+## Still not tested
+
+Everything listed under "What was not tested" above still applies. In addition: the Stage 3 measures
+have only been exercised on **simulated** learners whose simulation has no training effect; nothing shows
+they predict real behavior. Keyboard focus on the new pages was checked by axe only, not by a manual
+keyboard or screen-reader pass.

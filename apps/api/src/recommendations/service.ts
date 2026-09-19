@@ -1,6 +1,9 @@
 import {
+  assessSkillEvidence,
   computeSkillStates,
   selectNextScenario,
+  type EvidenceAssessment,
+  type RecoveryAnalysis,
   type CompletedSessionSummary,
   type Recommendation,
   type SkillState,
@@ -56,10 +59,12 @@ export class RecommendationService {
 
   async generate(userId: string, audienceSegments: string[], now: Date): Promise<StoredRecommendation | null> {
     const config = await this.catalog.activeConfig();
-    const [skillStates, history, candidates] = await Promise.all([
+    const [skillStates, history, candidates, interventions, skillEvidence] = await Promise.all([
       this.skillStates(userId, now),
       this.history(this.pool, userId),
       this.catalog.candidates(),
+      this.interventions(userId, now),
+      this.skillEvidence(userId, now),
     ]);
     const recommendation = selectNextScenario({
       asOf: now,
@@ -70,6 +75,9 @@ export class RecommendationService {
       history,
       candidates,
       trainingModules: [...this.catalog.trainingModules.values()].map((m) => ({ id: m.id, title: m.title, skills: m.skills, cues: m.cues })),
+      interventions,
+      skillEvidence,
+      contextPolicy: config.context,
     });
     if (!recommendation) return null;
 
@@ -114,6 +122,22 @@ export class RecommendationService {
     return computeSkillStates(skillIds, evidence, now, config.skillModel).filter((s) => s.evidenceCount > 0);
   }
 
+  async skillEvidence(userId: string, now: Date): Promise<Map<string, EvidenceAssessment>> {
+    const config = await this.catalog.activeConfig();
+    const evidence = await this.projector.loadEvidence(this.pool, userId);
+    const skillIds = [...new Set(evidence.map((e) => e.skillId))].sort();
+    return new Map(skillIds.map((id) => [id, assessSkillEvidence(id, evidence, now, config.skillModel, config.evidence)]));
+  }
+
+  async interventions(userId: string, now: Date): Promise<Array<{ moduleId: string; completedAt: string }>> {
+    const rows = await many<{ ref_id: string; occurred_at: Date }>(
+      this.pool,
+      "SELECT ref_id, occurred_at FROM learner_activity_events WHERE user_id = $1 AND event_type = 'training_completed' AND occurred_at <= $2 ORDER BY occurred_at",
+      [userId, now.toISOString()],
+    );
+    return rows.map((r) => ({ moduleId: r.ref_id, completedAt: r.occurred_at.toISOString() }));
+  }
+
   async history(db: Queryable, userId: string): Promise<CompletedSessionSummary[]> {
     const sessions = await many<{ id: string; scenario_version_id: string; completed_at: Date }>(
       db,
@@ -130,6 +154,21 @@ export class RecommendationService {
       "SELECT session_event_id, skill_id, delta FROM skill_evidence WHERE user_id = $1",
       [userId],
     );
+    const paths = await many<{
+      session_id: string; recovery_opportunity: boolean; recovery_detected: boolean | null; recovery_stopped: boolean | null; recovery_reported: boolean | null;
+      recovery_concealed: boolean | null; recovery_contained: boolean | null; recovery_outcome: RecoveryAnalysis["outcome"];
+    }>(
+      db,
+      `SELECT session_id, recovery_opportunity, recovery_detected, recovery_stopped, recovery_reported, recovery_concealed, recovery_contained, recovery_outcome
+         FROM session_paths WHERE user_id = $1`,
+      [userId],
+    );
+    const recoveryBySession = new Map(
+      paths.map((p): [string, RecoveryAnalysis] => [
+        p.session_id,
+        { opportunity: p.recovery_opportunity, detected: p.recovery_detected, stopped: p.recovery_stopped, reported: p.recovery_reported, concealed: p.recovery_concealed, contained: p.recovery_contained, outcome: p.recovery_outcome },
+      ]),
+    );
     const effectsByEvent = new Map<number, Array<{ skill: string; delta: number }>>();
     for (const e of effects) effectsByEvent.set(e.session_event_id, [...(effectsByEvent.get(e.session_event_id) ?? []), { skill: e.skill_id, delta: e.delta }]);
 
@@ -142,6 +181,7 @@ export class RecommendationService {
         scenarioTitle: version.definition.title,
         completedAt: s.completed_at.toISOString(),
         remediationTrainingModuleIds: version.definition.remediation.trainingModuleIds,
+        recovery: recoveryBySession.get(s.id),
         decisions: facts
           .filter((f) => f.session_id === s.id)
           .map((f) => ({ classification: f.classification, cues: f.cues, skillEffects: effectsByEvent.get(f.session_event_id) ?? [], occurredAt: f.occurred_at.toISOString() })),

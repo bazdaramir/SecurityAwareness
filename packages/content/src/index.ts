@@ -1,4 +1,5 @@
 import {
+  type BehaviorSignal,
   indexTaxonomy,
   parseScenarioDefinition,
   parseScoringConfig,
@@ -25,7 +26,7 @@ import pwd001 from "../scenarios/pwd-001-borrow-your-login.json" with { type: "j
 import se001 from "../scenarios/se-001-contractor-remote-access.json" with { type: "json" };
 import smish001 from "../scenarios/smish-001-parcel-redelivery-fee.json" with { type: "json" };
 import vish001 from "../scenarios/vish-001-service-desk-call.json" with { type: "json" };
-import scoringV1 from "../config/scoring.v1.json" with { type: "json" };
+import scoringV2 from "../config/scoring.v2.json" with { type: "json" };
 import taxonomyJson from "../taxonomy.json" with { type: "json" };
 import trainingModulesJson from "../training/modules.json" with { type: "json" };
 
@@ -38,7 +39,7 @@ const { $comment: _comment, ...taxonomyData } = taxonomyJson as Taxonomy & { $co
 
 export const taxonomy: Taxonomy = TaxonomySchema.parse(taxonomyData);
 export const taxonomyIndex: TaxonomyIndex = indexTaxonomy(taxonomy);
-export const defaultScoringConfig: ScoringConfig = parseScoringConfig(scoringV1);
+export const defaultScoringConfig: ScoringConfig = parseScoringConfig(scoringV2);
 export const trainingModules: TrainingModule[] = (trainingModulesJson as unknown[]).map((m) => TrainingModuleSchema.parse(m));
 
 /** Raw scenario documents exactly as authored (used for seeding and validation tests). */
@@ -46,6 +47,6 @@ export const scenarioDocuments: unknown[] = [bec001, bec002, bec003, data001, ir
 
 export const scenarios: ScenarioDefinition[] = scenarioDocuments.map((doc) => parseScenarioDefinition(doc));
 
-export function behaviorSignals(index: TaxonomyIndex = taxonomyIndex): Map<string, "report" | "verification" | "none"> {
+export function behaviorSignals(index: TaxonomyIndex = taxonomyIndex): Map<string, BehaviorSignal> {
   return new Map([...index.behaviors.values()].map((b) => [b.id, b.signal]));
 }

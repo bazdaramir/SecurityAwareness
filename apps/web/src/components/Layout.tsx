@@ -24,7 +24,9 @@ const SECTIONS: Array<{ title: string; items: NavItem[] }> = [
     title: "Program",
     items: [
       { to: "/program", label: "Overview", permission: "reports:program", end: true },
+      { to: "/program/behavior", label: "Behavior intelligence", permission: "reports:program" },
       { to: "/program/scenarios", label: "Scenario effectiveness", permission: "reports:program" },
+      { to: "/program/scenario-intelligence", label: "Scenario intelligence", permission: "reports:program" },
       { to: "/program/campaigns", label: "Campaigns", permission: "campaigns:manage" },
       { to: "/program/people", label: "People & roles", permission: "users:manage" },
       { to: "/program/settings", label: "Maturity & settings", permission: "program:manage" },
@@ -33,7 +35,8 @@ const SECTIONS: Array<{ title: string; items: NavItem[] }> = [
   {
     title: "Leadership",
     items: [
-      { to: "/leadership", label: "Human risk", permission: "reports:leadership" },
+      { to: "/leadership", label: "Human risk", permission: "reports:leadership", end: true },
+      { to: "/leadership/risk-map", label: "Human risk map", permission: "reports:leadership" },
       { to: "/executive", label: "Executive summary", permission: "reports:executive" },
     ],
   },

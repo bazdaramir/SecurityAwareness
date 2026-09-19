@@ -33,7 +33,7 @@ let passwordHash: Promise<string> | null = null;
 
 /** Fresh schema per test file: real PostgreSQL, real migrations, real content import. */
 export async function createHarness(): Promise<Harness> {
-  const config = loadConfig({ LOGIN_RATE_LIMIT_PER_MINUTE: "1000", ...process.env, NODE_ENV: "test" });
+  const config = loadConfig({ LOGIN_RATE_LIMIT_PER_MINUTE: "1000", RATE_LIMIT_PER_MINUTE: "100000", ...process.env, NODE_ENV: "test" });
   if (!process.env.TEST_DATABASE_URL) throw new Error("TEST_DATABASE_URL must be set for API integration tests (see .env.example).");
   const pool = createPool(config.databaseUrl);
   await pool.query("DROP SCHEMA public CASCADE; CREATE SCHEMA public;");

@@ -15,7 +15,7 @@
     }
   ],
   "targetSkills": ["phishing_recognition", "urgency_resistance", "authority_resistance", "attachment_awareness", "independent_verification"],
-  "cues": ["urgency", "authority", "fear", "impersonation"],
+  "cues": ["urgency", "authority", "fear", "impersonation", "financial_pressure"],
   "riskTags": ["personal_data", "payroll_fraud"],
   "difficulty": { "cueSubtlety": 3, "contextRealism": 3, "ambiguity": 2, "urgencyPressure": 4, "authorityPressure": 4, "socialPressure": 1, "technicalComplexity": 2 },
   "context": { "setting": "It's the 24th — two days before payday." },
@@ -45,7 +45,7 @@
         "banner": "External sender"
       },
       "prompt": "What do you do?",
-      "cues": ["urgency", "authority", "fear", "impersonation"],
+      "cues": ["urgency", "authority", "fear", "impersonation", "financial_pressure"],
       "inspectables": [
         { "id": "payroll-sender", "kind": "sender", "label": "Sender address", "reveals": "The domain is payroll-verify.com, with \"halvorsenfreight-hr\" as a subdomain. HR emails come from @halvorsenfreight.com.", "cues": ["impersonation"] },
         { "id": "payroll-attachment", "kind": "attachment", "targetRef": "payroll-form", "label": "Attachment details", "reveals": ".docm files can contain macros that run code when content is enabled. HR forms are never sent as macro-enabled documents.", "cues": ["authority"] },

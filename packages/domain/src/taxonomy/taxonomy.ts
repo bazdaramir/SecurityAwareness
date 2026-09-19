@@ -47,7 +47,7 @@ export const BehaviorDefinitionSchema = z.object({
   id: identifier,
   name: z.string().min(1),
   polarity: z.enum(["safe", "unsafe", "neutral"]),
-  signal: z.enum(["report", "verification", "none"]),
+  signal: z.enum(["report", "verification", "concealment", "none"]),
   description: z.string().min(1),
 });
 

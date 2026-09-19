@@ -139,6 +139,23 @@ describe("evidence integrity", () => {
   });
 });
 
+describe("rate limiting behind a shared IP", () => {
+  it("limits scenario commands per signed-in session, so one learner cannot throttle colleagues behind the same NAT", async () => {
+    const busy = await h.login("a@test.local");
+    const colleagueClient = await h.login("b@test.local");
+    const own = (await busy.post("/api/sessions", { scenarioKey: "SMISH-001" })).json().sessionId;
+    const theirs = (await colleagueClient.post("/api/sessions", { scenarioKey: "SMISH-001" })).json().sessionId;
+    const codes: number[] = [];
+    for (let i = 0; i < 121; i++) {
+      codes.push((await busy.post(`/api/sessions/${own}/commands`, { expectedSeq: 9999, command: { type: "abandon", reason: "learner_exit" } })).statusCode);
+    }
+    expect(codes.slice(0, 120).every((c) => c === 409)).toBe(true);
+    expect(codes[120]).toBe(429);
+    const colleague = await colleagueClient.post(`/api/sessions/${theirs}/commands`, { expectedSeq: 9999, command: { type: "abandon", reason: "learner_exit" } });
+    expect(colleague.statusCode).toBe(409);
+  });
+});
+
 describe("transport and headers", () => {
   it("sets an API content security policy and no-store caching", async () => {
     const response = await h.app.inject({ method: "GET", url: "/api/health" });

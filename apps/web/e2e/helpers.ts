@@ -33,7 +33,7 @@ export async function openNavigation(page: Page) {
 
 export async function navigateTo(page: Page, link: string) {
   await openNavigation(page);
-  await page.getByRole("link", { name: link }).click();
+  await page.getByRole("link", { name: link, exact: true }).click();
 }
 
 export async function expectNoSeriousAccessibilityIssues(page: Page, label: string) {

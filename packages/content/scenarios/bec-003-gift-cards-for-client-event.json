@@ -15,7 +15,7 @@
     }
   ],
   "targetSkills": ["authority_resistance", "urgency_resistance", "suspicious_request_recognition", "independent_verification", "incident_reporting"],
-  "cues": ["authority", "urgency", "impersonation", "social_pressure"],
+  "cues": ["authority", "urgency", "impersonation", "social_pressure", "financial_pressure"],
   "riskTags": ["gift_card_fraud", "executive_impersonation"],
   "difficulty": { "cueSubtlety": 2, "contextRealism": 2, "ambiguity": 1, "urgencyPressure": 4, "authorityPressure": 4, "socialPressure": 3, "technicalComplexity": 1 },
   "context": { "setting": "Your division is hosting clients next week. You're at lunch when a text arrives on your work phone." },
@@ -34,7 +34,7 @@
         "links": []
       },
       "prompt": "What do you do?",
-      "cues": ["authority", "urgency", "impersonation", "social_pressure"],
+      "cues": ["authority", "urgency", "impersonation", "social_pressure", "financial_pressure"],
       "inspectables": [
         { "id": "director-number", "kind": "sender", "label": "Sender number", "reveals": "This number isn't in the company directory. Erik's directory mobile ends in 0419.", "cues": ["impersonation"] },
         { "id": "gift-card-request-check", "kind": "request", "label": "The request", "reveals": "Company purchases go through procurement cards and approvals. Gift cards requested by text, with codes sent by photo, are a well-known fraud pattern.", "cues": ["urgency", "social_pressure"] }
@@ -112,7 +112,7 @@
         "links": []
       },
       "prompt": "The reply sounds plausible. What do you do?",
-      "cues": ["urgency", "authority"],
+      "cues": ["urgency", "authority", "financial_pressure"],
       "inspectables": [],
       "options": [
         {
@@ -167,7 +167,7 @@
         "links": []
       },
       "prompt": "Something feels wrong now. What do you do?",
-      "cues": ["urgency"],
+      "cues": ["urgency", "financial_pressure"],
       "inspectables": [],
       "options": [
         {

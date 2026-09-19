@@ -43,7 +43,8 @@
     { "id": "social_pressure", "name": "Social Pressure", "description": "Pressure to avoid seeming unhelpful, rude or obstructive." },
     { "id": "impersonation", "name": "Impersonation", "description": "Pretends to be a specific person, team or organization." },
     { "id": "curiosity", "name": "Curiosity", "description": "Invites you to look at something intriguing or unexpected." },
-    { "id": "helpfulness", "name": "Helpfulness", "description": "Appeals to your wish to help a colleague or customer." }
+    { "id": "helpfulness", "name": "Helpfulness", "description": "Appeals to your wish to help a colleague or customer." },
+    { "id": "financial_pressure", "name": "Financial pressure", "description": "Money is at stake: a payment to make, a fee to pay, or salary or funds said to be at risk." }
   ],
   "behaviors": [
     { "id": "link_clicked", "name": "Opened a link from the message", "polarity": "unsafe", "signal": "none", "description": "Followed a link supplied in a suspicious message." },
@@ -66,7 +67,7 @@
     { "id": "used_approved_channel", "name": "Used an approved channel", "polarity": "safe", "signal": "none", "description": "Used approved storage, sharing or access tools." },
     { "id": "device_isolated", "name": "Disconnected an affected device", "polarity": "safe", "signal": "none", "description": "Disconnected a possibly infected device from the network as instructed." },
     { "id": "password_changed", "name": "Changed a possibly exposed password", "polarity": "safe", "signal": "none", "description": "Changed a password through the official portal after possible exposure." },
-    { "id": "incident_concealed", "name": "Kept a possible incident to themselves", "polarity": "unsafe", "signal": "none", "description": "Chose not to tell anyone about a possible compromise." }
+    { "id": "incident_concealed", "name": "Kept a possible incident to themselves", "polarity": "unsafe", "signal": "concealment", "description": "Chose not to tell anyone about a possible compromise." }
   ],
   "audienceSegments": [
     { "id": "all_users", "name": "All users", "description": "Everyone in the organization (NIST SP 800-50r1 §2.5.1)." },

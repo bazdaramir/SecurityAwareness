@@ -16,6 +16,7 @@ import {
   skillDistribution,
   type BehaviorMetrics,
 } from "./metrics.js";
+import { decisionPathSummary, humanRiskMap, INTERVENTION_CAVEATS, interventionEffectiveness, pressureContexts, scenarioIntelligenceReport } from "./behavior.js";
 import { minGroupSize, rate, suppress } from "./privacy.js";
 import { decisionDistribution, scenarioEffectiveness } from "./scenarios.js";
 import { buildScope, previousPeriod, ReportQuerySchema, type Scope } from "./scope.js";
@@ -96,6 +97,49 @@ export function registerReportingRoutes(app: FastifyInstance, services: Services
     };
   });
 
+  // --- Stage 3: behavior intelligence -----------------------------------------------------------
+  const behaviorScope = (request: Parameters<typeof requirePermission>[0], canFilter: boolean) =>
+    buildScope(parseInput(canFilter ? ReportQuerySchema : ReportQuerySchema.pick({ from: true, to: true }), request.query), clock());
+
+  app.get("/api/reports/behavior", async (request) => {
+    const auth = requireAnyPermission(request, ["reports:program", "reports:leadership"]);
+    const scope = behaviorScope(request, auth.permissions.includes("reports:program"));
+    const k = await minGroupSize(pool);
+    const [summary, contexts, interventions] = await Promise.all([
+      decisionPathSummary(pool, scope),
+      pressureContexts(pool, scope, k, cueName),
+      interventionEffectiveness(pool, catalog, scope, k),
+    ]);
+    return {
+      ...(await scopeMeta(scope)),
+      ...suppress(summary.learners, k, { learners: summary.learners, path: summary.path, recovery: summary.recovery }),
+      contexts,
+      interventions,
+      interventionCaveats: INTERVENTION_CAVEATS,
+    };
+  });
+
+  app.get("/api/reports/scenario-intelligence", async (request) => {
+    requirePermission(request, "reports:program");
+    const scope = buildScope(parseInput(ReportQuerySchema, request.query), clock());
+    return { ...(await scopeMeta(scope)), ...(await scenarioIntelligenceReport(pool, catalog, scope)) };
+  });
+
+  app.get("/api/reports/risk-map", async (request) => {
+    const auth = requireAnyPermission(request, ["reports:program", "reports:leadership"]);
+    const scope = behaviorScope(request, auth.permissions.includes("reports:program"));
+    const k = await minGroupSize(pool);
+    return {
+      ...(await scopeMeta(scope)),
+      notes: [
+        "Groups, not people: nothing on this map identifies, scores or ranks an individual.",
+        "Behavior metrics describe decisions made in simulated scenarios on this platform, not observed workplace behavior.",
+        "A hotspot is a pressure under which a group's decisions were clearly less safe than the same group's other decisions.",
+      ],
+      ...(await humanRiskMap(pool, catalog, scope, k)),
+    };
+  });
+
   // --- Manager (own departments, aggregate only) ------------------------------------------------
   app.get("/api/reports/team", async (request) => {
     const auth = requirePermission(request, "reports:team");
@@ -134,7 +178,7 @@ export function registerReportingRoutes(app: FastifyInstance, services: Services
     const scope = buildScope(parseInput(ReportQuerySchema.pick({ from: true, to: true }), request.query), clock());
     const k = await minGroupSize(pool);
     const config = await catalog.activeConfig();
-    const [behavior, previous, process, trend, themes, skills, change, indicators, maturity, remediation] = await Promise.all([
+    const [behavior, previous, process, trend, themes, skills, change, indicators, maturity, remediation, paths] = await Promise.all([
       behaviorMetrics(pool, scope),
       behaviorMetrics(pool, previousPeriod(scope)),
       processMetrics(pool, scope),
@@ -149,6 +193,7 @@ export function registerReportingRoutes(app: FastifyInstance, services: Services
       ),
       latestMaturity(),
       remediationEffectiveness(scope),
+      decisionPathSummary(pool, scope),
     ]);
     const skillGaps = skills.skills
       .filter((s): s is typeof s & { suppressed: false; gapShare: number | null } => !s.suppressed)
@@ -163,6 +208,7 @@ export function registerReportingRoutes(app: FastifyInstance, services: Services
       skillStateFreshness: skills.freshness,
       change,
       remediation: suppress(remediation.learners, k, remediation),
+      recovery: suppress(paths.learners, k, paths.recovery),
       trend,
       outcomeIndicators: indicators.map((i) => ({ month: i.period_month.toISOString().slice(0, 7), indicator: i.indicator, value: i.value, source: i.source, notes: i.notes })),
       maturity,

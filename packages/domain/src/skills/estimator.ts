@@ -1,4 +1,5 @@
 import type { SkillLevel, SkillModelConfig } from "../config/config.js";
+import { assessEvidence, type EvidenceAssessment, type EvidencePolicy } from "../evidence/uncertainty.js";
 
 /**
  * Skill model (docs/ARCHITECTURE.md §F, §G.2).
@@ -53,6 +54,8 @@ export function sortEvidence<T extends EvidenceItem>(evidence: readonly T[]): T[
 interface Posterior {
   estimate: number;
   weighted: number;
+  alpha: number;
+  beta: number;
 }
 
 function posterior(evidence: readonly EvidenceItem[], asOf: Date, config: SkillModelConfig): Posterior {
@@ -67,7 +70,22 @@ function posterior(evidence: readonly EvidenceItem[], asOf: Date, config: SkillM
   return {
     estimate: (alpha + config.priorSuccess) / (alpha + beta + config.priorSuccess + config.priorFailure),
     weighted: alpha + beta,
+    alpha: alpha + config.priorSuccess,
+    beta: beta + config.priorFailure,
   };
+}
+
+/** Evidence status and credible interval for one skill, from the same recency-weighted posterior as the level. */
+export function assessSkillEvidence(
+  skillId: string,
+  allEvidence: readonly EvidenceItem[],
+  asOf: Date,
+  config: SkillModelConfig,
+  policy: EvidencePolicy,
+): EvidenceAssessment {
+  const evidence = sortEvidence(allEvidence.filter((e) => e.skillId === skillId && Date.parse(e.occurredAt) <= asOf.getTime()));
+  const observations = evidence.map((e) => ({ safe: e.delta > 0, occurredAt: e.occurredAt }));
+  return assessEvidence(observations, evidence.length > 0 ? posterior(evidence, asOf, config) : null, asOf, policy);
 }
 
 export function levelForEstimate(estimate: number, config: SkillModelConfig): Exclude<SkillLevel, "insufficient_evidence"> {

@@ -1,7 +1,9 @@
 # Security Awareness Platform — Architecture (V1)
 
 Status: V1 implemented and hardened. Baseline written 2026-09-16; Stage 2 (production hardening and
-validation) applied 2026-09-19. Stage 2 changes are marked inline and summarised in [§O](#o-stage-2-changes).
+validation) and Stage 3 (human cyber-risk intelligence) applied 2026-09-19. Stage 2 changes are
+summarised in [§O](#o-stage-2-changes), Stage 3 in [§P](#p-stage-3-human-cyber-risk-intelligence) and in
+full in [STAGE3_DESIGN.md](STAGE3_DESIGN.md).
 
 Evidence labels used throughout (from the project reference, §0):
 
@@ -456,6 +458,11 @@ no unsafe decision, and is never raised by R1 or R2. The full evaluation — inc
 and explained months later. **[PRODUCT DECISION]** The thresholds (14 d, 180 d, 2 occurrences, 50%,
 3 observations, 90 d, 21 d cooldown) are product choices, not standard requirements.
 
+**Stage 3.** The rule order and ids are unchanged. R1 additionally reacts to a recovery gap (no report
+after a mistake) and to intervention history; R2 requires a pair to be harder than the learner's own
+baseline; R3 ranks weak skills by the upper bound of their credible interval. See
+[STAGE3_DESIGN.md §7](STAGE3_DESIGN.md#7-adaptive-training-20).
+
 ### H.3 Difficulty profile (multidimensional)
 
 Authored per scenario, each dimension 1–5:
@@ -612,6 +619,7 @@ See [TRACEABILITY.md](TRACEABILITY.md).
 | Jurisdiction-specific privacy/legal requirements | Not assessed. The organization must determine them (reference §27). |
 | AI-assisted authoring | Deferred (reference §30). |
 | Multi-tenancy | Deferred (§A.4.5). |
+| Validity of Stage 3 measures | Recovery, pressure-context and scenario-intelligence measures are product constructs evaluated only on simulated data. See [STAGE3_DESIGN.md §12–§14](STAGE3_DESIGN.md#12-status-of-each-innovation). |
 
 ---
 
@@ -636,3 +644,59 @@ from §A–N was reversed.
 **[PRODUCT DECISION]** The 15-minute decision-time cap is a reporting choice: the raw `decision_ms`
 value is never altered, and outlier decisions still count fully in every rate metric. Only the median
 time-to-report excludes them, because a learner who left a tab open is not evidence of slow reporting.
+
+---
+
+## P. Stage 3: human cyber-risk intelligence
+
+The loop was extended from *Training → Completion → Score* thinking to
+`Scenario → Behavior → Context → Risk → Intervention → Reassessment → Improvement`, **without** changing
+the architecture: new logic is pure domain code, new data is derived and rebuildable, and every new
+report reuses the existing scope, privacy and permission machinery.
+
+### P.1 New domain modules (`packages/domain/src`)
+
+| Module | Purpose |
+|---|---|
+| `evidence/uncertainty.ts` | Observed / Inferred / Unknown status, 80% credible intervals (numeric Beta quantile), consistency |
+| `behavior/path.ts` | Decision path (signal, verification, decision, consequence) and recovery analysis per session; recovery coverage per scenario; behavior roles from taxonomy signals |
+| `behavior/context.ts` | Pressure-context profile against the learner's own baseline; `high_ambiguity` context |
+| `scenario/intelligence.ts` | Discrimination (point-biserial vs rest score), failure concentration, redundancy, pressure coverage |
+| `adaptive/selector.ts` | Adaptive 2.0 extensions (optional inputs: recovery, interventions, evidence, context policy) |
+| `skills/estimator.ts` | `assessSkillEvidence` exposes the existing posterior for intervals |
+
+### P.2 Data
+
+| Change | Type |
+|---|---|
+| `session_paths` (migration `005_behavior_paths.sql`) | DERIVED, rebuildable. Written by the projector for completed sessions; truncated and rebuilt by `rebuild:derived`; deleted by `retention:apply`. |
+| Index `learner_activity_type_ref_idx` | Supports intervention queries. |
+| Behavior signal `concealment` (taxonomy) | Data. The engine ignores it. |
+| Cue `financial_pressure` (taxonomy + 5 scenarios) | Content. Imported as new scenario **versions**; old versions retired, never edited. |
+| Scoring config **v2** | Adds `evidence`, `context`, `adaptive.weights.recoveryStep`, `adaptive.interventionWindowDays`, `adaptive.reportingSkillId`. Schema defaults keep v1 parseable. |
+
+### P.3 API
+
+| Endpoint | Permission | Notes |
+|---|---|---|
+| `GET /api/learner/behavior` | `practice:self` | The caller's own evidence statuses, pressure profile, recovery history and decision habits |
+| `GET /api/reports/behavior` | `reports:program` or `reports:leadership` | Decision path, recovery, pressure contexts, intervention effectiveness. Suppressed below k. Leadership gets period filters only. |
+| `GET /api/reports/scenario-intelligence` | `reports:program` | Measures scenarios, not people |
+| `GET /api/reports/risk-map` | `reports:program` or `reports:leadership` | Org → Department → Role with k-suppression and complementary suppression |
+| `GET /api/reports/leadership` | unchanged permission | Adds a suppressed `recovery` block |
+
+The session-command rate limit (120/min) is now keyed **per signed-in session** instead of per IP, so
+learners behind one corporate NAT do not throttle each other (SECURITY_REVIEW S-13).
+
+### P.4 Web
+
+New pages `/program/behavior` (Behavior intelligence), `/program/scenario-intelligence`,
+`/leadership/risk-map` (Human risk map); the learner profile gains "Under pressure", "After a mistake",
+"How you decide", and an evidence badge plus likely range on every skill.
+
+### P.5 What did not change
+
+No AI; deterministic scoring and rules remain authoritative. No new personal data is collected: every
+Stage 3 figure is derived from events already recorded. Append-only events, immutable versions, RBAC,
+audit and privacy thresholds are unchanged.
+

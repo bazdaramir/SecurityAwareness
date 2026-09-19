@@ -8,6 +8,11 @@ cited, and none were changed. The SANS Security Awareness Maturity Model PDF was
 is **still unavailable**, so SANS entries remain *unverified against the original*. No new sources were
 added in Stage 2, and no citation was invented.
 
+**Stage 3 (2026-09-19).** New NIST passages cited in T15–T18 were each located in the extracted text of
+NIST SP 800-50r1 before being cited; quoted phrases are verbatim. Stage 3 also corrected seven
+IMPLEMENTATION paths in T5–T14 that named files which never existed under those names (for example
+`adaptive/rules.ts`); the cited *sources* were not changed. No [RESEARCH] claim is made.
+
 ## Citation conventions
 
 - **NIST** = NIST SP 800-50 Rev. 1, *Building a Cybersecurity and Privacy Learning Program*, September 2024. Citations give the **section number**, then the printed page number where helpful. The text was checked against the PDF retrieved from `nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-50r1.pdf`.
@@ -70,7 +75,7 @@ added in Stage 2, and no citation was invented.
 | PRODUCT REQUIREMENT | No leaderboards or individual shaming. Aggregate-only views for managers and leaders. Improvement is recognized. Learners are told how data is used. [INFERENCE] |
 | FEATURE | Improvement-oriented copy; "Improving" trend highlighted; "How this works" transparency panel; min-group-size suppression; individual drill-down only for program admins and always audited. |
 | METRIC | Weakness reduction; count of learners with improving trends (aggregate). |
-| IMPLEMENTATION | `apps/web/src/features/learner/*`, `reporting/privacy.ts` (`suppressSmallGroups`), audit on `/admin/users/:id/skills`. |
+| IMPLEMENTATION | `apps/web/src/features/learner/*`, `apps/api/src/reporting/privacy.ts` (`suppress`), audit on `/admin/users/:id/skills`. |
 
 ## T6. Use fictional brands in simulations
 
@@ -92,7 +97,7 @@ added in Stage 2, and no citation was invented.
 | PRODUCT REQUIREMENT | Scenario eligibility by audience segment; users carry segments. [INFERENCE] |
 | FEATURE | `audience` on scenario; `audience_segments` on user; the selector filters by audience; reports filter by role. |
 | METRIC | Behavior metrics by role/segment (privacy-suppressed). |
-| IMPLEMENTATION | `users.audience_segments`, `adaptive/candidates.ts`. |
+| IMPLEMENTATION | `users.audience_segments`, audience filter in `packages/domain/src/adaptive/selector.ts` and `SessionService.start`. |
 
 ## T8. Content updates for attack schemes, incidents, audit findings, law changes → versioning
 
@@ -103,7 +108,7 @@ added in Stage 2, and no citation was invented.
 | PRODUCT REQUIREMENT | Scenario content is versioned. Historical sessions reference exact versions. [INFERENCE] + [ENGINEERING] |
 | FEATURE | `scenario_versions` immutability trigger; new draft from published; `scenario_status_log`. |
 | METRIC | Per-version effectiveness comparison. |
-| IMPLEMENTATION | Migration `002_scenarios.sql`, `authoring/service.ts`. |
+| IMPLEMENTATION | Migration `002_scenarios.sql`, `apps/api/src/authoring/routes.ts`, `apps/api/src/content-sync.ts`. |
 
 ## T9. Baseline and retention measurement over time
 
@@ -114,7 +119,7 @@ added in Stage 2, and no citation was invented.
 | PRODUCT REQUIREMENT | Preserve history. Detect staleness. Schedule retention checks. [INFERENCE] |
 | FEATURE | `skill_state_snapshots`; baseline rule R4; retention rule R5 with `staleAfterDays = 90` (the 90-day value is a [PRODUCT DECISION] informed by the NIST three-month example); trend views. |
 | METRIC | First-vs-latest level transitions; retention (proficient+ learners who remain proficient+ after reassessment). |
-| IMPLEMENTATION | `domain/src/skills/estimator.ts`, `adaptive/rules.ts`, `reporting/skills.ts`. |
+| IMPLEMENTATION | `packages/domain/src/skills/estimator.ts`, `packages/domain/src/adaptive/selector.ts` (R5), `longitudinalChange` in `apps/api/src/reporting/metrics.ts`. |
 
 ## T10. Targeted training where measurements show a need
 
@@ -136,7 +141,7 @@ added in Stage 2, and no citation was invented.
 | PRODUCT REQUIREMENT | Metric layers map approximately: Engagement ≈ Reaction; Skill ≈ Learning; Behavior ≈ Behavior; Outcome indicators ≈ Results. The mapping is an [INFERENCE]; simulated behavior is *not* equivalent to on-the-job behavior (Level 3) and is labelled "simulated". |
 | FEATURE | Separated metric layers on the program dashboard, with explicit "simulated" labels. |
 | METRIC | All layers. |
-| IMPLEMENTATION | `reporting/program.ts`, `/program`. |
+| IMPLEMENTATION | `apps/api/src/reporting/routes.ts` (`/api/reports/program`), `/program`. |
 
 ## T12. Leadership reporting
 
@@ -147,7 +152,7 @@ added in Stage 2, and no citation was invented.
 | PRODUCT REQUIREMENT | Separate leadership and executive views, aggregate-only. [INFERENCE] |
 | FEATURE | `/leadership`, `/executive`. |
 | METRIC | Trends, themes, program impact indicators. |
-| IMPLEMENTATION | `reporting/leadership.ts`, `reporting/executive.ts`. |
+| IMPLEMENTATION | `apps/api/src/reporting/routes.ts` (`/api/reports/leadership`, `/api/reports/executive`). |
 
 ## T13. Program maturity (not an individual score)
 
@@ -169,7 +174,53 @@ added in Stage 2, and no citation was invented.
 | PRODUCT REQUIREMENT | V1 supports manual entry of program-level indicators. No causal claims: UI copy says indicators are *context*, not proof. [PRODUCT DECISION] (REF §42) |
 | FEATURE | `outcome_indicators` entry and display. |
 | METRIC | e.g., monthly suspicious-email reports to the SOC. |
-| IMPLEMENTATION | `/program/indicators`, leadership view. |
+| IMPLEMENTATION | `/api/program/indicators`, leadership view. |
+
+---
+
+## T15. Reporting after one's own mistake (recovery)
+
+| | |
+|---|---|
+| SOURCE | NIST §2.4.1.1 (quantitative data includes "metrics on incident reporting" that show employees can recognize and report potential events); NIST §3.1.2.1 (after an incident, "an important opportunity to learn from mistakes", including reporting); NIST §2.7.2 (non-punitive exercises) |
+| CONCEPT | Reporting is a measured behavior, and mistakes are learning opportunities. [STANDARD] |
+| PRODUCT REQUIREMENT | Measure what people do *after* a risky choice, only where they had a chance to act, without punishing the mistake. [INFERENCE] |
+| FEATURE | Decision path and recovery chain (Detect → Stop → Report → Recover); recovery-aware R1. [PRODUCT DECISION] |
+| METRIC | Reported-after-mistake rate over recovery opportunities; concealment rate; mistakes without a next step excluded. |
+| IMPLEMENTATION | `packages/domain/src/behavior/path.ts`, `session_paths` (migration 005), `apps/api/src/reporting/behavior.ts`, `/program/behavior`, learner profile "After a mistake". |
+
+## T16. Before → after → three-month retention of interventions
+
+| | |
+|---|---|
+| SOURCE | NIST §2.4.1.1 (employee testing data before the program, immediately after, and three months after); NIST §5.2.3.3 (establish baseline metrics; measure how to attribute change; other organizational changes also contribute; it takes time to see impact) |
+| CONCEPT | Evaluate learning against a baseline and over time; be careful with attribution. [STANDARD] |
+| PRODUCT REQUIREMENT | Evaluate each micro-training on behavior before and after it, with retention, and compare with people who were offered it but did not take it. [INFERENCE] |
+| FEATURE | Refresher effectiveness table with caveats; intervention history in R1. [PRODUCT DECISION] |
+| METRIC | Change in safe share on the module's skills (completers vs comparison), retention 60–180 days. Never labelled causal. |
+| IMPLEMENTATION | `interventionEffectiveness` in `apps/api/src/reporting/behavior.ts`; `packages/domain/src/adaptive/selector.ts` (intervention history). |
+
+## T17. Group-level human-risk view without calling people out
+
+| | |
+|---|---|
+| SOURCE | NIST §2.4.1.1 ("performance data by department"); NIST §2.7.2 (no employee should be called out); SANS Stage 5 audience-specific reporting (via REF §4.5, unverified against original) |
+| CONCEPT | Departmental reporting is legitimate; individual exposure is not. [STANDARD] |
+| PRODUCT REQUIREMENT | Organization → Department → Role map with minimum group sizes and protection against subtraction. [INFERENCE] |
+| FEATURE | Human risk map with k-suppression and complementary suppression; alphabetical, never ranked. [PRODUCT DECISION] / [ENGINEERING] |
+| METRIC | Safe-decision, report and report-after-mistake rates; skill gaps; pressure hotspots (all per group). |
+| IMPLEMENTATION | `humanRiskMap` in `apps/api/src/reporting/behavior.ts`, `/leadership/risk-map`. |
+
+## T18. Evidence status, pressure context and scenario intelligence
+
+| | |
+|---|---|
+| SOURCE | None specific. NIST §3.1.2.5 (determine learning gaps) and §2.7.2 (targeted training where measurement shows a need) motivate measuring gaps carefully, but no supplied source defines evidence statuses, pressure comparisons or item discrimination. |
+| CONCEPT | — |
+| PRODUCT REQUIREMENT | Do not overstate thin evidence; separate pressure-specific from general difficulty; check scenarios are informative. [INFERENCE] |
+| FEATURE | Observed / Inferred / Unknown with credible intervals; pressure-context profile; scenario intelligence flags. [PRODUCT DECISION] |
+| METRIC | Interval width, evidence count, recency; unsafe-rate gap with vs without a pressure; point-biserial discrimination, failure concentration, redundancy, recovery coverage. |
+| IMPLEMENTATION | `packages/domain/src/evidence/uncertainty.ts`, `packages/domain/src/behavior/context.ts`, `packages/domain/src/scenario/intelligence.ts`. |
 
 ---
 
@@ -187,6 +238,11 @@ Per REF §40 these are product or engineering designs:
 - Stage 2 thresholds: the 15-minute cap applied to the median time-to-report metric only; the 90-day
   staleness window surfaced as skill-state freshness; default rate limits (300/min global, 10/min login);
   the 12-character minimum password length.
+- Stage 3: the evidence statuses and their thresholds; the recovery chain and its outcome categories; the
+  knowing–doing gap; pressure-context thresholds and the "high ambiguity" context; the `financial_pressure`
+  cue; Adaptive 2.0 changes (recovery bonus, 30-day intervention window, pressure-specific R2, interval
+  ranking in R3); scenario-intelligence thresholds; intervention windows and reading thresholds; hotspot
+  and skill-gap minimums; complementary suppression. All listed in docs/STAGE3_DESIGN.md §10.
 - UI design.
 
 ## Research gaps (to be filled by future sources, REF §41)
@@ -195,3 +251,7 @@ Per REF §40 these are product or engineering designs:
 - Evidence on the optimal spacing and frequency of reassessment.
 - Evidence on how well simulated in-platform decisions predict real workplace behavior.
 - Evidence on the effectiveness of micro-training length and format.
+- Whether recovery behavior in simulations (reporting after a mistake) predicts reporting after real mistakes.
+- Whether pressure-context patterns in simulations correspond to real susceptibility; no psychometric validation exists.
+- Validated psychometric methods for scenario (item) quality in security-awareness simulations.
+- Controlled (ideally randomized) evaluation of micro-training effects, which the observational comparison cannot replace.

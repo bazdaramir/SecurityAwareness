@@ -1,4 +1,4 @@
-import { computeSkillStates, decisionFacts, replay, sessionResult, skillEvidence, type EvidenceItem, type ScoringConfig } from "@awareness/domain";
+import { analyzeSessionPath, computeSkillStates, decisionFacts, replay, sessionResult, skillEvidence, type EvidenceItem, type ScoringConfig } from "@awareness/domain";
 import type { Catalog } from "../catalog/catalog.js";
 import { many, one, type Queryable } from "../db/db.js";
 import { loadEvents } from "../sessions/events-store.js";
@@ -22,6 +22,7 @@ export class Projector {
     const state = replay(this.catalog.engineContext(version.definition), events);
     if (state.status !== "completed" && state.status !== "abandoned") return;
 
+    await db.query("DELETE FROM session_paths WHERE session_id = $1", [sessionId]);
     await db.query("DELETE FROM skill_state_snapshots WHERE session_id = $1", [sessionId]);
     await db.query("DELETE FROM skill_evidence WHERE session_id = $1", [sessionId]);
     await db.query("DELETE FROM decision_facts WHERE session_id = $1", [sessionId]);
@@ -82,6 +83,39 @@ export class Projector {
           state.finishedAt,
         ],
       );
+      const path = analyzeSessionPath(version.definition, state, this.catalog.roles);
+      if (path) {
+        const r = path.recovery;
+        await db.query(
+          `INSERT INTO session_paths (session_id, user_id, scenario_version_id, department_id, job_role, signals_available, signal_inspected, verification,
+             first_decision, consequence, reported, knowing_doing_gap, mistake_node_id, recovery_opportunity, recovery_detected, recovery_stopped,
+             recovery_reported, recovery_concealed, recovery_contained, recovery_outcome, completed_at)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)`,
+          [
+            sessionId,
+            session.user_id,
+            version.id,
+            session.department_id,
+            session.job_role,
+            path.signalsAvailable,
+            path.signalInspected,
+            path.verification,
+            path.firstDecision,
+            path.consequence,
+            path.reported,
+            path.knowingDoingGap,
+            path.mistakeNodeId,
+            r.opportunity,
+            r.detected,
+            r.stopped,
+            r.reported,
+            r.concealed,
+            r.contained,
+            r.outcome,
+            state.finishedAt,
+          ],
+        );
+      }
     }
 
     const asOf = new Date(state.finishedAt!);
