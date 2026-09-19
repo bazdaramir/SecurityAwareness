@@ -7,7 +7,7 @@
   --surface-sunken: #ebeae5;
   --ink: #0b0b0b;
   --ink-2: #52514e;
-  --ink-muted: #75736d;
+  --ink-muted: #67655e;
   --border: rgba(11, 11, 11, 0.1);
   --border-strong: rgba(11, 11, 11, 0.2);
   --grid: #e1e0d9;
@@ -254,11 +254,15 @@ code,
     inset: 0 30% 0 0;
     z-index: 30;
     transform: translateX(-100%);
-    transition: transform 0.2s ease;
+    /* Hidden rather than only translated, so the closed menu is not reachable by keyboard or
+       announced by screen readers. */
+    visibility: hidden;
+    transition: transform 0.2s ease, visibility 0.2s;
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
   }
   .sidebar.open {
     transform: translateX(0);
+    visibility: visible;
   }
   .mobile-bar {
     display: flex;

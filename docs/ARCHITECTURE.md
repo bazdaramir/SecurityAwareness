@@ -1,6 +1,7 @@
 # Security Awareness Platform — Architecture (V1)
 
-Status: design baseline for V1 implementation. Date: 2026-09-16.
+Status: V1 implemented and hardened. Baseline written 2026-09-16; Stage 2 (production hardening and
+validation) applied 2026-09-19. Stage 2 changes are marked inline and summarised in [§O](#o-stage-2-changes).
 
 Evidence labels used throughout (from the project reference, §0):
 
@@ -436,6 +437,25 @@ User skill states · the user's decision facts (last 180 days) · completed-sess
 | **R5 Retention check** | A `proficient`/`strong` skill is stale | That skill | "It's been over 90 days since you last practiced MFA prompts." |
 | **R6 Stretch** | None of the above | Least-strong skill at +1 challenge | "You've handled recent scenarios safely, so this one has subtler warning signs." |
 
+### H.2a Rule semantics
+
+Every recommendation answers the same five questions from persisted data, not from a model.
+
+| Rule | Why it is selected | Evidence used | Priority | After a success | After a failure | Reassessment timing |
+|---|---|---|---|---|---|---|
+| **R1 Remediation** | A specific unsafe decision is unresolved | The last completed session ≤ 14 d with an unsafe decision, and whether any later session exercised those skills | 1 (highest) | R1 stops firing for that session; the next request falls through to R2–R6 | R1 fires again for the newer session, with a different scenario preferred | Immediately on the next request; micro-training is offered first |
+| **R2 Cue combination** | The same pair of manipulation cues repeatedly defeats the learner | Decision facts, last 180 d: a cue pair in ≥ 2 unsafe decisions with ≥ 50% unsafe rate | 2 | Rate falls below 50% → rule stops firing | Pair stays above threshold → focus is kept, challenge is not raised | Next request |
+| **R3 Weak skill** | A skill is measurably below target with enough evidence | `user_skill_states`: lowest estimate in `emerging`/`developing`, ≥ 3 observations | 3 | Estimate rises; at `proficient` the skill leaves R3 | Estimate falls; focus is kept and target challenge stays at the band value | Next request |
+| **R4 Baseline coverage** | No measurement exists yet, so nothing can be adapted | Core skills with `insufficient_evidence` | 4 | Skill gains evidence and leaves R4 | Skill now has evidence and typically moves to R3 | Next request |
+| **R5 Retention** | A demonstrated skill may have decayed | `lastEvidenceAt` older than `stalenessDays` (90) | 5 | Freshness resets for `stalenessDays` | Skill drops a band and moves to R3 | After 90 days without evidence |
+| **R6 Stretch** | Nothing is weak, so difficulty should rise | Skill estimates and the last 3 sessions touching the focus | 6 (fallback) | Target challenge +1 (max 5) | Unsafe decision moves the learner to R1 on the next request | Next request |
+
+`targetChallenge` is raised by +1 only when the last 3 completed sessions touching the focus contained
+no unsafe decision, and is never raised by R1 or R2. The full evaluation — including rules that did
+*not* match and each pool relaxation — is stored in `ruleTrace`, so a recommendation can be replayed
+and explained months later. **[PRODUCT DECISION]** The thresholds (14 d, 180 d, 2 occurrences, 50%,
+3 observations, 90 d, 21 d cooldown) are product choices, not standard requirements.
+
 ### H.3 Difficulty profile (multidimensional)
 
 Authored per scenario, each dimension 1–5:
@@ -559,10 +579,11 @@ UX principles **[PRODUCT DECISION]**, following NIST §2.7.2 ("should not be pun
 | Least privilege / privacy | Managers, leaders and executives receive aggregates only. Groups smaller than `min_aggregate_group_size` (5) are suppressed. Individual drill-down is limited to `program_admin` and always audited. |
 | Input validation | Zod on every body/query/param. The scenario definition is validated structurally and semantically. |
 | Output encoding | React escaping. Scenario content is structured text — `dangerouslySetInnerHTML` is never used. Links in simulations are inert. |
-| Headers | `@fastify/helmet` with strict CSP (`default-src 'self'`), `frame-ancestors 'none'`, `Referrer-Policy: no-referrer`. |
-| Rate limiting | `@fastify/rate-limit`: global and a stricter login bucket. |
+| Headers | `@fastify/helmet` plus an explicit per-scope CSP (Stage 2): API responses get `default-src 'none'`; SPA responses get `default-src 'self'; script-src 'self'` (`style-src` needs `'unsafe-inline'` for React inline styles). Both set `frame-ancestors 'none'`, `base-uri 'none'`, `Referrer-Policy: no-referrer`; API responses are `Cache-Control: no-store`. |
+| Rate limiting | `@fastify/rate-limit`: global (`RATE_LIMIT_PER_MINUTE`, default 300) and a stricter login bucket (`LOGIN_RATE_LIMIT_PER_MINUTE`, default 10). Per-IP attribution only trusts `X-Forwarded-For` when `TRUST_PROXY=true` (Stage 2). |
 | Database | Parameterized queries only. Append-only and immutability triggers. Least-privilege DB role is recommended in deployment docs. |
 | Secrets | Env vars (`DATABASE_URL`, `SESSION_SECRET`). `.env` is git-ignored. Demo seed is refused when `NODE_ENV=production`. |
+| Serving (Stage 2) | `SERVE_WEB=true` optionally serves the built SPA from the API so the HTML gets the same security headers. Requested paths are normalized and confined under `dist`; anything else falls back to `index.html`, so no file outside the build can be read. |
 | Errors | Central handler that maps to codes and logs internally, with no stack traces to clients. |
 | Audit | Logins (success/failure), role changes, user creation/disable, scenario transitions, campaign changes, individual-data access, maturity/indicator entries, config changes. |
 | Retention | `event_retention_days` + `npm run retention:apply` (explicit, audited). No legal retention period is assumed — the organization must set it (reference §27). |
@@ -584,10 +605,34 @@ See [TRACEABILITY.md](TRACEABILITY.md).
 | SANS maturity model original PDF | Not available. SANS citations rely on the project reference. **Verify before external use.** |
 | Peer-reviewed research | None supplied. No **[RESEARCH]** claims are made. |
 | NIST Phish Scale alignment | Deferred research task (§H.3). |
-| Browser automation E2E tests | Deferred. API-level E2E covers the loop; the web app is type-checked and production-built. The UI was **not** visually verified in the implementation session (signing in requires entering a password). |
+| Browser automation E2E tests | **Closed in Stage 2.** 26 Playwright tests run against real Chromium with axe-core scans of 12 authenticated pages. Firefox/WebKit, real devices and screen-reader testing remain untested. See [TEST_REPORT.md](TEST_REPORT.md). |
 | SSO / SAML / OIDC | Deferred. Local auth only in V1. |
 | Real email/SMS delivery of simulations | Out of scope for V1 (in-platform simulation only). |
 | Technical security indicator integration | V1 supports manual program-level indicator entry. There are no automated integrations. |
 | Jurisdiction-specific privacy/legal requirements | Not assessed. The organization must determine them (reference §27). |
 | AI-assisted authoring | Deferred (reference §30). |
 | Multi-tenancy | Deferred (§A.4.5). |
+
+---
+
+## O. Stage 2 changes
+
+Stage 2 hardened and validated the existing V1; it did not restructure it. No architectural decision
+from §A–N was reversed.
+
+| Area | Change | Reason |
+|---|---|---|
+| Authorization | Audience eligibility enforced in `SessionService.start` | S-01: the API accepted any published scenario |
+| Web session | Sign-out resets the session query instead of clearing the cache | S-02: the previous user's dashboard stayed on screen |
+| Network trust | `TRUST_PROXY` (default false) replaces trusting proxies whenever `NODE_ENV=production` | S-03: spoofable `X-Forwarded-For` |
+| Headers / serving | Explicit per-scope CSP; optional `SERVE_WEB` single-origin SPA serving with path confinement | S-04 |
+| Accessibility | `--ink-muted` recomputed to `#67655e`; closed mobile drawer is `visibility: hidden`; no opacity-dimmed text | S-05, S-06 (WCAG AA) |
+| Analytics honesty | 15-minute cap on decision time for the median-report-time metric only; `skills.freshness` returned by the reporting API and shown in dashboards | Idle tabs distorted timing; cached skill state could be silently stale |
+| Operations | `npm run skills:refresh` recomputes and audits cached skill state | Makes the as-of-now projection explicit and repeatable |
+| Configuration | `RATE_LIMIT_PER_MINUTE`, `LOGIN_RATE_LIMIT_PER_MINUTE` configurable | Production limits stay strict while local test suites are not throttled |
+| Tests | +42 API/unit tests (`security-boundaries`, `analytics-validation`, `adaptive-rules`) plus a new 26-test browser suite | Stage 2 verification requirements |
+| Documentation | [SECURITY_REVIEW.md](SECURITY_REVIEW.md), [SCENARIO_COVERAGE.md](SCENARIO_COVERAGE.md), [TEST_REPORT.md](TEST_REPORT.md) added | Stage 2 deliverables |
+
+**[PRODUCT DECISION]** The 15-minute decision-time cap is a reporting choice: the raw `decision_ms`
+value is never altered, and outlier decisions still count fully in every rate metric. Only the median
+time-to-report excludes them, because a learner who left a tab open is not evidence of slow reporting.

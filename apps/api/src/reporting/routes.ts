@@ -68,7 +68,7 @@ export function registerReportingRoutes(app: FastifyInstance, services: Services
       process,
       engagement,
       behavior: suppress(behavior.learners, k, { ...behavior, previousPeriod: previousBehavior.learners >= k ? comparable(previousBehavior) : null }),
-      skills: { distribution: skills, change },
+      skills: { distribution: skills.skills, freshness: skills.freshness, change },
       trend,
       themes,
       domains,
@@ -123,7 +123,8 @@ export function registerReportingRoutes(app: FastifyInstance, services: Services
       behavior: suppress(behavior.learners, k, comparable(behavior)),
       trend,
       themes,
-      skills,
+      skills: skills.skills,
+      skillStateFreshness: skills.freshness,
     };
   });
 
@@ -149,7 +150,7 @@ export function registerReportingRoutes(app: FastifyInstance, services: Services
       latestMaturity(),
       remediationEffectiveness(scope),
     ]);
-    const skillGaps = skills
+    const skillGaps = skills.skills
       .filter((s): s is typeof s & { suppressed: false; gapShare: number | null } => !s.suppressed)
       .sort((a, b) => (b.gapShare ?? 0) - (a.gapShare ?? 0))
       .slice(0, 5);
@@ -159,6 +160,7 @@ export function registerReportingRoutes(app: FastifyInstance, services: Services
       participation: { participationRate: process.participationRate, completionRate: process.completionRate, participants: process.participants, activeLearners: process.activeLearners },
       themes: themes.slice(0, 6),
       skillGaps,
+      skillStateFreshness: skills.freshness,
       change,
       remediation: suppress(remediation.learners, k, remediation),
       trend,

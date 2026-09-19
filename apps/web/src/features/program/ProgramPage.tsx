@@ -17,7 +17,7 @@ interface ProgramReport extends ReportMeta {
   process: { activeLearners: number; participants: number; participationRate: number | null; sessionsStarted: number; sessionsCompleted: number; completionRate: number | null; abandonmentRate: number | null; trainingCompletions: number };
   engagement: { feedbackViews: number; feedbackViewRate: number | null; recommendationExplanationViews: number; trainingViews: number; sessionsPerParticipant: number | null };
   behavior: Suppressible<BehaviorFull>;
-  skills: { distribution: SkillDist[]; change: Change };
+  skills: { distribution: SkillDist[]; freshness: { oldestComputedAt: string | null; newestComputedAt: string | null }; change: Change };
   trend: TrendPoint[];
   themes: Theme[];
   domains: Array<{ domain: string; name: string } & Suppressible<{ sessions: number; learners: number; safeDecisionRate: number | null; unsafeDecisionRate: number | null }>>;
@@ -147,7 +147,7 @@ export function ProgramPage() {
       <section className="stack" aria-labelledby="skills-h">
         <h2 id="skills-h">Skills <span className="small muted">— what the evidence says about capability</span></h2>
         <div className="grid two">
-          <SkillDistributionCard skills={r.skills.distribution} />
+          <SkillDistributionCard skills={r.skills.distribution} freshness={r.skills.freshness} />
           <ChangeCard change={r.skills.change} />
         </div>
       </section>

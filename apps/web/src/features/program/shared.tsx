@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { LevelDistribution, LineChart, monthLabels } from "../../components/charts";
 import { Card, Suppressed } from "../../components/ui";
-import { date, pct } from "../../lib/format";
+import { date, pct, relativeDays } from "../../lib/format";
 import type { Change, ReportMeta, SkillDist, Theme, TrendPoint } from "./reportTypes";
 
 export const PERIODS = [
@@ -97,7 +97,7 @@ export function ThemesCard({ themes, title = "Human-risk themes" }: { themes: Th
   );
 }
 
-export function SkillDistributionCard({ skills, title = "Skill levels across learners" }: { skills: SkillDist[]; title?: string }) {
+export function SkillDistributionCard({ skills, freshness, title = "Skill levels across learners" }: { skills: SkillDist[]; freshness?: { oldestComputedAt: string | null }; title?: string }) {
   const visible = skills.filter((s): s is Extract<SkillDist, { suppressed: false }> => !s.suppressed);
   return (
     <Card title={title} subtitle="Current evidenced levels (learners without enough evidence are excluded).">
@@ -107,6 +107,11 @@ export function SkillDistributionCard({ skills, title = "Skill levels across lea
         <LevelDistribution rows={visible.map((s) => ({ id: s.skillId, label: s.name, levels: s.levels }))} />
       )}
       {skills.length > visible.length && <p className="xsmall muted" style={{ marginTop: 8 }}>{skills.length - visible.length} skill(s) hidden for privacy.</p>}
+      {freshness?.oldestComputedAt && (
+        <p className="xsmall muted" style={{ marginTop: 4 }}>
+          Levels last recomputed {relativeDays(freshness.oldestComputedAt)}. Levels decay with time, so they are refreshed on a schedule.
+        </p>
+      )}
     </Card>
   );
 }

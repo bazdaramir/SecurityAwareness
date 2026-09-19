@@ -67,7 +67,12 @@ export function ScenarioPlayer({ view, onCommand, busy, endActions, skillName }:
                             {i.reveals}
                           </div>
                         ) : (
-                          <button className="btn small" style={{ justifyContent: "flex-start" }} disabled={busy} onClick={() => onCommand({ type: "inspect", inspectableId: i.id })}>
+                          <button
+                            className="btn small"
+                            style={{ justifyContent: "flex-start", textAlign: "left", whiteSpace: "normal" }}
+                            disabled={busy}
+                            onClick={() => onCommand({ type: "inspect", inspectableId: i.id })}
+                          >
                             🔍 {INSPECT_VERBS[i.kind] ?? "Check"}: {i.label.toLowerCase()}
                           </button>
                         )}

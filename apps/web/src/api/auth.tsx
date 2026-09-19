@@ -58,17 +58,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     can: (permission) => meQuery.data?.permissions.includes(permission) ?? false,
     login: async (email, password) => {
       await post("/auth/login", { email, password });
-      queryClient.clear();
+      dropCachedData(queryClient);
       await meQuery.refetch();
     },
     logout: async () => {
       await post("/auth/logout");
       setCsrfToken(null);
-      queryClient.clear();
+      // The session query stays mounted, so it is reset rather than cleared: queryClient.clear()
+      // detaches the observer and the app would keep rendering the signed-in view.
       queryClient.setQueryData(["me"], null);
+      dropCachedData(queryClient);
     },
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+function dropCachedData(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== "me" });
 }
 
 export function useAuth(): AuthValue {

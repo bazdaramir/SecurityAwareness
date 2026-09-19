@@ -10,6 +10,9 @@ import { scopedSessionsSql, type Scope } from "./scope.js";
 
 const CLICK_BEHAVIORS = ["link_clicked", "attachment_opened"];
 const DISCLOSURE_BEHAVIORS = ["credentials_submitted", "credentials_shared", "mfa_code_shared", "mfa_prompt_approved"];
+// Decision timing is wall-clock: a learner who leaves the tab open would otherwise skew timing
+// metrics. Decisions slower than this are excluded from timing metrics only (not from any rate).
+const DECISION_TIME_CAP_MS = 15 * 60 * 1000;
 const LEVEL_RANK = `CASE level WHEN 'emerging' THEN 1 WHEN 'developing' THEN 2 WHEN 'proficient' THEN 3 WHEN 'strong' THEN 4 ELSE 0 END`;
 
 export interface ProcessMetrics {
@@ -129,7 +132,7 @@ export async function behaviorMetrics(db: Queryable, scope: Scope): Promise<Beha
              bool_or('verified_independent_channel' = ANY(f.behaviors)) AS verified
         FROM scoped_sessions s JOIN facts f ON f.session_id = s.id
        GROUP BY s.id, s.user_id, s.measurable_behaviors)`;
-  const allParams = [...params, CLICK_BEHAVIORS, DISCLOSURE_BEHAVIORS];
+  const allParams = [...params, CLICK_BEHAVIORS, DISCLOSURE_BEHAVIORS, DECISION_TIME_CAP_MS];
   const row = await one<Record<string, number | null>>(
     db,
     `${base}
@@ -148,7 +151,8 @@ export async function behaviorMetrics(db: Queryable, scope: Scope): Promise<Beha
        (SELECT count(*) FROM session_flags WHERE reported AND 'reported' = ANY(measurable_behaviors))::int AS reports,
        (SELECT count(*) FROM session_flags WHERE 'verified_independent_channel' = ANY(measurable_behaviors))::int AS verify_opp,
        (SELECT count(*) FROM session_flags WHERE verified AND 'verified_independent_channel' = ANY(measurable_behaviors))::int AS verifications,
-       (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY decision_ms) FROM facts WHERE 'reported' = ANY(behaviors) AND decision_ms IS NOT NULL) AS median_report_ms,
+       (SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY decision_ms) FROM facts
+         WHERE 'reported' = ANY(behaviors) AND decision_ms IS NOT NULL AND decision_ms <= $${params.length + 3}) AS median_report_ms,
        (SELECT count(DISTINCT user_id) FROM (
           SELECT f.user_id, cue FROM facts f, unnest(f.cues) AS cue WHERE f.classification = 'unsafe' GROUP BY f.user_id, cue HAVING count(*) >= 2
         ) repeated)::int AS repeated`,
@@ -279,16 +283,18 @@ export async function skillDistribution(db: Queryable, scope: Scope, k: number, 
     params.push(scope.jobRole);
     filters.push(`u.job_role = $${params.length}`);
   }
-  const rows = await many<{ skill_id: string; level: string; learners: number }>(
+  const rows = await many<{ skill_id: string; level: string; learners: number; oldest_computed_at: Date | null }>(
     db,
-    `SELECT st.skill_id, st.level, count(*)::int AS learners FROM user_skill_states st JOIN users u ON u.id = st.user_id
+    `SELECT st.skill_id, st.level, count(*)::int AS learners, min(st.computed_at) AS oldest_computed_at
+       FROM user_skill_states st JOIN users u ON u.id = st.user_id
       WHERE u.status = 'active' ${filters.length ? `AND ${filters.join(" AND ")}` : ""}
       GROUP BY st.skill_id, st.level`,
     params,
   );
   const bySkill = new Map<string, Record<string, number>>();
   for (const r of rows) bySkill.set(r.skill_id, { ...(bySkill.get(r.skill_id) ?? {}), [r.level]: r.learners });
-  return [...bySkill.entries()]
+  const computedAtValues = rows.map((r) => r.oldest_computed_at).filter((d): d is Date => d !== null);
+  const skills = [...bySkill.entries()]
     .map(([skillId, levels]) => {
       const total = Object.values(levels).reduce((a, b) => a + b, 0);
       const evidenced = total - (levels.insufficient_evidence ?? 0);
@@ -303,6 +309,15 @@ export async function skillDistribution(db: Queryable, scope: Scope, k: number, 
       };
     })
     .sort((a, b) => a.name.localeCompare(b.name));
+
+  return {
+    skills,
+    // Cached levels decay with time, so reports state how fresh the cache is (npm run skills:refresh).
+    freshness: {
+      oldestComputedAt: computedAtValues.length ? new Date(Math.min(...computedAtValues.map((d) => d.getTime()))).toISOString() : null,
+      newestComputedAt: computedAtValues.length ? new Date(Math.max(...computedAtValues.map((d) => d.getTime()))).toISOString() : null,
+    },
+  };
 }
 
 /**

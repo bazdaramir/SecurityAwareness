@@ -2,6 +2,12 @@
 
 Format per reference §39: SOURCE · CONCEPT · PRODUCT REQUIREMENT · FEATURE · METRIC · IMPLEMENTATION.
 
+**Stage 2 re-verification (2026-09-19).** All 12 NIST SP 800-50r1 citations in T1–T14 were re-checked
+against the text extracted from the retrieved PDF; every quoted phrase and section number was found as
+cited, and none were changed. The SANS Security Awareness Maturity Model PDF was searched for again and
+is **still unavailable**, so SANS entries remain *unverified against the original*. No new sources were
+added in Stage 2, and no citation was invented.
+
 ## Citation conventions
 
 - **NIST** = NIST SP 800-50 Rev. 1, *Building a Cybersecurity and Privacy Learning Program*, September 2024. Citations give the **section number**, then the printed page number where helpful. The text was checked against the PDF retrieved from `nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-50r1.pdf`.
@@ -178,6 +184,9 @@ Per REF §40 these are product or engineering designs:
 - The difficulty profile dimensions and `challengeLevel` formula.
 - JSON scenario schema, event schema, database schema.
 - Minimum aggregate group size = 5.
+- Stage 2 thresholds: the 15-minute cap applied to the median time-to-report metric only; the 90-day
+  staleness window surfaced as skill-state freshness; default rate limits (300/min global, 10/min login);
+  the 12-character minimum password length.
 - UI design.
 
 ## Research gaps (to be filled by future sources, REF §41)

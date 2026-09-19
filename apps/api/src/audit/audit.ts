@@ -16,7 +16,8 @@ export type AuditAction =
   | "program.indicator_recorded"
   | "program.settings_changed"
   | "retention.applied"
-  | "derived.rebuilt";
+  | "derived.rebuilt"
+  | "skills.refreshed";
 
 export interface AuditEntry {
   actorUserId: string | null;

@@ -25,7 +25,11 @@ export function registerSessionRoutes(app: FastifyInstance, services: Services):
   app.post("/api/sessions", async (request, reply) => {
     const auth = requirePermission(request, "practice:self");
     const body = parseInput(StartBody, request.body);
-    const result = await sessions.start({ id: auth.user.id, departmentId: auth.user.departmentId, jobRole: auth.user.jobRole }, body, clock());
+    const result = await sessions.start(
+      { id: auth.user.id, departmentId: auth.user.departmentId, jobRole: auth.user.jobRole, audienceSegments: auth.user.audienceSegments },
+      body,
+      clock(),
+    );
     return reply.status(result.resumed ? 200 : 201).send(result);
   });
 

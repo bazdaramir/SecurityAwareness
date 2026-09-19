@@ -1,7 +1,7 @@
 import { buildDebrief, buildPublicView, decide, replay, applyEvent, type PublicSessionView, type SessionCommand } from "@awareness/domain";
 import type { Catalog } from "../catalog/catalog.js";
 import { many, maybeOne, withTransaction, type Pool, type Queryable } from "../db/db.js";
-import { AppError, badRequest, conflict, notFound } from "../http/errors.js";
+import { AppError, badRequest, conflict, forbidden, notFound } from "../http/errors.js";
 import type { Projector } from "../projection/projector.js";
 import { appendEvents, loadEvents, updateSessionProjection } from "./events-store.js";
 
@@ -28,6 +28,7 @@ export interface SessionUser {
   id: string;
   departmentId: string | null;
   jobRole: string;
+  audienceSegments: readonly string[];
 }
 
 /**
@@ -77,7 +78,11 @@ export class SessionService {
         origin = "campaign";
         campaignId = input.campaignId;
       } else {
-        versionId = (await this.catalog.publishedVersionByKey(input.scenarioKey, db)).id;
+        const published = await this.catalog.publishedVersionByKey(input.scenarioKey, db);
+        if (!published.metadata.audience.some((segment) => user.audienceSegments.includes(segment))) {
+          throw forbidden("This scenario is not part of your learning program.");
+        }
+        versionId = published.id;
         origin = "library";
       }
 

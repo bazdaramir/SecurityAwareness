@@ -20,6 +20,7 @@ interface LeadershipReport extends ReportMeta {
   participation: { participationRate: number | null; completionRate: number | null; participants: number; activeLearners: number };
   themes: Theme[];
   skillGaps: Array<Extract<SkillDist, { suppressed: false }>>;
+  skillStateFreshness: { oldestComputedAt: string | null; newestComputedAt: string | null };
   change: Change;
   remediation: Suppressible<{ learners: number; reassessments: number; secureHandlingRate: number | null }>;
   trend: TrendPoint[];
@@ -86,7 +87,7 @@ export function LeadershipPage() {
       </div>
 
       <div className="grid two">
-        <SkillDistributionCard skills={r.skillGaps} title="Largest skill gaps" />
+        <SkillDistributionCard skills={r.skillGaps} freshness={r.skillStateFreshness} title="Largest skill gaps" />
         <div className="stack" style={{ gap: 16 }}>
           <ChangeCard change={r.change} />
           <Card title="Targeted follow-up" subtitle="Reassessments recommended after a risky decision">
@@ -137,7 +138,7 @@ function MaturityCard({ maturity }: { maturity: Maturity | null }) {
         <div className="stack">
           <ol className="stack tight" style={{ margin: 0, paddingLeft: 0, listStyle: "none" }}>
             {stages.map((name, i) => (
-              <li key={name} className="row" style={{ flexWrap: "nowrap", opacity: i + 1 === maturity.stage ? 1 : 0.55 }}>
+              <li key={name} className="row" style={{ flexWrap: "nowrap" }}>
                 <span
                   style={{
                     width: 22,
@@ -154,7 +155,7 @@ function MaturityCard({ maturity }: { maturity: Maturity | null }) {
                 >
                   {i + 1}
                 </span>
-                <span className="small" style={{ fontWeight: i + 1 === maturity.stage ? 600 : 400 }}>
+                <span className="small" style={{ fontWeight: i + 1 === maturity.stage ? 600 : 400, color: i + 1 === maturity.stage ? "var(--ink)" : "var(--ink-2)" }}>
                   {name}
                   {i + 1 === maturity.stage ? " — current" : ""}
                 </span>
@@ -260,6 +261,7 @@ interface TeamReport extends ReportMeta {
   trend: TrendPoint[];
   themes: Theme[];
   skills: SkillDist[];
+  skillStateFreshness: { oldestComputedAt: string | null; newestComputedAt: string | null };
 }
 
 export function TeamPage() {
@@ -325,7 +327,7 @@ export function TeamPage() {
         <BehaviorTrend trend={r.trend} />
         <ThemesCard themes={r.themes} title="Where your team finds it harder" />
       </div>
-      <SkillDistributionCard skills={r.skills} />
+      <SkillDistributionCard skills={r.skills} freshness={r.skillStateFreshness} />
       <div className="callout small">
         <strong>Supporting your team:</strong> encourage short, regular practice and make reporting feel welcome. Recognize improvement rather than singling out mistakes.
       </div>

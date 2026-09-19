@@ -73,7 +73,7 @@ export class SimulatedLearner {
       now = new Date(now.getTime() + (minSeconds + this.random() * (maxSeconds - minSeconds)) * 1000);
       return now;
     };
-    const user = { id: this.profile.userId, departmentId: this.profile.departmentId, jobRole: this.profile.jobRole };
+    const user = { id: this.profile.userId, departmentId: this.profile.departmentId, jobRole: this.profile.jobRole, audienceSegments: this.profile.audienceSegments };
     const started = await sessions.start(user, input, now);
     let view = started.view;
     const sessionId = started.sessionId;

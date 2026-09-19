@@ -8,8 +8,13 @@ SIMULATE → OBSERVE → SCORE → PROFILE → ADAPT → RETRAIN → REASSESS
 
 A learner works through a realistic situation (a phishing email, a vishing call, an MFA prompt flood, a vendor bank-detail change, …). Every choice becomes an **append-only event**. Events are scored into **skill evidence**, which updates a **multidimensional skill profile** (no single score). A **transparent rule-based selector** then picks the next scenario and explains why. Program owners, managers and leaders see **privacy-protected aggregate** behavior, skill and trend metrics, and scenario effectiveness.
 
-- Design and decisions: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (deliverables A–L, plus scope gaps)
-- Research-to-code mapping: [docs/TRACEABILITY.md](docs/TRACEABILITY.md) (NIST SP 800-50r1 section citations, SANS via reference)
+| Document | What it contains |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Design and decisions (A–N), known gaps, and the Stage 2 change log (§O) |
+| [docs/TRACEABILITY.md](docs/TRACEABILITY.md) | Research-to-code mapping: NIST SP 800-50r1 section citations, SANS via the project reference |
+| [docs/SCENARIO_COVERAGE.md](docs/SCENARIO_COVERAGE.md) | What the 15 scenarios actually cover, and where coverage is thin |
+| [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | Executed test results, and what was **not** tested |
+| [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) | Findings S-01…S-12 with status and residual risk |
 
 ## Repository layout
 
@@ -105,21 +110,42 @@ API integration and end-to-end tests against the real PostgreSQL test database (
 npm run typecheck
 ```
 
+Browser tests (real Chromium, plus axe-core accessibility scans). They need Chromium once
+(`npx playwright install chromium`) and start the API and web server themselves:
+
+```bash
+npm run test:e2e
+```
+
+Exact, executed results for every suite are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+
 ## Operations
 
 | Command | Purpose |
 |---|---|
 | `npm run db:migrate` | Apply pending SQL migrations |
+| `npm run skills:refresh` | Recompute every learner's cached skill state as of now (recency weighting decays over time). Audited. |
 | `npm run rebuild:derived` | Recompute all derived tables (decision facts, evidence, skill state, snapshots) from raw events. Run after changing the scoring configuration. Deterministic. |
 | `npm run retention:apply -- --confirm` | Delete events older than the configured retention period (dry run without `--confirm`). No legal retention period is assumed. |
 | `npm run build` | Production builds (`apps/api/dist`, `apps/web/dist`) |
 
-Production notes:
+### Production requirements
 
-- Serve the web build and API behind one HTTPS origin.
-- Set `COOKIE_SECURE=true`; the API refuses to start in production without it.
-- Use a least-privilege database role.
-- Keep secrets in the environment.
+1. **HTTPS**, and `COOKIE_SECURE=true` — the API refuses to start in production without it.
+2. **Serving.** Either set `SERVE_WEB=true` so the API serves the built SPA from the same origin with
+   its own CSP, or make the static host send equivalent headers (`Content-Security-Policy` with
+   `default-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'none'`,
+   `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`).
+3. **Proxies.** Set `TRUST_PROXY=true` *only* behind a reverse proxy you control that sets
+   `X-Forwarded-For`. Otherwise clients can spoof their IP and evade per-IP rate limits.
+4. **Rate limits.** Keep `RATE_LIMIT_PER_MINUTE=300` and `LOGIN_RATE_LIMIT_PER_MINUTE=10`. The local
+   `.env` raises them so the browser suite is not throttled; production must not.
+5. **Database.** Use a least-privilege role: DML on application tables, DDL only during migrations.
+6. **Retention.** Choose and configure `event_retention_days`. The platform assumes no legal period.
+7. **Secrets** live in the environment. `.env` is git-ignored; only `.env.example` is committed.
+
+There is no SSO and no MFA for platform accounts (S-11); a compromised administrator password grants
+access to audited individual data. See [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md).
 
 ## Adding a scenario
 
@@ -139,8 +165,15 @@ Scenarios are in-platform simulations:
 
 See [docs/ARCHITECTURE.md §N](docs/ARCHITECTURE.md#n-known-gaps-and-deferred-items-honest-scope). In short:
 
-- The SANS PDF was not available; SANS claims rely on the project reference.
-- No peer-reviewed research has been supplied.
-- There is no browser-automation E2E suite.
-- SSO is not implemented.
-- `npm audit` reports one low-severity advisory in `esbuild` (a transitive **dev-only** dependency of `tsup`/`tsx`, affecting esbuild's dev server, which this project does not use).
+- The SANS PDF was not available; SANS claims rely on the project reference and are unverified.
+- No peer-reviewed research has been supplied, so no **[RESEARCH]** claim is made anywhere.
+- All longitudinal data in the demo and the tests is **simulated**. It validates the pipeline, not human
+  behavior: nothing here is evidence that the training reduces real risk.
+- Browser testing covers Chromium only. Firefox, WebKit, real mobile devices and screen readers were not
+  tested, and automated axe-core scans do not certify accessibility.
+- No load, performance or independent penetration testing was performed.
+- SSO/MFA, real email or SMS delivery, automated technical-indicator integrations and multi-tenancy are
+  not implemented.
+- `npm audit` reports 0 vulnerabilities in the production tree and one low-severity advisory in `esbuild`
+  (a transitive **dev-only** dependency of `tsup`/`tsx`, affecting esbuild's dev server, which this
+  project does not use).
