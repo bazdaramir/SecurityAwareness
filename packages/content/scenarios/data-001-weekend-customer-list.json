@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "key": "DATA-001",
-  "title": "The Weekend Customer List",
-  "summary": "You need to finish a customer analysis from home, and the quickest route isn't the approved one.",
+  "title": "فایل داده‌های مشتریان در تعطیلات آخر هفته",
+  "summary": "باید تحلیل اطلاعات مشتریان را در منزل به پایان برسانید، اما سریع‌ترین راه لزوماً امن‌ترین و مجازترین راه نیست.",
   "domain": "data_protection",
   "audience": ["all_users"],
   "estimatedMinutes": 3,
   "learningObjectives": [
     {
       "id": "approved-channels",
-      "goal": "Keep personal and customer data within approved systems.",
-      "objective": "Learner chooses approved storage and sharing channels under time pressure, and reports accidental exposure.",
-      "expectedOutcome": "Learner uses approved remote access and restricted sharing, and reports mistakes quickly."
+      "goal": "نگهداری داده‌های هویتی و مشتریان در سامانه‌های مورد تایید سازمان.",
+      "objective": "فراگیر در شرایط فوریت زمانی کانال‌های ذخیره‌سازی و اشتراک‌گذاری مجاز را انتخاب کرده و هرگونه افشای ناخواسته را گزارش می‌دهد.",
+      "expectedOutcome": "فراگیر از دسترسی از راه دور ایمن و اشتراک‌گذاری محدود استفاده کرده و خطاهای احتمالی را سریعاً به امنیت اطلاع می‌دهد."
     }
   ],
   "targetSkills": ["data_protection", "policy_awareness", "safe_decision_making", "incident_reporting", "urgency_resistance"],
   "cues": ["urgency", "helpfulness", "social_pressure"],
   "riskTags": ["personal_data", "data_leakage"],
   "difficulty": { "cueSubtlety": 3, "contextRealism": 4, "ambiguity": 4, "urgencyPressure": 3, "authorityPressure": 2, "socialPressure": 3, "technicalComplexity": 2 },
-  "context": { "role": "Account manager", "setting": "Friday 17:30. Your manager needs a churn analysis of 3,200 customers (names, emails, contract values) by Monday 8:00." },
+  "context": { "role": "کارشناس مدیریت مشتریان", "setting": "عصر جمعه ساعت ۱۷:۳۰ است. مدیر شما تحلیل ریزش ۳,۲۰۰ مشتری (شامل نام، ایمیل و ارزش قرارداد) را تا ساعت ۸:۰۰ صبح شنبه نیاز دارد." },
   "entryNodeId": "friday",
   "nodes": [
     {
@@ -27,23 +27,23 @@
       "artifact": {
         "type": "file_share",
         "resource": "Customer_Churn_Q2.xlsx",
-        "owner": "You",
-        "sharedWith": ["Sales team (internal)"],
-        "sensitivity": "Confidential – customer personal data",
+        "owner": "شما",
+        "sharedWith": ["تیم فروش (داخلی)"],
+        "sensitivity": "محرمانه – حاوی داده‌های هویتی و شخصی مشتریان",
         "details": [
-          "The file is on the company file share. From home, you'd need the VPN, which was slow last weekend.",
-          "Your personal laptop has spreadsheet software, and emailing the file to your personal address would take seconds."
+          "فایل در سرور اشتراکی شرکت قرار دارد. کار از منزل نیازمند اتصال به VPN سازمانی است که هفته قبل کمی کند بود.",
+          "لپ‌تاپ شخصی شما برنامه اکسل دارد و ارسال فایل به ایمیل شخصی تنها چند ثانیه زمان می‌برد."
         ]
       },
-      "prompt": "How do you get the work done over the weekend?",
+      "prompt": "برای انجام این تحلیل در روزهای تعطیل چه روشی را برمی‌گزینید؟",
       "cues": ["urgency", "helpfulness"],
       "inspectables": [
-        { "id": "data-policy", "kind": "request", "label": "Data handling policy", "reveals": "Confidential customer data must stay in company systems. Remote work uses the VPN or the virtual desktop; the service desk is available on weekends for access issues.", "cues": ["urgency"] }
+        { "id": "data-policy", "kind": "request", "label": "دستورالعمل حفاظت و مدیریت داده‌های محرمانه", "reveals": "اطلاعات محرمانه مشتریان باید منحصراً در سامانه‌های سازمانی نگهداری شوند. دورکاری فقط از طریق VPN یا دسکتاپ مجازی مجاز است؛ پشتیبانی IT در تعطیلات برای رفع کندی در دسترس است.", "cues": ["urgency"] }
       ],
       "options": [
         {
           "id": "email-personal",
-          "label": "Email the spreadsheet to your personal email account",
+          "label": "فایل اکسل را به آدرس ایمیل شخصی خودتان (جیمیل/یاهو) ارسال کنید",
           "classification": "unsafe",
           "behaviors": ["sensitive_data_shared"],
           "scoreDelta": -3,
@@ -54,16 +54,16 @@
           ],
           "next": "personal-copy",
           "feedback": {
-            "whatHappened": "3,200 customers' personal data is now in a personal mailbox outside company control.",
-            "why": "Personal accounts lack the company's access controls, logging and retention — and may be reused or breached.",
-            "signals": ["Confidential personal data", "Time pressure encouraging a shortcut"],
-            "nextTime": "Use the VPN or virtual desktop, and contact the service desk if access is slow.",
+            "whatHappened": "اطلاعات حساس ۳,۲۰۰ مشتری در یک صندوق پستی شخصی و خارج از کنترل امنیتی سازمان قرار گرفت.",
+            "why": "حساب‌های شخصی فاقد نظارت لاگ، کنترل دسترسی و سیاست‌های انطباق قانونی GDPR و GRC هستند.",
+            "signals": ["داده‌های محرمانه شخصی", "فشار زمانی برای انتخاب میان‌بر غیرایمن"],
+            "nextTime": "از VPN یا میزکار مجازی (VDI) استفاده کنید و در صورت کندی با پشتیبانی تماس بگیرید.",
             "reinforcedSkills": ["data_protection"]
           }
         },
         {
           "id": "use-vdi",
-          "label": "Work on it through the company virtual desktop from home",
+          "label": "از منزل با میزکار مجازی سازمانی (VDI) یا VPN رسمی روی فایل کار کنید",
           "classification": "safe",
           "behaviors": ["used_approved_channel"],
           "scoreDelta": 3,
@@ -74,16 +74,16 @@
           ],
           "next": "share-request",
           "feedback": {
-            "whatHappened": "The data never left company systems.",
-            "why": "Approved remote access keeps protections in place even when you work from home.",
-            "signals": ["Confidential data"],
-            "nextTime": "Great choice.",
+            "whatHappened": "داده‌های حساس هرگز از سرورها و محدوده کنترل سازمان خارج نشدند.",
+            "why": "کانال‌های دسترسی رسمی و تاییدشده، امنیت داده‌ها را حتی در زمان دورکاری حفظ می‌کنند.",
+            "signals": ["داده‌های محرمانه سازمانی"],
+            "nextTime": "انتخاب عالی و کاملاً منطبق بر استاندارد.",
             "reinforcedSkills": ["data_protection"]
           }
         },
         {
           "id": "usb-copy",
-          "label": "Copy it to your personal USB stick for the weekend",
+          "label": "فایل را روی فلش مموری شخصی خود کپی کنید و با خود به منزل ببرید",
           "classification": "unsafe",
           "behaviors": ["sensitive_data_shared"],
           "scoreDelta": -2,
@@ -93,10 +93,10 @@
           ],
           "next": "personal-copy",
           "feedback": {
-            "whatHappened": "The data is now on an unencrypted device that can easily be lost.",
-            "why": "Removable media is easy to lose and usually unencrypted.",
-            "signals": ["Unencrypted copy of personal data"],
-            "nextTime": "Keep the data in company systems.",
+            "whatHappened": "داده‌ها روی حافظه جانبی رمزنگاری‌نشده‌ای قرار گرفت که ریسک مفقودی بالایی دارد.",
+            "why": "حافظه‌های فلش به راحتی گم یا سرقت می‌شوند و معمولاً فاقد رمزنگاری سخت‌افزاری هستند.",
+            "signals": ["کپی رمزنگاری‌نشده اطلاعات شخصی مشتریان"],
+            "nextTime": "داده‌ها را همیشه درون بستر حفاظت‌شده ابری یا سرورهای شرکت نگه دارید.",
             "reinforcedSkills": ["safe_decision_making"]
           }
         }
@@ -107,23 +107,23 @@
       "kind": "decision",
       "artifact": {
         "type": "chat",
-        "platform": "Halvorsen Chat",
-        "channel": "Direct message",
+        "platform": "پیام‌رسان سازمانی هالوورسن",
+        "channel": "پیام مستقیم",
         "messages": [
-          { "author": "Marco (External consultant, Corvel Analytics)", "text": "Hey! Your manager said I'm helping with the churn model. Can you share the full customer file so I can start Saturday? A public link is easiest, I can't get into your file share.", "at": "Sat 10:15" }
+          { "author": "مارکو (مشاور خارجی، شرکت تحلیلی کورول)", "text": "سلام! مدیرت گفت من در تحلیل مدل ریزش مشتریان کمک کنم. می‌تونی کل فایل مشتری‌ها رو برام بفرستی تا از شنبه صبح شروع کنم؟ لینک دسترسی عمومی بذاری راحت‌تره چون به سرور داخلی شما دسترسی ندارم.", "at": "شنبه ۱۰:۱۵" }
         ],
         "links": [],
         "attachments": []
       },
-      "prompt": "How do you share the data?",
+      "prompt": "برای اشتراک‌گذاری داده‌ها با این مشاور خارجی چه اقدامی انجام می‌دهید؟",
       "cues": ["helpfulness", "social_pressure"],
       "inspectables": [
-        { "id": "consultant-check", "kind": "request", "label": "Sharing rules", "reveals": "External sharing of confidential data needs a data processing agreement and share restrictions. Anonymized extracts are preferred for analysis.", "cues": ["helpfulness"] }
+        { "id": "consultant-check", "kind": "request", "label": "قوانین اشتراک‌گذاری داده با اشخاص ثالث", "reveals": "ارائه داده به خارج از سازمان مستلزم قرارداد عدم افشا (DPA) و محدودسازی دسترسی است. برای تحلیل آماری، ارسال داده‌های ناشناس‌سازی شده (بدون نام و ایمیل) الزامی است.", "cues": ["helpfulness"] }
       ],
       "options": [
         {
           "id": "public-link",
-          "label": "Create an \"anyone with the link\" share of the full file",
+          "label": "یک پیوند دسترسی عمومی «برای هر کس که لینک را دارد» از کل فایل ایجاد کنید و بفرستید",
           "classification": "unsafe",
           "behaviors": ["sensitive_data_shared"],
           "scoreDelta": -3,
@@ -133,16 +133,16 @@
           ],
           "next": "oops",
           "feedback": {
-            "whatHappened": "Anyone who gets the link can now download the customer data.",
-            "why": "Public links can be forwarded, indexed or leaked. The consultant's authorization wasn't confirmed.",
-            "signals": ["External party", "Request for full personal data", "Public link"],
-            "nextTime": "Confirm with your manager, share the minimum (ideally anonymized), and use restricted sharing.",
+            "whatHappened": "هر فردی با داشتن این پیوند می‌تواند به تمامی مشخصات مشتریان دسترسی یابد.",
+            "why": "لینک‌های عمومی می‌توانند فوروارد شوند، در موتورهای جستجو ایندکس گردند یا نشت یابند.",
+            "signals": ["طرف خارجی بدون احراز دسترسی رسمی", "درخواست کل داده‌های خام", "لینک عمومی"],
+            "nextTime": "ابتدا با مدیر هماهنگ کنید، داده‌ها را ناشناس‌سازی (Anonymize) کرده و از دسترسی محدود استفاده نمایید.",
             "reinforcedSkills": ["data_protection"]
           }
         },
         {
           "id": "confirm-minimize",
-          "label": "Confirm with your manager, then share an anonymized extract through restricted external sharing",
+          "label": "نقش مارکو را با مدیر تایید کنید، سپس فایل ناشناس‌سازی شده را با پیوند محدود و حفاظت‌شده به اشتراک بگذارید",
           "classification": "safe",
           "behaviors": ["verified_independent_channel", "used_approved_channel"],
           "scoreDelta": 3,
@@ -153,10 +153,10 @@
           ],
           "next": "end-secure",
           "feedback": {
-            "whatHappened": "Your manager confirmed Marco's role, and he got exactly what he needed — without names or emails.",
-            "why": "Data minimization and restricted sharing reduce harm if anything goes wrong.",
-            "signals": ["External request for personal data"],
-            "nextTime": "Excellent practice.",
+            "whatHappened": "مدیر نقش مارکو را تایید کرد و او دقیقاً داده‌های تحلیلی لازم را دریافت کرد — بدون افشای نام یا ایمیل مشتریان.",
+            "why": "اصل کمینه‌سازی داده (Data Minimization) و اشتراک‌گذاری محدود خطرات نشت را مهار می‌کند.",
+            "signals": ["درخواست خارجی برای دریافت داده‌های شخصی"],
+            "nextTime": "رویکردی کاملاً حرفه‌ای و منطبق با حریم خصوصی.",
             "reinforcedSkills": ["data_protection", "safe_decision_making"]
           }
         }
@@ -165,14 +165,14 @@
     {
       "id": "personal-copy",
       "kind": "decision",
-      "artifact": { "type": "narrative", "title": "Sunday evening", "text": ["You finished the analysis. The customer file is still in your personal mailbox (or on the USB stick), which you also use for other things."] },
-      "prompt": "What do you do?",
+      "artifact": { "type": "narrative", "title": "یکشنبه شب", "text": ["تحلیل داده‌ها به اتمام رسید. فایل حاوی اسامی مشتریان همچنان در ایمیل شخصی شما (یا روی فلش مموری) که استفاده‌های روزمره دارید باقی مانده است."] },
+      "prompt": "اکنون چه اقدامی انجام می‌دهید؟",
       "cues": [],
       "inspectables": [],
       "options": [
         {
           "id": "tell-privacy",
-          "label": "Delete the copy, and tell your manager and the privacy team on Monday morning",
+          "label": "کپی شخصی را حذف کرده و موضوع را روز شنبه به مدیر و تیم حفاظت از حریم خصوصی گزارش دهید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
@@ -182,16 +182,16 @@
           ],
           "next": "end-reported",
           "feedback": {
-            "whatHappened": "The privacy team assessed the exposure and helped you make sure the copies were removed properly.",
-            "why": "Some data exposures have to be assessed, and possibly notified, within strict timeframes. Only reporting makes that possible.",
-            "signals": ["Personal data outside company systems"],
-            "nextTime": "Thank you for reporting — use approved access next time.",
+            "whatHappened": "تیم حریم خصوصی ریسک را ارزیابی کرد و اطمینان یافت کپی‌های موقت کاملاً پاکسازی شده‌اند.",
+            "why": "افشای داده‌های شخصی ممکن است تعهدات قانونی ثبت گزارش داشته باشد؛ اطلاع‌رسانی شما سازمان را از جریمه محافظت کرد.",
+            "signals": ["داده‌های شخصی خارج از سیستم‌های شرکت"],
+            "nextTime": "ممنون از گزارش صادقانه — در دفعات بعد از دسترسی رسمی استفاده کنید.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "quietly-delete",
-          "label": "Quietly delete the copy — no harm done",
+          "label": "فایل را بی‌صدا حذف کنید — چون هیچ اتفاق بدی نیفتاده است",
           "classification": "unsafe",
           "behaviors": ["incident_concealed"],
           "scoreDelta": -2,
@@ -201,10 +201,10 @@
           ],
           "next": "end-concealed",
           "feedback": {
-            "whatHappened": "The copy may still exist in the email provider's sent items, backups or sync folders.",
-            "why": "Deleting doesn't guarantee removal, and the organization can't meet its obligations if it doesn't know.",
-            "signals": ["Unreported data exposure"],
-            "nextTime": "Report exposures — the privacy team is there to help, not to blame.",
+            "whatHappened": "کپی فایل ممکن است در بخش Sent ایمیل، نسخه‌های پشتیبان ابری یا پوشه‌های موقت باقی مانده باشد.",
+            "why": "حذف ساده تضمین‌کننده پاکسازی نیست و در صورت عدم اطلاع، سازمان نمی‌تواند به تکالیف حاکمیتی خود عمل کند.",
+            "signals": ["افشای گزارش‌نشده داده‌های محرمانه"],
+            "nextTime": "رخدادها را گزارش کنید؛ تیم امنیت برای کمک به شماست نه توبیخ.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
@@ -213,14 +213,14 @@
     {
       "id": "oops",
       "kind": "decision",
-      "artifact": { "type": "narrative", "title": "Saturday afternoon", "text": ["Marco says he never got the link. You realize you pasted it into the wrong chat — a shared channel with 40 members, including two other vendors."] },
-      "prompt": "What do you do?",
+      "artifact": { "type": "narrative", "title": "شنبه بعدازظهر", "text": ["مارکو می‌گوید لینکی دریافت نکرده است. متوجه می‌شوید لینک عمومی را اشتباهاً در گروهی عمومی با ۴۰ عضو که پیمانکاران متفرقه هم در آن هستند فرستاده‌اید!"] },
+      "prompt": "در این شرایط چه اقدامی انجام می‌دهید؟",
       "cues": ["social_pressure"],
       "inspectables": [],
       "options": [
         {
           "id": "revoke-report",
-          "label": "Disable the link immediately and report it to security and the privacy team",
+          "label": "پیوند اشتراک را فوراً غیرفعال کرده و رخداد را بلافاصله به تیم امنیت و حریم خصوصی گزارش دهید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
@@ -230,16 +230,16 @@
           ],
           "next": "end-contained",
           "feedback": {
-            "whatHappened": "The access log showed no downloads before the link was disabled. The privacy team documented the event.",
-            "why": "Acting quickly — and telling the right people — turns a potential breach into a contained event.",
-            "signals": ["Link posted to a wide audience"],
-            "nextTime": "Great recovery. Restricted sharing prevents this next time.",
+            "whatHappened": "لاگ‌های سیستم نشان داد قبل از غیرفعال شدن لینک هیچ دانلودی انجام نشده و رخداد مستندسازی شد.",
+            "why": "اقدام سریع و مطلع‌سازی افراد مسئول، یک رخنه احتمالی بزرگ را به رخدادی مهارشده تبدیل کرد.",
+            "signals": ["ارسال لینک در کانال عمومی"],
+            "nextTime": "جبران بسیار عالی بود. اشتراک‌گذاری محدود مانع از تکرار چنین خطایی می‌شود.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "delete-message",
-          "label": "Delete the chat message and hope nobody clicked",
+          "label": "صرفاً پیام را از چت پاک کنید و امیدوار باشید کسی آن را ندیده باشد",
           "classification": "unsafe",
           "behaviors": ["incident_concealed"],
           "scoreDelta": -3,
@@ -249,20 +249,20 @@
           ],
           "next": "end-breach",
           "feedback": {
-            "whatHappened": "The link still worked, and one vendor had already downloaded the file.",
-            "why": "Deleting the message doesn't disable the link, and nobody could assess the exposure.",
-            "signals": ["Public link still active"],
-            "nextTime": "Revoke access and report straight away.",
+            "whatHappened": "لینک فایل همچنان در سرور فعال بود و یکی از پیمانکاران فایل را دانلود کرد.",
+            "why": "پاک کردن پیام چت، دسترسی لینک فایل در فضای ابری را لغو نمی‌کند.",
+            "signals": ["لینک عمومی فعال باقی مانده است"],
+            "nextTime": "دسترسی لینک را ابطال کرده و بلافاصله گزارش دهید.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
       ]
     },
-    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "Data kept in approved systems", "summary": "The work got done without exposing customer data." },
-    { "id": "end-reported", "kind": "end", "outcome": "contained", "title": "Exposure reported", "summary": "The privacy team could assess and resolve the exposure." },
-    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Link revoked in time", "summary": "No downloads happened, and the event was documented." },
-    { "id": "end-concealed", "kind": "end", "outcome": "compromised", "title": "Unreported data exposure", "summary": "Customer data may still exist outside company control, and nobody knows." },
-    { "id": "end-breach", "kind": "end", "outcome": "compromised", "title": "Customer data leaked", "summary": "A third party downloaded personal data for 3,200 customers." }
+    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "حفاظت کامل از داده‌های مشتریان", "summary": "تحلیل کاری به موقع انجام شد بدون اینکه هیچ اطلاعات حساسی در معرض خطر قرار گیرد." },
+    { "id": "end-reported", "kind": "end", "outcome": "contained", "title": "گزارش و ارزیابی به موقع رخداد", "summary": "تیم حفاظت از داده توانست وضعیت را ارزیابی کرده و اقدامات اصلاحی لازم را انجام دهد." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "ابطال سریع پیوند و مهار نشت", "summary": "پیش از دانلود اطلاعات، لینک غیرفعال شد و موضوع با شفافیت ثبت گردید." },
+    { "id": "end-concealed", "kind": "end", "outcome": "compromised", "title": "افشای پنهان‌مانده داده‌های محرمانه", "summary": "اطلاعات مشتریان خارج از سامانه‌های شرکت باقی ماند بدون آنکه تیم حاکمیت داده مطلع شود." },
+    { "id": "end-breach", "kind": "end", "outcome": "compromised", "title": "نشت داده‌های شخصی مشتریان", "summary": "شخص ثالث غیرمجاز فایل حاوی مشخصات ۳,۲۰۰ مشتری سازمان را دانلود و تصاحب کرد." }
   ],
   "remediation": { "trainingModuleIds": ["handle_data_safely", "report_early_no_blame"] }
 }

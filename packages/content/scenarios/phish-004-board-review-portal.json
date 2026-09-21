@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "key": "PHISH-004",
-  "title": "Board Review Portal",
-  "summary": "A polished, well-timed email invites you to review confidential board materials before tomorrow's meeting.",
+  "title": "پرتال بررسی مصوبات هیئت مدیره",
+  "summary": "ایمیلی با طراحی حرفه‌ای و زمان‌بندی دقیق از شما دعوت می‌کند اسناد محرمانه جلسه فردای هیئت مدیره را مطالعه و تایید کنید.",
   "domain": "phishing",
   "audience": ["all_users", "privileged_access", "people_managers", "significant_responsibility"],
   "estimatedMinutes": 4,
   "learningObjectives": [
     {
       "id": "spear-phish-subtle",
-      "goal": "Improve resilience to targeted, high-quality phishing with few obvious warning signs.",
-      "objective": "Learner checks the sender and link details and navigates independently, even when a message closely matches real work.",
-      "expectedOutcome": "Learner identifies the subtle domain mismatch, doesn't sign in, and reports."
+      "goal": "ارتقای هوشیاری در برابر فیشینگ‌های هدفمند و پیشرفته (Spear Phishing) بدون نشانه‌های آشکار.",
+      "objective": "فراگیر حتی زمانی که پیام دقیقاً مطابق روال کاری واقعی است، جزئیات دامنه فرستنده و پیوند را به صورت مستقل راستی‌آزمایی می‌کند.",
+      "expectedOutcome": "فراگیر عدم تطابق نامحسوس دامنه را شناسایی کرده، وارد پرتال جعلی نمی‌شود و پیام را گزارش می‌دهد."
     }
   ],
   "targetSkills": ["phishing_recognition", "sender_verification", "link_verification", "authority_resistance", "urgency_resistance", "credential_hygiene"],
   "cues": ["authority", "urgency", "familiarity", "trust", "impersonation"],
   "riskTags": ["spear_phishing", "executive_targeting"],
   "difficulty": { "cueSubtlety": 5, "contextRealism": 5, "ambiguity": 4, "urgencyPressure": 3, "authorityPressure": 4, "socialPressure": 2, "technicalComplexity": 3 },
-  "context": { "role": "Head of department", "setting": "The quarterly board meeting is tomorrow. Board packs are normally shared through the governance portal." },
+  "context": { "role": "مدیر ارشد دپارتمان", "setting": "جلسه فصلی هیئت مدیره فردا صبح برگزار می‌شود. بسته‌های اطلاعاتی هیئت مدیره معمولاً از طریق سامانه حاکمیت سازمانی منتشر می‌گردد." },
   "entryNodeId": "board-email",
   "nodes": [
     {
@@ -26,33 +26,33 @@
       "kind": "decision",
       "artifact": {
         "type": "email",
-        "from": { "name": "Corporate Governance Office", "address": "governance@halvorsenfreight.com.board-review.example" },
+        "from": { "name": "دبیرخانه حاکمیت سازمانی و هیئت مدیره", "address": "governance@halvorsenfreight.com.board-review.example" },
         "to": "you@halvorsenfreight.com",
-        "subject": "Q2 Board Pack – pre-read required (Restricted)",
-        "receivedAt": "Mon 18:05",
+        "subject": "بسته اسناد جلسه فصل دوم هیئت مدیره – مطالعه الزامی پیش از جلسه (طبقه‌بندی محرمانه)",
+        "receivedAt": "دوشنبه ۱۸:۰۵",
         "body": [
-          "Dear colleague,",
-          "The Q2 board pack is now available for heads of department. The Chair has asked that all pre-reads are confirmed by 09:00 tomorrow.",
-          "Please review section 4 (organisational changes) — it contains restricted information relevant to your department.",
-          "Access is through the secure governance portal using your normal company sign-in.",
-          "Corporate Governance Office · Halvorsen Freight"
+          "همکار گرامی،",
+          "بسته اسناد جلسه فصل دوم هیئت مدیره برای مدیران ارشد دپارتمان‌ها بارگذاری شده است. ریاست محترم هیئت مدیره تاکید نموده‌اند مطالعه مقدماتی اسناد حداکثر تا ساعت ۰۹:۰۰ صبح فردا تایید گردد.",
+          "خواهشمند است بخش ۴ (تغییرات ساختار سازمانی) را که حاوی اطلاعات محرمانه مربوط به دپارتمان شماست با دقت مطالعه فرمایید.",
+          "دسترسی از طریق پرتال امن حاکمیت سازمانی و با شناسه کاربری و رمز عبور معمول شرکتی شما امکان‌پذیر است.",
+          "دبیرخانه حاکمیت سازمانی · هالوورسن"
         ],
         "links": [
-          { "id": "board-link", "text": "Open Q2 Board Pack", "displayedUrl": "https://governance.halvorsenfreight.com/q2-pack", "actualUrl": "https://governance.halvorsenfreight.com.board-review.example/q2-pack" }
+          { "id": "board-link", "text": "مشاهده بسته اسناد جلسه هیئت مدیره", "displayedUrl": "https://governance.halvorsenfreight.com/q2-pack", "actualUrl": "https://governance.halvorsenfreight.com.board-review.example/q2-pack" }
         ],
         "attachments": []
       },
-      "prompt": "The email matches what you'd expect the day before a board meeting. What do you do?",
+      "prompt": "محتوای ایمیل دقیقاً با رویداد واقعی جلسه فردا همخوانی دارد. چه تصمیمی می‌گیرید؟",
       "cues": ["authority", "urgency", "familiarity", "trust", "impersonation"],
       "inspectables": [
-        { "id": "board-sender", "kind": "sender", "label": "Full sender address", "reveals": "governance@halvorsenfreight.com.board-review.example — the domain actually ends in board-review.example. \"halvorsenfreight.com\" is only part of the subdomain.", "cues": ["impersonation"] },
-        { "id": "board-link-check", "kind": "link", "targetRef": "board-link", "label": "Where the link really goes", "reveals": "The link leads to governance.halvorsenfreight.com.board-review.example — not the governance portal.", "cues": ["trust"] },
-        { "id": "board-context", "kind": "request", "label": "Usual process", "reveals": "Board packs are announced in the governance portal itself, and the governance office signs emails with a named person.", "cues": ["familiarity"] }
+        { "id": "board-sender", "kind": "sender", "label": "بررسی دقیق آدرس فرستنده", "reveals": "آدرس governance@halvorsenfreight.com.board-review.example در حقیقت به دامنه board-review.example ختم می‌شود و عبارت halvorsenfreight.com صرفاً یک ساب‌دامین فریبنده است.", "cues": ["impersonation"] },
+        { "id": "board-link-check", "kind": "link", "targetRef": "board-link", "label": "بررسی آدرس واقعی مقصد پیوند", "reveals": "پیوند به سایت خارجی governance.halvorsenfreight.com.board-review.example هدایت می‌شود — نه به پرتال اصلی حاکمیت شرکتی.", "cues": ["trust"] },
+        { "id": "board-context", "kind": "request", "label": "بررسی روال همیشگی دبیرخانه", "reveals": "اسناد هیئت مدیره همیشه مستقیماً در خود سامانه حاکمیت اعلام می‌شوند و ایمیل‌های دبیرخانه با نام مشخص مسئول مربوطه امضا می‌گردند.", "cues": ["familiarity"] }
       ],
       "options": [
         {
           "id": "open-pack",
-          "label": "Open the board pack and sign in",
+          "label": "بسته اسناد را باز کرده و با مشخصات خود وارد سامانه شوید",
           "classification": "unsafe",
           "behaviors": ["link_clicked", "credentials_submitted"],
           "scoreDelta": -3,
@@ -64,16 +64,16 @@
           ],
           "next": "after-signin",
           "feedback": {
-            "whatHappened": "In a real attack, your credentials — and possibly your session — would be captured. (Nothing was collected.)",
-            "why": "High-quality spear phishing copies real processes and timing. The only visible sign was the domain's true ending.",
-            "signals": ["Domain ends in board-review.example", "Unsigned governance email", "Deadline set by \"the Chair\""],
-            "nextTime": "For restricted material, open the governance portal yourself rather than following email links.",
+            "whatHappened": "در یک حمله واقعی، اطلاعات ورود به همراه نشست کاربری سطح بالای شما به سرقت می‌رفت.",
+            "why": "فیشینگ‌های بسیار دقیق و پیشرفته (Spear Phishing) فرآیندها و زمان‌بندی‌های واقعی را تقلید می‌کنند. تنها نشانه انتهای واقعی دامنه بود.",
+            "signals": ["دامنه به board-review.example ختم می‌شود", "ایمیل دبیرخانه بدون امضای مشخص شخص", "فشار زمانی با استناد به رئیس هیئت مدیره"],
+            "nextTime": "برای اسناد محرمانه و حیاتی، پرتال حاکمیت را مستقلاً باز کنید نه از طریق لینک‌های ایمیل.",
             "reinforcedSkills": ["sender_verification", "link_verification"]
           }
         },
         {
           "id": "portal-direct",
-          "label": "Open the governance portal from your bookmarks to find the pack",
+          "label": "پرتال حاکمیت سازمانی را مستقیماً از بوکمارک‌های مرورگر خود باز کنید",
           "classification": "safe",
           "behaviors": ["verified_independent_channel"],
           "scoreDelta": 3,
@@ -85,16 +85,16 @@
           ],
           "next": "no-pack",
           "feedback": {
-            "whatHappened": "The real governance portal doesn't list a Q2 pack for heads of department.",
-            "why": "Navigating independently makes lookalike links irrelevant.",
-            "signals": ["Restricted material offered through an email link"],
-            "nextTime": "Excellent habit for high-value accounts.",
+            "whatHappened": "پرتال واقعی حاکمیت نشان داد هنوز هیچ بسته سندی برای فصل دوم در کارتابل قرار نگرفته است.",
+            "why": "مراجعه مستقل اثر هرگونه پیوند جعلی و پیچیده را کاملاً بی‌اثر می‌کند.",
+            "signals": ["ارائه اسناد محرمانه و دارای سطح دسترسی از طریق لینک ایمیل"],
+            "nextTime": "عادت بسیار ارزشمند و ضروری برای دارندگان دسترسی‌های حساس مدیریتی.",
             "reinforcedSkills": ["link_verification"]
           }
         },
         {
           "id": "report-board",
-          "label": "Report it — the sender domain doesn't end in halvorsenfreight.com",
+          "label": "ایمیل را گزارش کنید — دامنه فرستنده به halvorsenfreight.com ختم نمی‌شود",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 3,
@@ -104,10 +104,10 @@
           ],
           "next": "end-reported",
           "feedback": {
-            "whatHappened": "Security found the email had been sent to all heads of department, and pulled it before anyone signed in.",
-            "why": "You read the domain carefully — the hardest cue in this scenario.",
-            "signals": ["Domain ends in board-review.example"],
-            "nextTime": "Outstanding catch.",
+            "whatHappened": "تیم امنیت دریافت این ایمیل هدفمند برای تمام مدیران دپارتمان‌ها ارسال شده بود و پیش از هرگونه نفوذ آن را پاکسازی کرد.",
+            "why": "دقت شما در خواندن دامنه از راست به چپ پیچیده‌ترین سرنخ فریبکاری را آشکار ساخت.",
+            "signals": ["دامنه به board-review.example ختم می‌شود"],
+            "nextTime": "تشخیص فوق‌العاده و تحسین‌برانگیز.",
             "reinforcedSkills": ["sender_verification", "phishing_recognition"]
           }
         }
@@ -116,14 +116,14 @@
     {
       "id": "after-signin",
       "kind": "decision",
-      "artifact": { "type": "narrative", "title": "After signing in", "text": ["The page shows \"Pack is being prepared, please check back later\". Something feels off."] },
-      "prompt": "What do you do?",
+      "artifact": { "type": "narrative", "title": "پس از وارد کردن اطلاعات ورود", "text": ["صفحه پیغام می‌دهد: «بسته اسناد در حال آماده‌سازی است، لطفاً بعداً مراجعه فرمایید». احساس می‌کنید اتفاق غیرعادی رخ داده است."] },
+      "prompt": "اکنون چه اقدامی انجام می‌دهید؟",
       "cues": ["authority"],
       "inspectables": [],
       "options": [
         {
           "id": "report-exec",
-          "label": "Report immediately and change your password through the official portal",
+          "label": "موضوع را فوراً به امنیت گزارش کرده و از طریق پرتال رسمی رمز عبور خود را تغییر دهید",
           "classification": "safe",
           "behaviors": ["reported", "password_changed"],
           "scoreDelta": 2,
@@ -133,16 +133,16 @@
           ],
           "next": "end-contained",
           "feedback": {
-            "whatHappened": "Security revoked your sessions within minutes and blocked the domain for all heads of department.",
-            "why": "A dead-end page after sign-in is a common sign of credential phishing.",
-            "signals": ["Page with no content after sign-in"],
-            "nextTime": "Fast reporting — well done.",
+            "whatHappened": "تیم امنیت ظرف چند دقیقه تمامی نشست‌های فعال شما را ابطال و دامنه را مسدود کرد.",
+            "why": "نمایش صفحه بن‌بست پس از لاگین یکی از نشانه‌های قطعی صفحات فیشینگ سرقت رمز است.",
+            "signals": ["صفحه خالی و بدون محتوا پس از ورود اطلاعات"],
+            "nextTime": "گزارش فوری بسیار عالی بود.",
             "reinforcedSkills": ["phishing_recognition"]
           }
         },
         {
           "id": "check-tomorrow",
-          "label": "Check again tomorrow morning",
+          "label": "فردا صبح مجدداً وضعیت را بررسی کنید",
           "classification": "unsafe",
           "behaviors": ["delayed_action"],
           "scoreDelta": -2,
@@ -152,10 +152,10 @@
           ],
           "next": "end-compromised",
           "feedback": {
-            "whatHappened": "Overnight, your account was used to read restricted HR and board correspondence.",
-            "why": "High-value accounts are exploited quickly after credential theft.",
-            "signals": ["Suspicious dead-end page"],
-            "nextTime": "When something feels off after signing in, report immediately.",
+            "whatHappened": "طی شب، از دسترسی حساب شما برای سرقت مکاتبات محرمانه منابع انسانی و هیئت مدیره استفاده شد.",
+            "why": "حساب‌های مدیریتی بلافاصله پس از سرقت رمز مورد سوءاستفاده عمیق قرار می‌گیرند.",
+            "signals": ["صفحه بن‌بست و مشکوک لاگین"],
+            "nextTime": "اگر پس از وارد کردن رمز چیزی مشکوک به نظر رسید، بلافاصله گزارش دهید.",
             "reinforcedSkills": ["phishing_recognition"]
           }
         }
@@ -164,49 +164,49 @@
     {
       "id": "no-pack",
       "kind": "decision",
-      "artifact": { "type": "narrative", "title": "Governance portal", "text": ["No new board packs. Last update: Q1 minutes, published five weeks ago."] },
-      "prompt": "What next?",
+      "artifact": { "type": "narrative", "title": "پرتال رسمی حاکمیت سازمانی", "text": ["هیچ بسته سندی برای جلسه جدید ثبت نشده است. آخرین مدرک مربوط به صورت‌جلسه فصل قبل است که پنج هفته پیش منتشر شده بود."] },
+      "prompt": "چه اقدامی انجام می‌دهید؟",
       "cues": [],
       "inspectables": [],
       "options": [
         {
           "id": "report-after-portal",
-          "label": "Report the email",
+          "label": "ایمیل را به عنوان فیشینگ هدفمند گزارش کنید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
           "skillEffects": [{ "skill": "phishing_recognition", "delta": 2 }],
           "next": "end-reported",
           "feedback": {
-            "whatHappened": "Security pulled the email from every department head's inbox.",
-            "why": "Targeted campaigns hit groups of similar roles.",
-            "signals": ["Fake governance notice"],
-            "nextTime": "Perfect.",
+            "whatHappened": "تیم امنیت ایمیل را از صندوق پستی تمام مدیران سازمان حذف و پاکسازی کرد.",
+            "why": "کمپین‌های هدفمند معمولاً همزمان یک رده شغلی حساس را هدف قرار می‌دهند.",
+            "signals": ["اعلان جعلی اسناد هیئت مدیره"],
+            "nextTime": "عالی و بدون نقص.",
             "reinforcedSkills": ["phishing_recognition"]
           }
         },
         {
           "id": "ask-governance",
-          "label": "Email the governance office asking whether the pack is delayed",
+          "label": "با ارسال ایمیلی به دبیرخانه بپرسید آیا انتشار اسناد به تاخیر افتاده است یا خیر",
           "classification": "partially_safe",
           "behaviors": ["sought_guidance"],
           "scoreDelta": 0,
           "skillEffects": [{ "skill": "phishing_recognition", "delta": -1 }],
           "next": "end-unreported",
           "feedback": {
-            "whatHappened": "The governance office replied the next morning. By then, two colleagues had signed in on the fake page.",
-            "why": "Asking was reasonable, but reporting would have protected others straight away.",
-            "signals": ["No pack in the real portal"],
-            "nextTime": "When the real system contradicts the email, report it.",
+            "whatHappened": "دبیرخانه صبح روز بعد پاسخ داد؛ تا آن زمان دو مدیر دیگر فریب خورده و در صفحه جعلی لاگین کرده بودند.",
+            "why": "پرس‌وجو اقدام خوبی بود، اما گزارش امنیتی فوری می‌توانست همکاران دیگر را فوراً نجات دهد.",
+            "signals": ["عدم وجود اسناد در پرتال واقعی"],
+            "nextTime": "وقتی سامانه واقعی ادعای ایمیل را نقض می‌کند، بلافاصله گزارش امنیتی ثبت نمایید.",
             "reinforcedSkills": ["phishing_recognition"]
           }
         }
       ]
     },
-    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "Spear phish stopped", "summary": "Your report protected every head of department." },
-    { "id": "end-unreported", "kind": "end", "outcome": "contained", "title": "Safe, but slow to alert", "summary": "You were safe, but colleagues were phished before the warning." },
-    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Contained by reporting", "summary": "Your sessions were revoked before restricted data was accessed." },
-    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "Restricted data accessed", "summary": "Board and HR correspondence was read by the attacker." }
+    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "خنثی‌سازی فیشینگ هدفمند پیشرفته", "summary": "گزارش هوشمندانه شما دسترسی تمامی مدیران ارشد سازمان را در برابر نفوذ حفاظت کرد." },
+    { "id": "end-unreported", "kind": "end", "outcome": "contained", "title": "ایمنی فردی همراه با تاخیر در هشدار", "summary": "شما ایمن ماندید اما به دلیل تاخیر در گزارش به امنیت، سایر همکاران قربانی شدند." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "مهار سریع پیش از افشای داده‌های محرمانه", "summary": "نشست‌های شما ابطال شد و دسترسی به اطلاعات محرمانه هیئت مدیره مسدود گردید." },
+    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "دسترسی مهاجم به اسناد محرمانه سازمان", "summary": "مکاتبات استراتژیک هیئت مدیره و منابع انسانی توسط مهاجمان مورد دسترسی و افشا قرار گرفت." }
   ],
   "remediation": { "trainingModuleIds": ["inspect_senders_and_links"] }
 }

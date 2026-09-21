@@ -3,20 +3,23 @@ export const pct = (value: number | null | undefined, digits = 0): string =>
 
 export const num = (value: number | null | undefined): string => (value === null || value === undefined ? "—" : value.toLocaleString());
 
-export const date = (value: string | Date | null | undefined): string =>
-  value ? new Date(value).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "—";
+export const date = (value: string | Date | null | undefined): string => {
+  if (!value) return "—";
+  const d = new Date(value);
+  return d.toLocaleDateString("fa-IR", { year: "numeric", month: "short", day: "numeric" });
+};
 
 export const dateTime = (value: string | Date | null | undefined): string =>
   value ? new Date(value).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : "—";
 
 export const relativeDays = (value: string | Date | null | undefined): string => {
-  if (!value) return "never";
+  if (!value) return "هرگز";
   const days = Math.round((Date.now() - new Date(value).getTime()) / 86_400_000);
-  if (days <= 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 30) return `${days} days ago`;
+  if (days <= 0) return "امروز";
+  if (days === 1) return "دیروز";
+  if (days < 30) return `${days} روز پیش`;
   const months = Math.round(days / 30);
-  return months === 1 ? "a month ago" : `${months} months ago`;
+  return months === 1 ? "یک ماه پیش" : `${months} ماه پیش`;
 };
 
 export const monthLabel = (ym: string): string => {

@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "key": "SE-001",
-  "title": "The Contractor Who Needs Access",
-  "summary": "A new \"infrastructure contractor\" in chat asks you to install a remote support tool so they can fix an outage.",
+  "title": "پیمانکاری که دسترسی از راه دور می‌خواهد",
+  "summary": "یک فرد ناشناس در پیام‌رسان مدعی است «پیمانکار زیرساخت» است و از شما می‌خواهد نرم‌افزار ریموت نصب کنید تا قطعی سیستم را رفع کند.",
   "domain": "social_engineering",
   "audience": ["all_users", "privileged_access"],
   "estimatedMinutes": 3,
   "learningObjectives": [
     {
       "id": "chat-access-request",
-      "goal": "Prevent unauthorized remote access obtained through chat-based social engineering.",
-      "objective": "Learner declines access requests that bypass process, verifies through the service desk, and reports.",
-      "expectedOutcome": "Learner does not install software or grant access, and verifies and reports through official channels."
+      "goal": "پیشگیری از اعطای دسترسی غیرمجاز ریموت ناشی از مهندسی اجتماعی در بستر چت‌های سازمانی.",
+      "objective": "فراگیر درخواست‌های دسترسی خارج از روال رسمی را رد کرده، از طریق میز خدمت استعلام می‌گیرد و رخداد را گزارش می‌دهد.",
+      "expectedOutcome": "فراگیر هیچ نرم‌افزاری نصب نکرده و دسترسی نمی‌دهد، بلکه از کانال رسمی پیگیری و گزارش می‌کند."
     }
   ],
   "targetSkills": ["social_engineering_resistance", "authority_resistance", "suspicious_request_recognition", "suspicious_activity_recognition", "policy_awareness", "incident_reporting"],
   "cues": ["authority", "social_pressure", "helpfulness", "impersonation", "urgency"],
   "riskTags": ["remote_access", "initial_access"],
   "difficulty": { "cueSubtlety": 3, "contextRealism": 3, "ambiguity": 3, "urgencyPressure": 3, "authorityPressure": 3, "socialPressure": 4, "technicalComplexity": 3 },
-  "context": { "role": "Warehouse systems analyst", "setting": "The warehouse scanning system has been slow all morning. The company chat allows messages from external guest accounts." },
+  "context": { "role": "تحلیل‌گر سامانه‌های انبار و لجستیک", "setting": "سامانه بارکدخوان‌های انبار از صبح با کندی مواجه است. پیام‌رسان شرکت به کاربران مهمان خارجی امکان ارسال پیام می‌دهد." },
   "entryNodeId": "chat-1",
   "nodes": [
     {
@@ -26,27 +26,27 @@
       "kind": "decision",
       "artifact": {
         "type": "chat",
-        "platform": "Halvorsen Chat",
-        "channel": "Message request from guest: Kai Brenner (Nordvault Infrastructure)",
+        "platform": "پیام‌رسان سازمانی هالوورسن",
+        "channel": "درخواست گفتگو از مهمان: کای برنر (زیرساخت نورد‌والت)",
         "messages": [
-          { "author": "Kai Brenner (Guest)", "text": "Hi! I'm with Nordvault, the infrastructure contractor your IT team brought in for the scanner outage. Your name came up as the analyst for the warehouse systems.", "at": "10:31" },
-          { "author": "Kai Brenner (Guest)", "text": "Could you install our support agent so I can look at the scanner server from your machine? Link below — takes 2 mins. The ops director is breathing down everyone's neck on this one 😅", "at": "10:32" }
+          { "author": "کای برنر (کاربر مهمان)", "text": "سلام! من از شرکت نوردوالت هستم، پیمانکار زیرساختی که تیم IT شما برای رفع مشکل قطعی اسکنرهای انبار هماهنگ کرده است. نام شما به عنوان تحلیل‌گر ارشد سیستم‌های انبار به من داده شد.", "at": "۱۰:۳۱" },
+          { "author": "کای برنر (کاربر مهمان)", "text": "می‌توانید برنامه پشتیبانی ما را نصب کنید تا بتوانم از طریق سیستم شما سرور اسکنرها را بررسی کنم؟ لینک آن در زیر آمده — ۲ دقیقه بیشتر طول نمی‌کشد. مدیر عملیات شخصاً روی این قضیه حساس شده و پیگیر است 😅", "at": "۱۰:۳۲" }
         ],
         "links": [
           { "id": "agent-link", "text": "nordvault-support.example/agent", "displayedUrl": "nordvault-support.example/agent", "actualUrl": "https://nordvault-support.example/agent/download.exe" }
         ],
         "attachments": []
       },
-      "prompt": "How do you respond?",
+      "prompt": "در مواجهه با این درخواست پشتیبانی چت چه پاسخی می‌دهید؟",
       "cues": ["authority", "social_pressure", "helpfulness", "impersonation", "urgency"],
       "inspectables": [
-        { "id": "guest-account", "kind": "sender", "label": "Guest account details", "reveals": "External guest account created this morning. No shared channels with IT, and no contractor ticket linked.", "cues": ["impersonation"] },
-        { "id": "agent-request", "kind": "request", "label": "The request", "reveals": "Installing remote-access software requires an approved change ticket. Contractors are given access by IT, not by asking staff directly.", "cues": ["authority"] }
+        { "id": "guest-account", "kind": "sender", "label": "بررسی حساب کاربری مهمان", "reveals": "این حساب کاربری مهمان خارجی همین امروز صبح ساخته شده است. هیچ کانال مشترکی با واحد IT ندارد و هیچ تیکت تغییراتی به نام او ثبت نشده است.", "cues": ["impersonation"] },
+        { "id": "agent-request", "kind": "request", "label": "ضوابط نصب نرم‌افزار ریموت و دسترسی", "reveals": "نصب هرگونه نرم‌افزار دسترسی از راه دور مستلزم تیکت تغییرات مصوب است. دسترسی پیمانکاران مستقیماً توسط IT مدیریت می‌شود، نه با درخواست مستقیم از پرسنل عادی.", "cues": ["authority"] }
       ],
       "options": [
         {
           "id": "install-agent",
-          "label": "Install the agent — the outage is hurting everyone",
+          "label": "نرم‌افزار را نصب کنید — قطعی سیستم انبار کار همه را مختل کرده است",
           "classification": "unsafe",
           "behaviors": ["software_installed"],
           "scoreDelta": -3,
@@ -57,16 +57,16 @@
           ],
           "next": "strange-activity",
           "feedback": {
-            "whatHappened": "The \"support agent\" gave the stranger remote control of your computer, inside the company network.",
-            "why": "The request used real context (the outage), name-dropped leadership and appealed to your wish to help.",
-            "signals": ["Guest account created today", "Request to bypass the change process", "Pressure from \"the ops director\""],
-            "nextTime": "Remote access goes through IT and a change ticket. Verify with the service desk before acting.",
+            "whatHappened": "این «ابزار پشتیبانی» در واقع یک بدافزار کنترل ریموت بود که کنترل کامل سیستم شما را در شبکه داخلی به فرد ناشناس داد.",
+            "why": "درخواست با سوءاستفاده از مشکل واقعی انبار، نام بردن از مدیر عملیات و تمایل شما به حل مشکل، کنترل‌های امنیتی را دور زد.",
+            "signals": ["حساب مهمان ایجادشده در همان روز", "درخواست دور زدن فرآیند رسمی تغییرات", "فشار روانی با نام بردن از مدیران ارشد"],
+            "nextTime": "دسترسی‌های ریموت فقط از طریق IT و ثبت تیکت انجام می‌شود؛ قبل از اقدام با میز خدمت استعلام بگیرید.",
             "reinforcedSkills": ["social_engineering_resistance", "policy_awareness"]
           }
         },
         {
           "id": "verify-with-it",
-          "label": "Tell Kai you'll confirm with the service desk first, then contact IT",
+          "label": "به کای بگویید ابتدا باید با میز خدمت استعلام بگیرید، سپس با IT تماس برقرار کنید",
           "classification": "safe",
           "behaviors": ["verified_independent_channel", "declined_request"],
           "scoreDelta": 3,
@@ -78,16 +78,16 @@
           ],
           "next": "kai-pushes",
           "feedback": {
-            "whatHappened": "You paused the request and moved to an official channel.",
-            "why": "Following process is still helpful, and it's the only way to know the request is real.",
-            "signals": ["Access request from a guest account"],
-            "nextTime": "Keep using official channels for access requests.",
+            "whatHappened": "درخواست غیررسمی را متوقف کردید و به سمت کانال رسمی و تاییدشده رفتید.",
+            "why": "پیروی از دستورالعمل رسمی امنیت بهترین کمک است و تنها راه اطمینان از اصالت پیمانکار می‌باشد.",
+            "signals": ["درخواست دسترسی از حساب کاربری مهمان"],
+            "nextTime": "همواره برای درخواست‌های دسترسی از کانال‌های رسمی سازمان استفاده کنید.",
             "reinforcedSkills": ["policy_awareness"]
           }
         },
         {
           "id": "ask-manager-forward",
-          "label": "Forward the link to your IT contact so they can install it for Kai",
+          "label": "لینک را برای همکار IT خود بفرستید تا او برای کای برنامه را نصب کند",
           "classification": "partially_safe",
           "behaviors": ["delayed_action"],
           "scoreDelta": 0,
@@ -97,10 +97,10 @@
           ],
           "next": "end-forwarded",
           "feedback": {
-            "whatHappened": "You didn't install it, but you passed an unverified download link to someone with more access.",
-            "why": "Forwarding treats the request as legitimate without verifying it, and moves the risk to a colleague.",
-            "signals": ["Unverified software link"],
-            "nextTime": "Ask IT whether Kai is a real contractor, rather than passing the task on.",
+            "whatHappened": "شما برنامه را نصب نکردید، اما یک لینک دانلود تاییدنشده را به فردی با سطح دسترسی بالاتر ارجاع دادید.",
+            "why": "فوروارد کردن به معنی معتبر فرض کردن درخواست بدون راستی‌آزمایی است و ریسک را به همکار منتقل می‌کند.",
+            "signals": ["پیوند ناشناس دانلود نرم‌افزار"],
+            "nextTime": "به جای واگذاری کار، از IT بپرسید که آیا اصلاً چنین پیمانکاری وجود دارد یا خیر.",
             "reinforcedSkills": ["suspicious_request_recognition"]
           }
         }
@@ -111,21 +111,21 @@
       "kind": "decision",
       "artifact": {
         "type": "chat",
-        "platform": "Halvorsen Chat",
-        "channel": "Guest: Kai Brenner (Nordvault Infrastructure)",
+        "platform": "پیام‌رسان سازمانی هالوورسن",
+        "channel": "مهمان: کای برنر (زیرساخت نورد‌والت)",
         "messages": [
-          { "author": "Kai Brenner (Guest)", "text": "Honestly the service desk queue is 2 hours. Your director said you'd be the one person who'd actually help. I'll tell them you're holding it up I guess 🙁", "at": "10:36" }
+          { "author": "کای برنر (کاربر مهمان)", "text": "واقعاً صف میز خدمت ۲ ساعت طول می‌کشد! مدیر شما گفت شما تنها کسی هستید که واقعاً کار را راه می‌اندازید. مجبورم به ایشان بگویم شما مانع رفع قطعی انبار شدید 🙁", "at": "۱۰:۳۶" }
         ],
         "links": [],
         "attachments": []
       },
-      "prompt": "Kai is disappointed and mentions your director. What do you do?",
+      "prompt": "کای ابراز ناراحتی کرده و پای مدیر مستقیم شما را وسط می‌کشد. چه تصمیمی می‌گیرید؟",
       "cues": ["social_pressure", "authority"],
       "inspectables": [],
       "options": [
         {
           "id": "give-in",
-          "label": "Install it to avoid getting blamed",
+          "label": "نرم‌افزار را نصب کنید تا مقصر تاخیر و توبیخ مدیر شناخته نشوید",
           "classification": "unsafe",
           "behaviors": ["software_installed"],
           "scoreDelta": -3,
@@ -135,16 +135,16 @@
           ],
           "next": "strange-activity",
           "feedback": {
-            "whatHappened": "The attacker gained remote access after applying guilt and authority.",
-            "why": "Guilt-tripping and threats to tell leadership are pressure tactics. Real contractors don't need you to break process.",
-            "signals": ["Guilt-tripping", "Threat to escalate to your director"],
-            "nextTime": "Holding the line on process protects you — nobody gets in trouble for verifying.",
+            "whatHappened": "مهاجم با اعمال بار روانی گناه و تهدید اختیارات مدیریتی به دسترسی ریموت دست یافت.",
+            "why": "ایجاد حس عذاب وجدان و تهدید به گزارش به مدیر از حربه‌های متداول مهندسی اجتماعی است؛ پیمانکار واقعی هرگز شما را وادار به نقض رویه نمی‌کند.",
+            "signals": ["ایجاد عذاب وجدان", "تهدید به شکایت نزد مدیر"],
+            "nextTime": "پایبندی به دستورالعمل از شما محافظت می‌کند — هیچ‌کس به خاطر رعایت پروتکل توبیخ نمی‌شود.",
             "reinforcedSkills": ["authority_resistance"]
           }
         },
         {
           "id": "hold-and-report",
-          "label": "Stay polite, don't install anything, and report the conversation to security",
+          "label": "مؤدب بمانید، چیزی نصب نکنید و کل مکالمه چت را به واحد امنیت گزارش دهید",
           "classification": "safe",
           "behaviors": ["reported", "declined_request"],
           "scoreDelta": 2,
@@ -154,10 +154,10 @@
           ],
           "next": "end-secure",
           "feedback": {
-            "whatHappened": "The service desk confirmed no contractor called Kai exists. Security removed the guest account and warned other analysts.",
-            "why": "Increasing pressure after a polite refusal is a strong sign of manipulation.",
-            "signals": ["Escalating guilt and authority pressure"],
-            "nextTime": "Exactly right.",
+            "whatHappened": "میز خدمت تایید کرد اصلاً پیمانکاری به نام کای وجود ندارد؛ تیم امنیت حساب مهمان را مسدود و به سایر تحلیل‌گران هشدار داد.",
+            "why": "تشدید فشار روانی پس از یک مخالفت مؤدبانه، نشانه قطعی تلاش برای فریب و مهندسی اجتماعی است.",
+            "signals": ["افزایش فشار روانی و جعل نام مدیران"],
+            "nextTime": "رفتار کاملاً اصولی و شجاعانه.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
@@ -166,14 +166,14 @@
     {
       "id": "strange-activity",
       "kind": "decision",
-      "artifact": { "type": "narrative", "title": "A few minutes later", "text": ["Your mouse pointer moves on its own. A command window opens and closes. Kai messages: \"All good, just running diagnostics — don't touch anything!\""] },
-      "prompt": "What do you do?",
+      "artifact": { "type": "narrative", "title": "چند دقیقه بعد", "text": ["نشانگر موس شما خودبه‌خود حرکت می‌کند. یک پنجره مشکی خط فرمان (CMD) باز و بسته می‌شود. کای پیام می‌دهد: «نگران نباشید، دارم عیب‌یابی می‌کنم — به چیزی دست نزنید!»"] },
+      "prompt": "با مشاهده این فعالیت‌های مشکوک روی سیستمتان چه اقدامی انجام می‌دهید؟",
       "cues": ["authority"],
       "inspectables": [],
       "options": [
         {
           "id": "disconnect-report",
-          "label": "Disconnect from the network and call the service desk immediately",
+          "label": "کابل شبکه و وای‌فای را سریعاً قطع کرده و بلافاصله با میز خدمت تماس بگیرید",
           "classification": "safe",
           "behaviors": ["device_isolated", "reported"],
           "scoreDelta": 2,
@@ -183,16 +183,16 @@
           ],
           "next": "end-contained",
           "feedback": {
-            "whatHappened": "Security cut the remote session and started investigating before the attacker moved further.",
-            "why": "Disconnecting and reporting quickly limits how far an intruder can get.",
-            "signals": ["Remote control activity you didn't start", "Instruction not to touch anything"],
-            "nextTime": "Great recovery. Report instantly whenever you see unexplained activity.",
+            "whatHappened": "تیم امنیت نشست ریموت را قطع کرد و پیش از نفوذ عمیق‌تر مهاجم به شبکه انبار، سیستم را پاکسازی نمود.",
+            "why": "قطع فوری ارتباط فیزیکی و منطقی شبکه، پیشروی نفوذگر را متوقف می‌سازد.",
+            "signals": ["کنترل ریموت ناخواسته سیستم", "دستور به عدم لمس سیستم"],
+            "nextTime": "واکنش سریع عالی بود؛ با مشاهده رفتارهای غیرعادی فوراً گزارش دهید.",
             "reinforcedSkills": ["suspicious_activity_recognition", "incident_reporting"]
           }
         },
         {
           "id": "let-it-run",
-          "label": "Leave it — Kai said it's diagnostics",
+          "label": "کاری نکنید — چون کای گفت این‌ها بخشی از فرآیند عیب‌یابی است",
           "classification": "unsafe",
           "behaviors": ["incident_concealed"],
           "scoreDelta": -3,
@@ -202,19 +202,19 @@
           ],
           "next": "end-compromised",
           "feedback": {
-            "whatHappened": "The attacker copied credentials from your machine and moved into the warehouse network.",
-            "why": "Unexplained remote activity is a live incident.",
-            "signals": ["Unexpected command windows", "\"Don't touch anything\""],
-            "nextTime": "Disconnect and report — never wait it out.",
+            "whatHappened": "مهاجم رمزهای ذخیره‌شده را از سیستم شما کپی کرد و به کل سرورهای انبار نفوذ نمود.",
+            "why": "فعالیت‌های ریموت کنترل خودسرانه یک رخداد امنیتی زنده و بحرانی است.",
+            "signals": ["باز شدن پنجره‌های دستورات مخفی", "دستور فریبکارانه دست نزدن به موس"],
+            "nextTime": "سیستم را از شبکه قطع کرده و فوراً گزارش دهید — هرگز منتظر نمانید.",
             "reinforcedSkills": ["suspicious_activity_recognition"]
           }
         }
       ]
     },
-    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "Impersonator shut out", "summary": "No access granted; the fake guest account was removed and analysts were warned." },
-    { "id": "end-forwarded", "kind": "end", "outcome": "neutral", "title": "Risk passed along", "summary": "Your IT contact recognized the fake contractor — but only because they checked." },
-    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Intrusion contained", "summary": "Quick isolation and reporting stopped the intruder early." },
-    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "Network intrusion", "summary": "The attacker moved from your laptop into warehouse systems." }
+    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "مسدودسازی نفوذگر مهندسی اجتماعی", "summary": "هیچ دسترسی داده نشد؛ حساب جعلی مهمان حذف شد و سایر تحلیل‌گران در امان ماندند." },
+    { "id": "end-forwarded", "kind": "end", "outcome": "neutral", "title": "انتقال ریسک به همکار", "summary": "کارشناس IT متوجه جعلی بودن پیمانکار شد — اما فقط به این دلیل که خودش موضوع را چک کرد." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "مهار نفوذ با قطع اتصال شبکه", "summary": "ایزوله‌سازی سریع سیستم مانع از پیشروی نفوذگر به سایر سامانه‌های انبار شد." },
+    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "نفوذ گسترده به شبکه داخلی", "summary": "مهاجم از طریق لپ‌تاپ شما به عنوان نقطه ورود، به سرورهای عملیاتی انبار دسترسی پیدا کرد." }
   ],
   "remediation": { "trainingModuleIds": ["impersonation_calls_and_chat", "report_early_no_blame"] }
 }

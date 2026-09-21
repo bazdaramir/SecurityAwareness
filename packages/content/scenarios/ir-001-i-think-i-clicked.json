@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "key": "IR-001",
-  "title": "I Think I Clicked Something",
-  "summary": "You realize a link you opened earlier was suspicious. Nobody knows — yet.",
+  "title": "فکر کنم روی یک لینک مشکوک کلیک کردم!",
+  "summary": "متوجه می‌شوید لینکی که ساعاتی قبل باز کرده بودید مشکوک بوده است. هنوز هیچ‌کس در سازمان از این موضوع مطلع نیست.",
   "domain": "incident_reporting",
   "audience": ["all_users"],
   "estimatedMinutes": 3,
   "learningObjectives": [
     {
       "id": "report-own-mistake",
-      "goal": "Increase timely reporting of possible incidents, including one's own mistakes.",
-      "objective": "Learner reports promptly and accurately through the official channel despite embarrassment.",
-      "expectedOutcome": "Learner reports within minutes, shares the relevant details, and follows the security team's instructions."
+      "goal": "افزایش گزارش‌دهی به موقع حوادث امنیتی، حتی در مواردی که ناشی از اشتباه فردی کاربر است.",
+      "objective": "فراگیر بدون خجالت یا ترس از سرزنش، بلافاصله و با دقت جزئیات اتفاق را از طریق کانال رسمی گزارش می‌دهد.",
+      "expectedOutcome": "فراگیر ظرف چند دقیقه رخداد را گزارش کرده، جزئیات مهم را مطرح نموده و از دستورالعمل‌های تیم امنیت پیروی می‌کند."
     }
   ],
   "targetSkills": ["incident_reporting", "suspicious_activity_recognition", "safe_decision_making", "credential_hygiene"],
   "cues": ["fear", "social_pressure"],
   "riskTags": ["delayed_reporting"],
   "difficulty": { "cueSubtlety": 2, "contextRealism": 4, "ambiguity": 3, "urgencyPressure": 2, "authorityPressure": 1, "socialPressure": 3, "technicalComplexity": 2 },
-  "context": { "setting": "Tuesday, 15:20. This morning you opened a \"shipment delay\" email link and entered your email address before the page closed. You just saw a company-wide warning about that exact email." },
+  "context": { "setting": "سه‌شنبه ساعت ۱۵:۲۰ است. صبح امروز لینکی با عنوان «تاخیر در ارسال مرسوله» را باز کردید و پیش از بسته شدن ناگهانی صفحه، آدرس ایمیل خود را در آن وارد نمودید. هم‌اکنون ایمیل هشدار سراسری امنیت درباره همان پیام را می‌بینید." },
   "entryNodeId": "warning",
   "nodes": [
     {
@@ -26,27 +26,27 @@
       "kind": "decision",
       "artifact": {
         "type": "email",
-        "from": { "name": "Halvorsen Security Team", "address": "security@halvorsenfreight.com" },
+        "from": { "name": "تیم امنیت سایبری هالوورسن", "address": "security@halvorsenfreight.com" },
         "to": "all-staff@halvorsenfreight.com",
-        "subject": "Warning: fake \"shipment delay\" emails",
-        "receivedAt": "Tue 15:12",
+        "subject": "هشدار امنیتی: ایمیل‌های جعلی «تاخیر در ارسال مرسوله»",
+        "receivedAt": "سه‌شنبه ۱۵:۱۲",
         "body": [
-          "We're seeing phishing emails with the subject \"Shipment delay – action needed\". The link leads to a fake sign-in page.",
-          "If you clicked the link or entered any information, please contact the service desk immediately. You will not get into trouble — speed matters more than anything else."
+          "به اطلاع می‌رساند ایمیل‌های فیشینگ با موضوع «Shipment delay – action needed» در حال انتشار است که لینک آن‌ها به صفحه ورود جعلی هدایت می‌شود.",
+          "چنانچه روی این لینک کلیک کرده یا اطلاعاتی وارد نموده‌اید، لطفاً بلافاصله با میز خدمت (IT Service Desk) تماس بگیرید. هیچ‌گونه توبیخ یا سرزنشی متوجه شما نخواهد بود — سرعت اطلاع‌رسانی بیش از هر چیز اهمیت دارد."
         ],
         "links": [],
         "attachments": []
       },
-      "prompt": "This is the email you clicked this morning. What do you do?",
+      "prompt": "این دقیقاً همان ایمیلی است که صبح روی آن کلیک کرده بودید. اکنون چه تصمیمی می‌گیرید؟",
       "cues": ["fear", "social_pressure"],
       "inspectables": [
-        { "id": "warning-sender", "kind": "sender", "label": "Sender address", "reveals": "security@halvorsenfreight.com — the genuine internal security team address.", "cues": [] },
-        { "id": "what-you-did", "kind": "request", "label": "What you remember doing", "reveals": "You typed your email address, and possibly the first characters of your password, before the page closed unexpectedly.", "cues": ["fear"] }
+        { "id": "warning-sender", "kind": "sender", "label": "بررسی آدرس فرستنده هشدار", "reveals": "آدرس security@halvorsenfreight.com ایمیل رسمی و معتبر تیم امنیت داخلی سازمان است.", "cues": [] },
+        { "id": "what-you-did", "kind": "request", "label": "یادآوری اقدام صبح امروز", "reveals": "شما آدرس ایمیل خود و احتمالاً کاراکترهای اول رمز عبورتان را قبل از بسته شدن صفحه تایپ کرده بودید.", "cues": ["fear"] }
       ],
       "options": [
         {
           "id": "report-now",
-          "label": "Call the service desk now and explain exactly what happened",
+          "label": "همین الان با میز خدمت تماس بگیرید و با صداقت شرح دهید دقیقاً چه اتفاقی افتاده است",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 3,
@@ -56,16 +56,16 @@
           ],
           "next": "desk-questions",
           "feedback": {
-            "whatHappened": "The service desk opened an incident straight away.",
-            "why": "The warning shows others were hit too. Your details help security understand how far the attack got.",
-            "signals": ["Warning matches what you clicked", "Possible credential entry"],
-            "nextTime": "Report the moment you suspect something — even before a warning goes out.",
+            "whatHappened": "میز خدمت فوراً تیکت رسیدگی به رخداد امنیتی را ثبت و پیگیری را آغاز کرد.",
+            "why": "هشدار سراسری نشان می‌دهد افراد دیگری هم هدف بوده‌اند؛ جزئیات شما به امنیت نشان می‌دهد نفوذ تا چه مرحله‌ای پیش رفته است.",
+            "signals": ["تطابق کامل هشدار با ایمیلی که باز کرده بودید", "احتمال سرقت بخشی از رمز عبور"],
+            "nextTime": "به محض شک کردن گزارش دهید — حتی پیش از آنکه هشدار همگانی صادر شود.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "wait-and-see",
-          "label": "Wait and see — you only typed part of it, so it's probably fine",
+          "label": "صبر کنید تا ببینید چه می‌شود — شما که فقط بخشی از رمز را زدید، پس احتمالاً مشکلی نیست",
           "classification": "unsafe",
           "behaviors": ["incident_concealed"],
           "scoreDelta": -3,
@@ -75,16 +75,16 @@
           ],
           "next": "odd-activity",
           "feedback": {
-            "whatHappened": "Your account stayed exposed while security assumed it was safe.",
-            "why": "Fake pages can capture text as it's typed. Security can't protect an account it doesn't know is at risk.",
-            "signals": ["Security explicitly asked people who clicked to report"],
-            "nextTime": "Report even if you're unsure — let security decide whether it matters.",
+            "whatHappened": "حساب شما در معرض خطر ماند در حالی که تیم امنیت فرض می‌کرد همه چیز امن است.",
+            "why": "صفحات جعلی فیشینگ مدرن به محض تایپ کردن کاراکترها داده‌ها را ذخیره می‌کنند؛ امنیت نمی‌تواند حسابی را که از خطرش بی‌خبر است نجات دهد.",
+            "signals": ["درخواست صریح تیم امنیت برای گزارش افراد درگیر"],
+            "nextTime": "حتی اگر مطمئن نیستید گزارش دهید؛ بگذارید کارشناسان امنیت اهمیت موضوع را ارزیابی کنند.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "change-quietly",
-          "label": "Quietly change your password and not mention it",
+          "label": "بی‌سر و صدا رمز عبورتان را عوض کنید و به کسی چیزی نگویید",
           "classification": "partially_safe",
           "behaviors": ["password_changed"],
           "scoreDelta": 0,
@@ -94,10 +94,10 @@
           ],
           "next": "odd-activity",
           "feedback": {
-            "whatHappened": "Your new password helps, but security doesn't know your session tokens or mailbox rules might already be compromised.",
-            "why": "Changing a password doesn't always end an attacker's existing session, and security loses data about the attack.",
-            "signals": ["Possible credential capture"],
-            "nextTime": "Change your password and report.",
+            "whatHappened": "تغییر رمز مفید بود، اما امنیت از دسترسی به نشست فعال یا ساخت رول‌های مخرب در ایمیل شما بی‌خبر ماند.",
+            "why": "تغییر رمز لزوماً نشست‌های جاری هکر را ابطال نمی‌کند و تیم امنیت فرصت تحلیل بردار حمله را از دست می‌دهد.",
+            "signals": ["احتمال سرقت اطلاعات نشست کاربری"],
+            "nextTime": "رمز خود را تغییر دهید و همزمان حتماً گزارش ثبت کنید.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
@@ -108,18 +108,18 @@
       "kind": "decision",
       "artifact": {
         "type": "call",
-        "caller": { "name": "Service Desk", "number": "ext. 4400", "claimedRole": "Halvorsen IT Service Desk" },
+        "caller": { "name": "میز خدمت فناوری اطلاعات", "number": "داخلی ۴۴۰۰", "claimedRole": "کارشناس پاسخگویی به رخدادها" },
         "transcript": [
-          { "speaker": "caller", "text": "Thanks for calling so quickly. Roughly when did you click, and did you enter anything or download a file?" }
+          { "speaker": "caller", "text": "ممنون از اینکه سریع تماس گرفتید. دقیقاً حدود چه ساعتی کلیک کردید و آیا فایلی دانلود شد یا اطلاعاتی در صفحه تایپ کردید؟" }
         ]
       },
-      "prompt": "How do you answer?",
+      "prompt": "در پاسخ به کارشناس پشتیبانی چه پاسخی می‌دهید؟",
       "cues": ["social_pressure"],
       "inspectables": [],
       "options": [
         {
           "id": "full-details",
-          "label": "Give the time (about 9:30), and say you typed your email and possibly part of your password",
+          "label": "زمان دقیق (حدود ۹:۳۰) را بگویید و توضیح دهید که ایمیل و احتمالاً چند حرف اول رمز را تایپ کردید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
@@ -129,16 +129,16 @@
           ],
           "next": "end-secure",
           "feedback": {
-            "whatHappened": "Security reset your credentials, revoked active sessions and found an attacker sign-in attempt from 10:05 — blocked in time.",
-            "why": "Accurate details let security check exactly the right time window.",
-            "signals": ["Specific timing helps log analysis"],
-            "nextTime": "Honest, specific reporting is the best thing you can do.",
+            "whatHappened": "تیم امنیت نشست‌های شما را ریست کرد و لاگین غیرمجازی را که ساعت ۱۰:۰۵ از خارج کشور ثبت شده بود به موقع مسدود ساخت.",
+            "why": "ارائه جزئیات دقیق زمانی به کارشناسان SOC اجازه داد دقیقاً لاگ‌های همان بازه را تحلیل و پاکسازی کنند.",
+            "signals": ["زمان‌بندی دقیق به تحلیل لاگ‌ها کمک شایانی می‌کند"],
+            "nextTime": "گزارش‌دهی صادقانه و با جزئیات بهترین خدمتی است که می‌توانید به امنیت سازمان انجام دهید.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "downplay",
-          "label": "Say you only clicked and didn't type anything, to avoid embarrassment",
+          "label": "برای جلوگیری از خجالت‌زدگی بگویید فقط لینک را باز کردید و اصلاً چیزی تایپ نکرده‌اید",
           "classification": "unsafe",
           "behaviors": ["incident_concealed"],
           "scoreDelta": -2,
@@ -148,10 +148,10 @@
           ],
           "next": "odd-activity",
           "feedback": {
-            "whatHappened": "Security marked your account as low risk and didn't reset it.",
-            "why": "Incomplete information leads to the wrong response. Security teams handle mistakes every day — no one is judging.",
-            "signals": ["Possible credential entry left out"],
-            "nextTime": "Share everything, even if it feels embarrassing.",
+            "whatHappened": "تیم امنیت ریسک حساب شما را کم‌خطر دسته‌بندی کرد و نشست‌های قبلی را ابطال ننمود.",
+            "why": "اطلاعات ناقص به تصمیم‌گیری اشتباه منجر می‌شود. تیم‌های امنیت روزانه با صدها مورد مشابه مواجه‌اند و قضاوتی درباره اشتباه شما ندارند.",
+            "signals": ["پنهان کردن ورود احتمالی اطلاعات حساس"],
+            "nextTime": "تمام حقایق را با شفافیت کامل به اشتراک بگذارید.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
@@ -160,14 +160,14 @@
     {
       "id": "odd-activity",
       "kind": "decision",
-      "artifact": { "type": "narrative", "title": "Next morning", "text": ["Several colleagues reply to an email \"from you\" that you never sent, asking why you shared a payment link. Your Sent folder shows nothing."] },
-      "prompt": "What do you do?",
+      "artifact": { "type": "narrative", "title": "صبح روز بعد", "text": ["چندین همکار به ایمیلی پاسخ داده‌اند که از طرف شما ارسال شده ولی شما هرگز نفرستاده‌اید! ایمیل حاوی لینک پرداخت بوده و در پوشه Sent شما نیز دیده نمی‌شود."] },
+      "prompt": "اکنون چه اقدامی انجام می‌دهید؟",
       "cues": ["fear"],
       "inspectables": [],
       "options": [
         {
           "id": "report-full-now",
-          "label": "Call the service desk immediately and tell them everything, including yesterday's click",
+          "label": "بلافاصله با میز خدمت تماس بگیرید و همه چیز از جمله کلیک دیروز را با جزئیات بگویید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
@@ -177,16 +177,16 @@
           ],
           "next": "end-contained",
           "feedback": {
-            "whatHappened": "Security removed a hidden mailbox rule, reset your account and warned recipients.",
-            "why": "Emails you didn't send, with nothing in Sent items, strongly suggest account takeover.",
-            "signals": ["Emails sent in your name", "Hidden from your Sent folder"],
-            "nextTime": "Report at the first sign — you did the right thing now.",
+            "whatHappened": "تیم امنیت رول مخفی ایجادشده در ایمیل را حذف، حساب را ریست و به تمام دریافت‌کنندگان پیام هشدار داد.",
+            "why": "ارسال ایمیل از طرف شما در حالی که در پوشه Sent نیست نشانه قطعی نفوذ به حساب (Account Takeover) است.",
+            "signals": ["ایمیل‌های ارسالی جعلی به نام شما", "مخفی‌سازی پیام‌ها از پوشه Sent"],
+            "nextTime": "با مشاهده اولین نشانه گزارش دهید؛ اقدام فعلی شما نیز رخنه را مهار کرد.",
             "reinforcedSkills": ["suspicious_activity_recognition"]
           }
         },
         {
           "id": "reply-all-ignore",
-          "label": "Reply to colleagues to ignore the email, and don't involve IT",
+          "label": "به همکاران پاسخ دهید و بگویید ایمیل را نادیده بگیرند و پای IT را وسط نکشید",
           "classification": "unsafe",
           "behaviors": ["incident_concealed"],
           "scoreDelta": -3,
@@ -196,18 +196,18 @@
           ],
           "next": "end-compromised",
           "feedback": {
-            "whatHappened": "The attacker kept access and sent more messages to customers.",
-            "why": "Warning colleagues doesn't remove the attacker from your account.",
-            "signals": ["Clear signs of account takeover"],
-            "nextTime": "Report account takeover signs immediately.",
+            "whatHappened": "مهاجم دسترسی خود را حفظ کرد و ایمیل‌های مخرب بیشتری برای مشتریان شرکت ارسال نمود.",
+            "why": "هشدار دادن دستی به همکاران، دسترسی مهاجم به حساب کاربری شما را قطع نمی‌کند.",
+            "signals": ["نشانه‌های قطعی تصاحب حساب کاربری"],
+            "nextTime": "نشانه‌های نفوذ به حساب را بلافاصله به تیم امنیت گزارش کنید.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
       ]
     },
-    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "Reported in time", "summary": "Your quick, honest report stopped the attacker before they got in." },
-    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Takeover contained late", "summary": "The attacker was removed, but only after messages were sent in your name." },
-    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "Account still compromised", "summary": "The attacker kept using your account to target customers." }
+    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "مهار موفق پیش از نفوذ", "summary": "گزارش سریع و صادقانه شما مانع از دسترسی مهاجم به حساب و سامانه‌های سازمان شد." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "مهار دیرهنگام نفوذ به حساب", "summary": "دسترسی مهاجم قطع شد، اما پس از آنکه پیام‌هایی به نام شما ارسال گردید." },
+    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "تداوم نفوذ به حساب سازمانی", "summary": "مهاجم با سوءاستفاده از حساب شما توانست مشتریان و شرکای تجاری سازمان را فریب دهد." }
   ],
   "remediation": { "trainingModuleIds": ["report_early_no_blame"] }
 }

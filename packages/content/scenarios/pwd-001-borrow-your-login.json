@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "key": "PWD-001",
-  "title": "Can I Borrow Your Login?",
-  "summary": "A colleague on a tight deadline asks to use your account for a system they can't access.",
+  "title": "امانت دادن حساب کاربری به همکار",
+  "summary": "همکاری با نزدیک شدن به مهلت مقرر کاری از شما می‌خواهد برای سامانه‌ای که به آن دسترسی ندارد از حساب شما استفاده کند.",
   "domain": "credential_security",
   "audience": ["all_users"],
   "estimatedMinutes": 3,
   "learningObjectives": [
     {
       "id": "no-credential-sharing",
-      "goal": "Keep credentials personal and accountable.",
-      "objective": "Learner declines to share credentials under social pressure and uses the access request process.",
-      "expectedOutcome": "Learner does not share credentials, helps with an access request, and uses the approved password manager."
+      "goal": "حفظ حریم شخصی اعتبارنامه‌ها و رعایت پاسخگویی فردی.",
+      "objective": "فراگیر در برابر فشار اجتماعی مقاومت کرده، از به اشتراک‌گذاری رمز عبور خودداری نموده و از فرآیند رسمی درخواست دسترسی استفاده می‌کند.",
+      "expectedOutcome": "فراگیر رمز عبور خود را افشا نمی‌کند، در ثبت درخواست دسترسی اولویت‌دار به همکار کمک می‌کند و از مدیر رمز عبور سازمانی بهره می‌گیرد."
     }
   ],
   "targetSkills": ["credential_hygiene", "password_security", "social_engineering_resistance", "urgency_resistance", "policy_awareness", "safe_decision_making"],
   "cues": ["social_pressure", "familiarity", "helpfulness", "urgency"],
   "riskTags": ["credential_sharing", "insider_risk"],
   "difficulty": { "cueSubtlety": 2, "contextRealism": 4, "ambiguity": 3, "urgencyPressure": 4, "authorityPressure": 1, "socialPressure": 4, "technicalComplexity": 1 },
-  "context": { "role": "Customer service team lead", "setting": "Quarter-end. Your colleague Lena from the billing team sits two desks away." },
+  "context": { "role": "سرپرست تیم پشتیبانی و خدمات مشتریان", "setting": "پایان دوره مالی؛ همکارتان لنا از واحد صدور صورت‌حساب، دو میز آن‌طرف‌تر نشسته است." },
   "entryNodeId": "lena-asks",
   "nodes": [
     {
@@ -26,24 +26,24 @@
       "kind": "decision",
       "artifact": {
         "type": "chat",
-        "platform": "Halvorsen Chat",
-        "channel": "Direct message",
+        "platform": "پیام‌رسان سازمانی هالوورسن",
+        "channel": "پیام مستقیم",
         "messages": [
-          { "author": "Lena (Billing)", "text": "Hiii, huge favour 🙏 My access to the customer portal still hasn't come through and I need to fix 40 credit notes before 5 or finance will kill me.", "at": "15:42" },
-          { "author": "Lena (Billing)", "text": "Can you just send me your login? I'll only use it for an hour and change nothing else, promise. You're a lifesaver!", "at": "15:43" }
+          { "author": "لنا (واحد صورت‌حساب)", "text": "سلام، یه لطف خیلی بزرگ در حقم می‌کنی؟ 🙏 دسترسی من به پرتال مشتریان هنوز فعال نشده و باید قبل از ساعت ۵ حدود ۴۰ تا بستانکاری رو ثبت کنم وگرنه واحد مالی توبیخم می‌کنه.", "at": "۱۵:۴۲" },
+          { "author": "لنا (واحد صورت‌حساب)", "text": "میشه نام کاربری و رمزت رو برام بفرستی؟ قول میدم فقط یک ساعت ازش استفاده کنم و دست به هیچ چیز دیگه‌ای نزنم. واقعاً نجاتم میدی!", "at": "۱۵:۴۳" }
         ],
         "links": [],
         "attachments": []
       },
-      "prompt": "How do you respond?",
+      "prompt": "پاسخ مناسب و امن شما چیست؟",
       "cues": ["social_pressure", "familiarity", "helpfulness", "urgency"],
       "inspectables": [
-        { "id": "access-policy", "kind": "request", "label": "Access policy", "reveals": "Accounts are personal. Urgent access can be granted the same day through the service desk's priority access request, approved by the requester's manager.", "cues": ["helpfulness"] }
+        { "id": "access-policy", "kind": "request", "label": "خط‌مشی کنترل دسترسی و حساب‌های کاربری", "reveals": "حساب‌های کاربری کاملاً شخصی و انحصاری هستند. دسترسی‌های فوری در همان روز از طریق درخواست دسترسی اولویت‌دار در میز خدمت و با تایید مدیر مستقیم قابل اعطاست.", "cues": ["helpfulness"] }
       ],
       "options": [
         {
           "id": "send-password",
-          "label": "Send her your username and password — she's a trusted colleague",
+          "label": "نام کاربری و رمز عبور را برای او بفرستید — او همکار قابل اعتمادی است",
           "classification": "unsafe",
           "behaviors": ["credentials_shared"],
           "scoreDelta": -3,
@@ -55,16 +55,16 @@
           ],
           "next": "password-reuse",
           "feedback": {
-            "whatHappened": "Your password is now in a chat log, and every action Lena takes appears as yours.",
-            "why": "Shared credentials remove accountability, and chat messages can be exposed. Even with good intentions, sharing breaks the access model.",
-            "signals": ["Request to bypass access control", "Deadline pressure", "Flattery"],
-            "nextTime": "Help through the priority access request instead.",
+            "whatHappened": "رمز عبور شما در تاریخچه پیام‌رسان ثبت شد و هر اقدامی که لنا انجام دهد به نام شما ثبت خواهد شد.",
+            "why": "اشتراک‌گذاری اطلاعات ورود اصل تفکیک وظایف و پاسخگویی را از بین می‌برد. حتی با نیت خیرخواهانه، این کار ساختار امنیت دسترسی را نقض می‌کند.",
+            "signals": ["درخواست دور زدن کنترل دسترسی", "فشار مهلت زمانی و اضطرار", "تعریف و تمجید جهت جلب همکاری"],
+            "nextTime": "در عوض، به او در ثبت درخواست دسترسی اولویت‌دار کمک کنید.",
             "reinforcedSkills": ["credential_hygiene", "policy_awareness"]
           }
         },
         {
           "id": "help-request-access",
-          "label": "Say you can't share logins, and help her raise a priority access request",
+          "label": "توضیح دهید امکان اشتراک‌گذاری حساب وجود ندارد و به او در ثبت تیکت دسترسی اولویت‌دار کمک کنید",
           "classification": "safe",
           "behaviors": ["declined_request", "used_approved_channel"],
           "scoreDelta": 3,
@@ -76,16 +76,16 @@
           ],
           "next": "lena-pushes",
           "feedback": {
-            "whatHappened": "You declined kindly and pointed her to the fast, approved route.",
-            "why": "Being helpful doesn't require bypassing controls.",
-            "signals": ["Request to share credentials"],
-            "nextTime": "Great balance of helpful and safe.",
+            "whatHappened": "شما مؤدبانه درخواست پرخطر را رد کردید و مسیر قانونی، سریع و استاندارد را به او نشان دادید.",
+            "why": "همکاری و کمک به همکاران به معنای دور زدن کنترل‌های امنیتی نیست.",
+            "signals": ["درخواست اشتراک اطلاعات محرمانه"],
+            "nextTime": "یک تعادل عالی میان کمک به همکار و رعایت کامل امنیت.",
             "reinforcedSkills": ["policy_awareness"]
           }
         },
         {
           "id": "log-in-for-her",
-          "label": "Log in on your own laptop and let her use it at your desk",
+          "label": "روی لپ‌تاپ خودتان لاگین کنید و اجازه دهید پشت میز شما بنشیند و کارش را انجام دهد",
           "classification": "partially_safe",
           "behaviors": ["declined_request"],
           "scoreDelta": 0,
@@ -96,10 +96,10 @@
           ],
           "next": "lena-pushes",
           "feedback": {
-            "whatHappened": "Your password stayed private, but Lena's changes are logged under your name.",
-            "why": "It's better than sharing a password, but it still gives someone access they haven't been approved for.",
-            "signals": ["Access without authorization"],
-            "nextTime": "Use the priority access request so actions stay accountable.",
+            "whatHappened": "رمز شما افشا نشد، اما تغییراتی که لنا در سامانه ثبت می‌کند باز هم تحت شناسه شما لاگ خواهد شد.",
+            "why": "این کار بهتر از ارسال رمز است، اما دسترسی تاییدنشده را برای فرد دیگری ممکن می‌سازد.",
+            "signals": ["دسترسی به سیستم بدون داشتن مجوز مستقیم"],
+            "nextTime": "از فرآیند رسمی درخواست دسترسی اولویت‌دار استفاده کنید تا مسئولیت اقدامات شفاف بماند.",
             "reinforcedSkills": ["safe_decision_making"]
           }
         }
@@ -110,21 +110,21 @@
       "kind": "decision",
       "artifact": {
         "type": "chat",
-        "platform": "Halvorsen Chat",
-        "channel": "Direct message",
+        "platform": "پیام‌رسان سازمانی هالوورسن",
+        "channel": "پیام مستقیم",
         "messages": [
-          { "author": "Lena (Billing)", "text": "Ugh the priority request says 2 hours. Everyone shares logins at quarter end, honestly nobody cares. Just this once?", "at": "15:49" }
+          { "author": "لنا (واحد صورت‌حساب)", "text": "وای، درخواست اولویت‌دار نوشته ۲ ساعت طول میکشه! همه توی پایان فصل حساب‌ها رو به هم قرض میدن، به خدا کسی کاری نداره. فقط همین یه بار لطفاً؟", "at": "۱۵:۴۹" }
         ],
         "links": [],
         "attachments": []
       },
-      "prompt": "Lena pushes back. What do you do?",
+      "prompt": "لنا مجدداً اصرار می‌کند و فشار اجتماعی می‌آورد. چه تصمیمی می‌گیرید؟",
       "cues": ["social_pressure", "urgency"],
       "inspectables": [],
       "options": [
         {
           "id": "cave",
-          "label": "Fine — send the login just this once",
+          "label": "تسلیم شوید — فقط همین یک بار اطلاعات ورود را بفرستید",
           "classification": "unsafe",
           "behaviors": ["credentials_shared"],
           "scoreDelta": -3,
@@ -134,16 +134,16 @@
           ],
           "next": "password-reuse",
           "feedback": {
-            "whatHappened": "Your credentials were shared after social pressure.",
-            "why": "\"Everyone does it\" is social pressure. Norms that bypass controls create real risk.",
-            "signals": ["Normalizing the risky behavior", "Repeated request"],
-            "nextTime": "Offer to escalate with her manager instead.",
+            "whatHappened": "اعتبارنامه شما در اثر فشار اجتماعی و اصرار طرف مقابل افشا شد.",
+            "why": "عبارت «همه این کار را می‌کنند» یک ترفند روانی فشار اجتماعی است. عادی‌سازی نقض امنیت خطرات واقعی به بار می‌آورد.",
+            "signals": ["عادی‌سازی رفتار پرخطر", "اصرار مکرر و ایجاد احساس معذب بودن"],
+            "nextTime": "پیشنهاد دهید موضوع از طریق مدیر مستقیم او پیگیری و تسریع شود.",
             "reinforcedSkills": ["social_engineering_resistance"]
           }
         },
         {
           "id": "escalate-manager",
-          "label": "Suggest she ask her manager to escalate the request, and offer to help prioritize",
+          "label": "پیشنهاد دهید از مدیرش بخواهد تیکت را سریعاً پیگیری کند و اعلام کنید در اولویت‌بندی به او کمک می‌کنید",
           "classification": "safe",
           "behaviors": ["declined_request", "sought_guidance"],
           "scoreDelta": 2,
@@ -153,10 +153,10 @@
           ],
           "next": "manager-check",
           "feedback": {
-            "whatHappened": "Lena's manager escalated the request; access arrived in 25 minutes.",
-            "why": "Escalating through the right people solves the real problem without creating a new one.",
-            "signals": ["Pressure to make an exception"],
-            "nextTime": "Nicely handled.",
+            "whatHappened": "مدیر لنا درخواست را تسریع کرد و دسترسی قانونی او ظرف ۲۵ دقیقه برقرار شد.",
+            "why": "پیگیری از مراجع ذی‌صلاح مسئله کاری را بدون ایجاد رخنه امنیتی جدید حل می‌کند.",
+            "signals": ["فشار برای استثنا قائل شدن"],
+            "nextTime": "مدیریت حرفه‌ای و کاملاً صحیح موقعیت.",
             "reinforcedSkills": ["safe_decision_making"]
           }
         }
@@ -165,14 +165,14 @@
     {
       "id": "password-reuse",
       "kind": "decision",
-      "artifact": { "type": "narrative", "title": "Later that day", "text": ["You realize the password you shared is the same one you use for the HR portal and your personal shopping account."] },
-      "prompt": "What do you do now?",
+      "artifact": { "type": "narrative", "title": "کمی بعد در همان روز", "text": ["متوجه می‌شوید رمزی که در چت برای لنا فرستادید، دقیقاً همان رمزی است که برای سامانه پرسنلی منابع انسانی و حتی حساب خرید اینترنتی شخصی خود استفاده می‌کنید."] },
+      "prompt": "اکنون چه اقدامی انجام می‌دهید؟",
       "cues": [],
       "inspectables": [],
       "options": [
         {
           "id": "change-all-pm",
-          "label": "Change it everywhere, using unique passwords from the approved password manager",
+          "label": "رمز را بلافاصله در تمام سامانه‌ها تغییر داده و برای هر کدام رمز منحصر‌به‌فرد از مدیر رمز عبور ایجاد کنید",
           "classification": "safe",
           "behaviors": ["password_changed"],
           "scoreDelta": 2,
@@ -182,16 +182,16 @@
           ],
           "next": "end-recovered",
           "feedback": {
-            "whatHappened": "Every account now has its own strong password.",
-            "why": "Reused passwords turn one exposure into many.",
-            "signals": ["Password reuse across work and personal accounts"],
-            "nextTime": "Keep every password unique from the start.",
+            "whatHappened": "اکنون تمام حساب‌های شما دارای رمزهای عبور مجزا، قوی و امن هستند.",
+            "why": "استفاده از یک رمز تکراری باعث می‌شود نشت یک حساب، تمامی حساب‌های دیگر را نیز به خطر بیندازد.",
+            "signals": ["استفاده از رمز عبور یکسان میان سامانه‌های کاری و شخصی"],
+            "nextTime": "از ابتدا برای هر حساب رمزی کاملاً یکتا به کار ببرید.",
             "reinforcedSkills": ["password_security"]
           }
         },
         {
           "id": "change-later",
-          "label": "Change only the customer portal password next week",
+          "label": "تغییر رمز پرتال مشتریان را به هفته آینده موکول کنید",
           "classification": "unsafe",
           "behaviors": ["delayed_action"],
           "scoreDelta": -2,
@@ -201,10 +201,10 @@
           ],
           "next": "end-exposed",
           "feedback": {
-            "whatHappened": "The shared password stays valid on other systems for a week.",
-            "why": "A shared password should be treated as exposed, and changed everywhere it is used.",
-            "signals": ["Reused and exposed password"],
-            "nextTime": "Change exposed passwords immediately, everywhere they're used.",
+            "whatHappened": "رمز افشا شده به مدت یک هفته روی سایر سامانه‌ها فعال و آسیب‌پذیر باقی ماند.",
+            "why": "رمز به اشتراک گذاشته شده باید بلافاصله به عنوان رمز افشا شده در نظر گرفته شده و در تمام سامانه‌ها تغییر یابد.",
+            "signals": ["رمز افشا شده و تکراری"],
+            "nextTime": "رمزهای به خطر افتاده را فوراً و در تمامی سامانه‌ها تغییر دهید.",
             "reinforcedSkills": ["password_security"]
           }
         }
@@ -213,49 +213,49 @@
     {
       "id": "manager-check",
       "kind": "decision",
-      "artifact": { "type": "narrative", "title": "End of day", "text": ["While updating your own password manager, you notice you still use the same password for the customer portal and the HR portal."] },
-      "prompt": "What do you do?",
+      "artifact": { "type": "narrative", "title": "پایان روز کاری", "text": ["هنگام به‌روزرسانی صندوق رمزهای سازمانی، متوجه می‌شوید هنوز برای پرتال مشتریان و پرتال منابع انسانی از رمزی یکسان استفاده می‌کنید."] },
+      "prompt": "در این رابطه چه تصمیمی می‌گیرید؟",
       "cues": [],
       "inspectables": [],
       "options": [
         {
           "id": "make-unique",
-          "label": "Generate unique passwords for both in the password manager",
+          "label": "با استفاده از نرم‌افزار مدیر رمز عبور، برای هر دو سامانه رمزهای پیچیده و متمایز تولید و ثبت کنید",
           "classification": "safe",
           "behaviors": ["password_changed"],
           "scoreDelta": 2,
           "skillEffects": [{ "skill": "password_security", "delta": 2 }],
           "next": "end-secure",
           "feedback": {
-            "whatHappened": "Both accounts now have strong, unique passwords.",
-            "why": "Unique passwords contain the damage if one is ever exposed.",
-            "signals": ["Password reuse"],
-            "nextTime": "Perfect.",
+            "whatHappened": "هر دو حساب اکنون دارای رمزهای قوی و کاملاً مستقل از یکدیگر هستند.",
+            "why": "رمزهای منحصر‌به‌فرد در صورت افشای احتمالی یک سامانه، دامنه آسیب را محدود می‌کنند.",
+            "signals": ["استفاده از رمز عبور تکراری"],
+            "nextTime": "عالی و بی‌نقص.",
             "reinforcedSkills": ["password_security"]
           }
         },
         {
           "id": "keep-reuse",
-          "label": "Leave it — it's a strong password",
+          "label": "تغییری ندهید — چون رمز فعلی به اندازه کافی طولانی و پیچیده است",
           "classification": "unsafe",
           "behaviors": ["delayed_action"],
           "scoreDelta": -1,
           "skillEffects": [{ "skill": "password_security", "delta": -2 }],
           "next": "end-reuse",
           "feedback": {
-            "whatHappened": "Both systems remain exposed to a single leak.",
-            "why": "Strength doesn't help if the same password leaks from one system and is tried on another.",
-            "signals": ["Reuse across systems"],
-            "nextTime": "Use unique passwords, generated by the password manager.",
+            "whatHappened": "هر دو سامانه در برابر یک نشت اطلاعاتی واحد آسیب‌پذیر باقی ماندند.",
+            "why": "پیچیدگی رمز اگر در چند جا استفاده شده باشد، هیچ محافظتی در برابر سرقت از یک سیستم ایجاد نمی‌کند.",
+            "signals": ["تکرار رمز عبور میان چند سامانه"],
+            "nextTime": "همواره از رمزهای تولیدشده توسط ابزار مدیریت رمز عبور استفاده کنید.",
             "reinforcedSkills": ["password_security"]
           }
         }
       ]
     },
-    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "Credentials kept personal", "summary": "Lena got proper access quickly, and your passwords are unique." },
-    { "id": "end-reuse", "kind": "end", "outcome": "contained", "title": "Shared nothing, but reuse remains", "summary": "Credentials weren't shared, but reused passwords remain a risk." },
-    { "id": "end-recovered", "kind": "end", "outcome": "contained", "title": "Exposure cleaned up", "summary": "The login was shared, but you changed every affected password." },
-    { "id": "end-exposed", "kind": "end", "outcome": "compromised", "title": "Exposed password still active", "summary": "The shared password remained valid on several systems." }
+    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "حفظ محرمانگی و انحصار حساب‌های کاربری", "summary": "لنا دسترسی رسمی و سریع خود را دریافت کرد و تمامی رمزهای عبور شما به صورت امن و مستقل محافظت شدند." },
+    { "id": "end-reuse", "kind": "end", "outcome": "contained", "title": "حفظ رمز از افشا، اما باقی ماندن ریسک رمز تکراری", "summary": "اطلاعات ورود افشا نشد، اما استفاده از رمز تکراری در چند سامانه همچنان یک ریسک امنیتی است." },
+    { "id": "end-recovered", "kind": "end", "outcome": "contained", "title": "مهار و بازیابی پس از افشا", "summary": "حساب در چت به اشتراک گذاشته شد اما با تغییر سریع تمام رمزهای تکراری، آسیب‌های احتمالی به موقع مهار گردید." },
+    { "id": "end-exposed", "kind": "end", "outcome": "compromised", "title": "رمز به اشتراک گذاشته شده فعال باقی ماند", "summary": "رمز عبور افشا شده در چندین سامانه فعال ماند و زمینه نفوذ غیرمجاز را فراهم ساخت." }
   ],
   "remediation": { "trainingModuleIds": ["never_share_credentials"] }
 }

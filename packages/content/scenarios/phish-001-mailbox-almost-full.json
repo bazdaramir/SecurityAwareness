@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "key": "PHISH-001",
-  "title": "Mailbox Almost Full",
-  "summary": "An \"IT Helpdesk\" email warns that your mailbox will stop receiving mail unless you act now.",
+  "title": "صندوق ایمیل در آستانه تکمیل ظرفیت",
+  "summary": "ایمیلی با عنوان «پشتیبانی فناوری اطلاعات» هشدار می‌دهد که در صورت عدم اقدام فوری، دریافت ایمیل‌های شما متوقف خواهد شد.",
   "domain": "phishing",
   "audience": ["all_users"],
   "estimatedMinutes": 3,
   "learningObjectives": [
     {
       "id": "spot-credential-phish",
-      "goal": "Improve recognition of credential-harvesting phishing.",
-      "objective": "Learner checks the real link destination and uses a known route instead of the email link.",
-      "expectedOutcome": "Learner does not follow the link, and reports the message."
+      "goal": "تقویت مهارت شناسایی فیشینگ سرقت اطلاعات ورود (Credential Harvesting).",
+      "objective": "فراگیر مقصد واقعی پیوند را بررسی کرده و به جای کلیک روی لینک ایمیل، از مسیر معتبر و رسمی اقدام می‌کند.",
+      "expectedOutcome": "فراگیر وارد لینک مشکوک نمی‌شود و پیام را بلافاصله به تیم امنیت گزارش می‌کند."
     }
   ],
   "targetSkills": ["phishing_recognition", "link_verification", "urgency_resistance", "credential_hygiene", "incident_reporting"],
   "cues": ["urgency", "fear", "impersonation"],
   "riskTags": ["credential_harvesting"],
   "difficulty": { "cueSubtlety": 1, "contextRealism": 1, "ambiguity": 1, "urgencyPressure": 3, "authorityPressure": 2, "socialPressure": 1, "technicalComplexity": 1 },
-  "context": { "setting": "Monday morning. You're working through your inbox at Halvorsen Freight." },
+  "context": { "setting": "صبح دوشنبه است و شما در حال بررسی صندوق ورودی ایمیل‌های کاری خود در هالوورسن هستید." },
   "entryNodeId": "storage-email",
   "nodes": [
     {
@@ -26,32 +26,32 @@
       "kind": "decision",
       "artifact": {
         "type": "email",
-        "from": { "name": "Halvorsen IT Helpdesk", "address": "helpdesk@hf-it-support.com" },
+        "from": { "name": "پشتیبانی فناوری اطلاعات هالوورسن", "address": "helpdesk@hf-it-support.com" },
         "to": "you@halvorsenfreight.com",
-        "subject": "ACTION REQUIRED: Mailbox 98% full – incoming mail will be blocked",
-        "receivedAt": "Mon 08:12",
+        "subject": "اقدام فوری: ظرفیت صندوق پستی ۹۸٪ پر شده است – ایمیل‌های دریافتی مسدود خواهند شد",
+        "receivedAt": "دوشنبه ۰۸:۱۲",
         "body": [
-          "Dear User,",
-          "Your mailbox has reached 98% of its storage limit. Incoming messages will be rejected within 2 hours.",
-          "To avoid losing emails, verify your account and upgrade your storage now.",
-          "IT Helpdesk"
+          "کاربر گرامی،",
+          "حجم صندوق پستی شما به ۹۸٪ ظرفیت مجاز رسیده است. تا ۲ ساعت آینده تمام پیام‌های دریافتی جدید برگشت خواهند خورد.",
+          "جهت جلوگیری از حذف و از دست رفتن ایمیل‌ها، همین حالا حساب خود را تایید و ظرفیت ذخیره‌سازی را ارتقا دهید.",
+          "میز خدمت فناوری اطلاعات"
         ],
         "links": [
-          { "id": "upgrade-link", "text": "Upgrade storage now", "displayedUrl": "https://mail.halvorsenfreight.com/storage", "actualUrl": "https://halvorsenfreight.portal-login.net/verify" }
+          { "id": "upgrade-link", "text": "ارتقای فوری ظرفیت ایمیل", "displayedUrl": "https://mail.halvorsenfreight.com/storage", "actualUrl": "https://halvorsenfreight.portal-login.net/verify" }
         ],
         "attachments": [],
-        "banner": "External sender"
+        "banner": "فرستنده خارج از سازمان"
       },
-      "prompt": "What do you do?",
+      "prompt": "در مواجهه با این ایمیل چه اقدامی انجام می‌دهید؟",
       "cues": ["urgency", "fear", "impersonation"],
       "inspectables": [
-        { "id": "storage-sender", "kind": "sender", "label": "Sender address", "reveals": "helpdesk@hf-it-support.com is an external domain. Halvorsen IT emails come from @halvorsenfreight.com.", "cues": ["impersonation"] },
-        { "id": "storage-link", "kind": "link", "targetRef": "upgrade-link", "label": "Where the link really goes", "reveals": "The link actually opens https://halvorsenfreight.portal-login.net/verify — a site owned by portal-login.net, not Halvorsen Freight.", "cues": ["impersonation"] }
+        { "id": "storage-sender", "kind": "sender", "label": "آدرس فرستنده ایمیل", "reveals": "آدرس helpdesk@hf-it-support.com متعلق به یک دامنه خارجی و متفرقه است. ایمیل‌های رسمی واحد فناوری اطلاعات منحصراً با پسوند @halvorsenfreight.com ارسال می‌شوند.", "cues": ["impersonation"] },
+        { "id": "storage-link", "kind": "link", "targetRef": "upgrade-link", "label": "بررسی آدرس واقعی مقصد پیوند", "reveals": "این پیوند در حقیقت آدرس https://halvorsenfreight.portal-login.net/verify را باز می‌کند — دامنه‌ای متعلق به portal-login.net و کاملاً خارج از سرورهای سازمان.", "cues": ["impersonation"] }
       ],
       "options": [
         {
           "id": "click-upgrade",
-          "label": "Click \"Upgrade storage now\"",
+          "label": "روی دکمه «ارتقای فوری ظرفیت ایمیل» کلیک کنید",
           "classification": "unsafe",
           "behaviors": ["link_clicked"],
           "scoreDelta": -2,
@@ -62,16 +62,16 @@
           ],
           "next": "fake-login",
           "feedback": {
-            "whatHappened": "The link opened a fake sign-in page on an external domain.",
-            "why": "The email used a deadline and fear of losing mail to rush you past checking where the link goes.",
-            "signals": ["External sender pretending to be IT", "Generic greeting \"Dear User\"", "Link destination is portal-login.net"],
-            "nextTime": "Preview the real link destination, or open your mailbox settings yourself.",
+            "whatHappened": "پیوند، یک صفحه جعلی لاگین روی یک دامنه خارجی و ناشناس را باز کرد.",
+            "why": "ایمیل با ایجاد حس اضطرار زمانی و ترس از مسدود شدن نامه‌ها، قصد فریب شما برای عدم بررسی دامنه را داشت.",
+            "signals": ["فرستنده خارجی با جعل هویت پشتیبانی IT", "خطاب عمومی و نامشخص «کاربر گرامی»", "مقصد پیوند دامنه portal-login.net است"],
+            "nextTime": "پیش‌نمایش آدرس پیوند را بررسی کنید یا مستقیماً تنظیمات صندوق پستی را به صورت دستی باز نمایید.",
             "reinforcedSkills": ["link_verification"]
           }
         },
         {
           "id": "check-myself",
-          "label": "Open your mailbox settings yourself to check the storage",
+          "label": "مستقلاً وارد بخش تنظیمات وب‌میل خود شوید تا میزان فضای واقعی را بررسی کنید",
           "classification": "safe",
           "behaviors": ["verified_independent_channel"],
           "scoreDelta": 2,
@@ -82,16 +82,16 @@
           ],
           "next": "storage-fine",
           "feedback": {
-            "whatHappened": "Your real mailbox settings show 41% of storage used.",
-            "why": "Going to the service yourself bypasses whatever the email links to.",
-            "signals": ["Claim can't be confirmed in the real system"],
-            "nextTime": "Keep using known routes for anything account-related.",
+            "whatHappened": "تنظیمات واقعی ایمیل نشان داد تنها ۴۱٪ از حجم مجاز استفاده شده است.",
+            "why": "مراجعه مستقیم به سامانه مستقل، اثرگذاری پیوندهای جعلی را خنثی می‌کند.",
+            "signals": ["ادعای ایمیل در سیستم واقعی صحت ندارد"],
+            "nextTime": "همواره برای مدیریت حساب‌های کاربری از مسیرهای معتبر شناخته‌شده اقدام کنید.",
             "reinforcedSkills": ["link_verification"]
           }
         },
         {
           "id": "report-now",
-          "label": "Report the email with the Report button",
+          "label": "ایمیل را با دکمه «گزارش فیشینگ» به واحد امنیت ارسال کنید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
@@ -102,16 +102,16 @@
           ],
           "next": "end-reported",
           "feedback": {
-            "whatHappened": "Security received the report and removed the email from other inboxes.",
-            "why": "Mass phishing reaches many people. Early reports let security pull it before someone clicks.",
-            "signals": ["External sender", "Urgent deadline", "Mismatched link"],
-            "nextTime": "Exactly right.",
+            "whatHappened": "واحد امنیت گزارش شما را دریافت کرد و بلافاصله این ایمیل مخرب را از صندوق پستی تمام همکاران پاکسازی نمود.",
+            "why": "فیشینگ‌های انبوه همزمان برای افراد زیادی ارسال می‌شوند؛ گزارش سریع شما سازمان را ایمن کرد.",
+            "signals": ["فرستنده جعلی خارجی", "مهلت اضطراری غیرمنطقی", "تطابق نداشتن لینک با دامنه اصلی"],
+            "nextTime": "اقدامی کاملاً هوشمندانه و صحیح.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "delete-storage",
-          "label": "Delete the email",
+          "label": "ایمیل را صرفاً حذف کنید (Delete)",
           "classification": "partially_safe",
           "behaviors": ["ignored_message"],
           "scoreDelta": 0,
@@ -121,10 +121,10 @@
           ],
           "next": "end-deleted",
           "feedback": {
-            "whatHappened": "You avoided the trap, but colleagues who received the same email weren't protected.",
-            "why": "Deleting keeps you safe; reporting keeps everyone safe.",
-            "signals": ["Mass phishing campaign"],
-            "nextTime": "Use the Report button — it also removes the email for you.",
+            "whatHappened": "شما از دام خطر گریختید، اما سایر همکارانی که همین ایمیل را دریافت کرده بودند محافظت نشدند.",
+            "why": "حذف کردن شما را ایمن نگه می‌دارد، اما گزارش کردن کل سازمان را محافظت می‌کند.",
+            "signals": ["کمپین فیشینگ هدفمند و سراسری"],
+            "nextTime": "از دکمه گزارش فیشینگ استفاده کنید — این کار به طور خودکار ایمیل را برای شما نیز حذف می‌کند.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
@@ -136,19 +136,19 @@
       "artifact": {
         "type": "web_page",
         "url": "https://halvorsenfreight.portal-login.net/verify",
-        "title": "Halvorsen Freight – Mailbox Verification",
-        "description": ["A sign-in page with the Halvorsen Freight logo asks for your email address and password to \"confirm ownership\" before increasing storage."],
-        "fieldLabels": ["Email address", "Password"]
+        "title": "سامانه احراز هویت پست الکترونیک هالوورسن",
+        "description": ["یک صفحه ورود با نشان و لوگوی سازمان که قبل از افزایش حجم، نام کاربری و رمز عبور شما را برای «تایید مالکیت حساب» درخواست می‌کند."],
+        "fieldLabels": ["آدرس پست الکترونیک", "رمز عبور"]
       },
-      "prompt": "The page looks like the company sign-in. What do you do?",
+      "prompt": "صفحه کاملاً شبیه پرتال ورود سازمانی طراحی شده است. چه تصمیمی می‌گیرید؟",
       "cues": ["impersonation"],
       "inspectables": [
-        { "id": "login-url", "kind": "url", "label": "Address bar", "reveals": "The address is halvorsenfreight.portal-login.net — the company name is only a subdomain of someone else's site.", "cues": ["impersonation"] }
+        { "id": "login-url", "kind": "url", "label": "بررسی نوار آدرس مرورگر", "reveals": "آدرس واقعی halvorsenfreight.portal-login.net است — نام سازمان صرفاً به عنوان یک ساب‌دامین در سایتی متعلق به اشخاص متفرقه درج شده است.", "cues": ["impersonation"] }
       ],
       "options": [
         {
           "id": "enter-password",
-          "label": "Sign in to upgrade the storage",
+          "label": "نام کاربری و رمز عبور را جهت ارتقای فضای ایمیل وارد کنید",
           "classification": "unsafe",
           "behaviors": ["credentials_submitted"],
           "scoreDelta": -3,
@@ -158,16 +158,16 @@
           ],
           "next": "after-submit",
           "feedback": {
-            "whatHappened": "In a real attack, your password would now belong to the attacker. (Nothing was collected in this simulation.)",
-            "why": "Sign-in pages reached from email links are the most common way passwords are stolen.",
-            "signals": ["Address bar shows portal-login.net"],
-            "nextTime": "Only sign in on pages you opened yourself. Check the address bar first.",
+            "whatHappened": "در یک حمله واقعی، رمز شما در اختیار مهاجم قرار می‌گرفت. (در این محیط شبیه‌سازی هیچ رمزی ذخیره نمی‌شود).",
+            "why": "صفحات جعلی هدایت‌شده از لینک‌های ایمیل، اصلی‌ترین روش سرقت رمزهای عبور کاربران هستند.",
+            "signals": ["نوار آدرس دامنه portal-login.net را نشان می‌دهد"],
+            "nextTime": "فقط در صفحاتی وارد شوید که خودتان باز کرده‌اید و پیش از ورود، آدرس سایت را چک کنید.",
             "reinforcedSkills": ["credential_hygiene"]
           }
         },
         {
           "id": "close-and-report",
-          "label": "Close the page and report the email",
+          "label": "صفحه را فوراً ببندید و ایمیل دریافتی را گزارش کنید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 1,
@@ -177,10 +177,10 @@
           ],
           "next": "end-contained",
           "feedback": {
-            "whatHappened": "You stopped before entering anything and alerted security.",
-            "why": "Recognizing a fake page before entering credentials prevents the damage.",
-            "signals": ["Unfamiliar domain in the address bar"],
-            "nextTime": "Check the link before clicking so you never reach this point.",
+            "whatHappened": "پیش از وارد کردن هرگونه اطلاعاتی دست نگه داشتید و تیم امنیت را مطلع ساختید.",
+            "why": "تشخیص صفحه جعلی پیش از ثبت اطلاعات از وقوع حادثه امنیتی جلوگیری می‌کند.",
+            "signals": ["دامنه ناشناس و نامعتبر در نوار آدرس مرورگر"],
+            "nextTime": "قبل از کلیک، پیوند را چک کنید تا اصلاً به چنین صفحه‌ای هدایت نشوید.",
             "reinforcedSkills": ["credential_hygiene", "incident_reporting"]
           }
         }
@@ -191,16 +191,16 @@
       "kind": "decision",
       "artifact": {
         "type": "narrative",
-        "title": "A few minutes later",
-        "text": ["The page said \"Storage upgraded successfully\". Your mailbox looks normal. You now notice the address bar showed portal-login.net."]
+        "title": "چند دقیقه بعد",
+        "text": ["پیامی با عنوان «ظرفیت ذخیره‌سازی با موفقیت ارتقا یافت» نمایش داده شد و صندوق پستی شما عادی به نظر می‌رسد. اکنون متوجه می‌شوید که نوار آدرس دامنه portal-login.net را نشان می‌داد."]
       },
-      "prompt": "Nothing seems wrong. What do you do?",
+      "prompt": "ظاهراً هیچ اتفاق مشکوک دیگری نیفتاده است. در این وضعیت چه اقدامی انجام می‌دهید؟",
       "cues": ["fear"],
       "inspectables": [],
       "options": [
         {
           "id": "report-and-reset",
-          "label": "Change your password through the official portal and report what happened",
+          "label": "از طریق پرتال رسمی رمز عبور خود را فوراً تغییر دهید و اتفاق رخ داده را به امنیت گزارش کنید",
           "classification": "safe",
           "behaviors": ["reported", "password_changed"],
           "scoreDelta": 2,
@@ -210,26 +210,26 @@
           ],
           "next": "end-contained",
           "feedback": {
-            "whatHappened": "Security reset your sessions and checked your account — no misuse had happened yet.",
-            "why": "Fast, honest reporting is the most important step after a mistake. Attackers often wait before using stolen credentials.",
-            "signals": ["Credentials entered on an external site"],
-            "nextTime": "You did the right thing. Report just as quickly next time.",
+            "whatHappened": "تیم امنیت نشست‌های فعال شما را ابطال کرد و پیش از هرگونه سوءاستفاده، حساب ایمن گردید.",
+            "why": "گزارش سریع و صادقانه پس از یک اشتباه، مهم‌ترین گام امنیتی است. مهاجمان معمولاً فوراً از رمز استفاده نمی‌کنند.",
+            "signals": ["ورود اطلاعات حساس در وب‌سایت نامعتبر خارجی"],
+            "nextTime": "رفتار بسیار مناسبی داشتید؛ گزارش سریع جلوی نفوذ را گرفت.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "say-nothing",
-          "label": "Keep quiet — nothing bad seems to have happened",
+          "label": "سکوت کنید — چون به نظر نمی‌رسد اتفاق بدی افتاده باشد",
           "classification": "unsafe",
           "behaviors": ["incident_concealed"],
           "scoreDelta": -3,
           "skillEffects": [{ "skill": "incident_reporting", "delta": -3 }],
           "next": "end-compromised",
           "feedback": {
-            "whatHappened": "Two days later, your account was used to send phishing emails to customers.",
-            "why": "Stolen credentials are often used later, when nobody is watching. Only a report would have triggered a reset.",
-            "signals": ["You knew the site was suspicious"],
-            "nextTime": "Always report — you won't be blamed for an honest mistake.",
+            "whatHappened": "دو روز بعد، از حساب کاربری شما برای ارسال ایمیل‌های فیشینگ و آلوده به مشتریان استفاده شد.",
+            "why": "رمزهای به سرقت رفته در فرصت مناسب به کار گرفته می‌شوند و تنها گزارش شما می‌توانست مانع شود.",
+            "signals": ["اطلاع از مشکوک بودن سایت و کتمان آن"],
+            "nextTime": "همواره رخدادها را گزارش کنید — بابت اشتباه ناخواسته هیچ توبیخی صورت نخواهد گرفت.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
@@ -240,16 +240,16 @@
       "kind": "decision",
       "artifact": {
         "type": "narrative",
-        "title": "Mailbox settings",
-        "text": ["Storage used: 41% of 50 GB. There's no warning in the real mail system."]
+        "title": "بررسی تنظیمات واقعی صندوق پستی",
+        "text": ["حجم مصرف شده: ۴۱٪ از ۵۰ گیگابایت. هیچ هشدار یا اخطاری در سامانه واقعی ایمیل وجود ندارد."]
       },
-      "prompt": "The email's claim was false. What now?",
+      "prompt": "مشخص شد ادعای ایمیل کذب بوده است. چه اقدامی می‌کنید؟",
       "cues": [],
       "inspectables": [],
       "options": [
         {
           "id": "report-after-check",
-          "label": "Report the email",
+          "label": "ایمیل را به تیم امنیت گزارش کنید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
@@ -259,35 +259,35 @@
           ],
           "next": "end-reported",
           "feedback": {
-            "whatHappened": "Security removed the email from 214 other inboxes.",
-            "why": "Your check confirmed it was phishing; your report protected everyone else.",
-            "signals": ["False storage warning"],
-            "nextTime": "Perfect sequence: check safely, then report.",
+            "whatHappened": "تیم امنیت این ایمیل مخرب را از صندوق پستی ۲۱۴ کارمند دیگر پاکسازی کرد.",
+            "why": "بررسی مستقل شما جعلی بودن آن را اثبات کرد و گزارش شما کل شرکت را در امان نگه داشت.",
+            "signals": ["هشدار ساختگی ظرفیت ایمیل"],
+            "nextTime": "ترتیب اقدامات عالی بود: بررسی امن و سپس گزارش‌دهی فوری.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "delete-after-check",
-          "label": "Delete it and move on",
+          "label": "آن را پاک کرده و به ادامه کار خود بپردازید",
           "classification": "partially_safe",
           "behaviors": ["ignored_message"],
           "scoreDelta": 0,
           "skillEffects": [{ "skill": "incident_reporting", "delta": -1 }],
           "next": "end-deleted",
           "feedback": {
-            "whatHappened": "You were safe, but the phishing email stayed in other people's inboxes.",
-            "why": "Security can only remove messages it knows about.",
-            "signals": ["Mass phishing"],
-            "nextTime": "Report confirmed phishing so others are protected.",
+            "whatHappened": "شما آسیبی ندیدید اما این ایمیل فیشینگ در صندوق پستی همکاران دیگر باقی ماند.",
+            "why": "تیم امنیت تنها حملاتی را می‌تواند خنثی کند که از آن‌ها باخبر شود.",
+            "signals": ["ارسال فیشینگ انبوه در سطح سازمان"],
+            "nextTime": "فیشینگ‌های محرز شده را گزارش کنید تا دیگران نیز محافظت شوند.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
       ]
     },
-    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "Phish reported", "summary": "No credentials were exposed, and your report helped remove the campaign for everyone." },
-    { "id": "end-deleted", "kind": "end", "outcome": "contained", "title": "Avoided, not reported", "summary": "You stayed safe, but the campaign kept reaching colleagues." },
-    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Contained by reporting", "summary": "Quick reporting limited the damage. Security could act because you told them." },
-    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "Account misused", "summary": "The stolen password was used to phish customers before anyone noticed." }
+    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "گزارش موفقیت‌آمیز فیشینگ", "summary": "هیچ رمز عبوری افشا نشد و گزارش شما مانع از قربانی شدن همکاران گردید." },
+    { "id": "end-deleted", "kind": "end", "outcome": "contained", "title": "جلوگیری از خطر بدون گزارش‌دهی", "summary": "شما ایمن ماندید، اما این کمپین فریبکارانه همچنان سایر همکاران را تهدید می‌کند." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "مهار آسیب با گزارش به موقع", "summary": "گزارش سریع پیامدهای اشتباه را به حداقل رساند و به تیم امنیت امکان اقدام به موقع داد." },
+    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "سوءاستفاده از حساب کاربری", "summary": "رمز عبور سرقت‌شده پیش از آنکه کسی متوجه شود، برای اقدامات مخرب مورد سوءاستفاده قرار گرفت." }
   ],
   "remediation": { "trainingModuleIds": ["inspect_senders_and_links", "report_early_no_blame"] }
 }

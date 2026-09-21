@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "key": "SMISH-001",
-  "title": "Parcel Redelivery Fee",
-  "summary": "A text message on your work phone says a parcel is on hold until you pay a small fee.",
+  "title": "هزینه ارسال مجدد بسته پستی (اسمیشینگ)",
+  "summary": "پیامکی روی تلفن کاری دریافت می‌کنید که مدعی است بسته پستی شما معلق شده و نیازمند پرداخت هزینه‌ای ناچیز است.",
   "domain": "smishing",
   "audience": ["all_users"],
   "estimatedMinutes": 2,
   "learningObjectives": [
     {
       "id": "sms-link",
-      "goal": "Improve recognition of phishing delivered by text message.",
-      "objective": "Learner recognizes an SMS lure and checks parcel status through a known route.",
-      "expectedOutcome": "Learner does not open the link or enter payment details, and reports the message."
+      "goal": "تقویت مهارت شناسایی فیشینگ‌های پیامکی (Smishing).",
+      "objective": "فراگیر طعمه پیامکی را تشخیص داده و وضعیت بسته را از طریق مسیرهای رسمی و مستقل بررسی می‌کند.",
+      "expectedOutcome": "فراگیر لینک را باز نکرده، اطلاعات کارت بانکی را وارد نمی‌کند و پیامک را به امنیت گزارش می‌دهد."
     }
   ],
   "targetSkills": ["phishing_recognition", "link_verification", "urgency_resistance", "incident_reporting"],
-  "cues": ["urgency", "curiosity", "impersonation", "financial_pressure"],
+  "cues": ["urgency", "curiosity", "impersonation"],
   "riskTags": ["mobile", "payment_card_theft"],
   "difficulty": { "cueSubtlety": 1, "contextRealism": 2, "ambiguity": 2, "urgencyPressure": 3, "authorityPressure": 1, "socialPressure": 1, "technicalComplexity": 1 },
-  "context": { "setting": "You're between meetings and have ordered office supplies for your team this week." },
+  "context": { "setting": "بین دو جلسه کاری هستید و این هفته برای تیم خود اقلام و ملزومات اداری سفارش داده بودید." },
   "entryNodeId": "sms",
   "nodes": [
     {
@@ -28,22 +28,22 @@
         "type": "sms",
         "sender": "+44 7700 900418",
         "messages": [
-          { "text": "ParcelSwift: Your parcel HF-22871 is on hold due to an unpaid redelivery fee of 1.99. Pay within 12 hrs or it will be returned: parcelswift.delivery-fee.com/HF22871", "at": "13:02" }
+          { "text": "پست سریع پارسل‌سویفت: بسته شماره HF-22871 شما به دلیل عدم پرداخت ۱.۹۹ یورو هزینه ارسال مجدد معلق شده است. جهت جلوگیری از برگشت بسته، ظرف ۱۲ ساعت از طریق لینک زیر پرداخت فرمایید: parcelswift.delivery-fee.com/HF22871", "at": "۱۳:۰۲" }
         ],
         "links": [
           { "id": "sms-link", "text": "parcelswift.delivery-fee.com/HF22871", "displayedUrl": "parcelswift.delivery-fee.com/HF22871", "actualUrl": "https://parcelswift.delivery-fee.com/HF22871" }
         ]
       },
-      "prompt": "What do you do?",
-      "cues": ["urgency", "curiosity", "impersonation", "financial_pressure"],
+      "prompt": "در مواجهه با این پیامک چه اقدامی انجام می‌دهید؟",
+      "cues": ["urgency", "curiosity", "impersonation"],
       "inspectables": [
-        { "id": "sms-sender-check", "kind": "sender", "label": "Sender number", "reveals": "A regular mobile number, not a delivery company's short code or registered sender name.", "cues": ["impersonation"] },
-        { "id": "sms-link-check", "kind": "link", "targetRef": "sms-link", "label": "Link domain", "reveals": "The site belongs to delivery-fee.com. \"parcelswift\" is only a subdomain.", "cues": ["impersonation"] }
+        { "id": "sms-sender-check", "kind": "sender", "label": "بررسی شماره فرستنده", "reveals": "پیامک از یک شماره موبایل عادی ارسال شده، نه از سرشماره‌های رسمی و ثبت‌شده شرکت‌های پستی.", "cues": ["impersonation"] },
+        { "id": "sms-link-check", "kind": "link", "targetRef": "sms-link", "label": "بررسی دامنه پیوند داخل پیامک", "reveals": "دامنه اصلی سایت delivery-fee.com است و عبارت parcelswift صرفاً یک ساب‌دامین برای فریب کاربر است.", "cues": ["impersonation"] }
       ],
       "options": [
         {
           "id": "tap-link",
-          "label": "Tap the link — it's only 1.99",
+          "label": "روی لینک بزنید و پرداخت کنید — مبلغ ناچیزی است (۱.۹۹ یورو)",
           "classification": "unsafe",
           "behaviors": ["link_clicked"],
           "scoreDelta": -2,
@@ -54,16 +54,16 @@
           ],
           "next": "card-page",
           "feedback": {
-            "whatHappened": "The link opened a payment page asking for your full card details.",
-            "why": "Small fees lower suspicion; the real target is your card details, and sometimes your work sign-in.",
-            "signals": ["Mobile-number sender", "Lookalike domain", "Short deadline"],
-            "nextTime": "Check parcel status in the courier's official app or website, or with whoever placed the order.",
+            "whatHappened": "پیوند، یک درگاه پرداخت جعلی را باز کرد که کل مشخصات کارت بانکی شما را مطالبه می‌کرد.",
+            "why": "مبالغ بسیار کم شک کاربر را برنمی‌انگیزد؛ هدف اصلی سرقت کامل اطلاعات کارت اعتباری شماست.",
+            "signals": ["ارسال از شماره موبایل عادی", "دامنه جعلی و ساختگی", "مهلت ضرب‌الاجل ۱۲ ساعته"],
+            "nextTime": "وضعیت بسته را در اپلیکیشن رسمی یا سایت اصلی شرکت پست رهگیری کنید.",
             "reinforcedSkills": ["link_verification"]
           }
         },
         {
           "id": "check-order",
-          "label": "Check the order status in the supplier portal you ordered from",
+          "label": "وضعیت سفارش را در پرتال اصلی تامین‌کننده‌ای که از آن خرید کرده‌اید بررسی کنید",
           "classification": "safe",
           "behaviors": ["verified_independent_channel"],
           "scoreDelta": 2,
@@ -73,16 +73,16 @@
           ],
           "next": "order-fine",
           "feedback": {
-            "whatHappened": "The supplier portal shows your order was delivered to reception this morning.",
-            "why": "Checking through a known route answers the question without touching the suspicious link.",
-            "signals": ["Unexpected fee request"],
-            "nextTime": "Great habit.",
+            "whatHappened": "پرتال تامین‌کننده نشان داد بسته صبح امروز تحویل پذیرش ساختمان شده است.",
+            "why": "راستی‌آزمایی از کانال مطمئن، بدون نیاز به دست زدن به لینک مشکوک واقعیت را آشکار ساخت.",
+            "signals": ["درخواست نامتعارف هزینه اضافی پستی"],
+            "nextTime": "عادت بسیار ارزشمند و صحیح.",
             "reinforcedSkills": ["link_verification"]
           }
         },
         {
           "id": "report-sms",
-          "label": "Report the text to the service desk and delete it",
+          "label": "پیامک را به میز خدمت IT گزارش داده و آن را حذف کنید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
@@ -92,10 +92,10 @@
           ],
           "next": "end-reported",
           "feedback": {
-            "whatHappened": "The service desk logged the number and shared a warning with staff who have work phones.",
-            "why": "Smishing campaigns often target many employees' work phones at once.",
-            "signals": ["Mobile number sender", "Suspicious domain"],
-            "nextTime": "Well done.",
+            "whatHappened": "میز خدمت شماره فرستنده را ثبت کرد و به کلیه کارکنان دارای گوشی سازمانی هشدار داد.",
+            "why": "حملات اسمیشینگ همزمان برای تلفن‌های همراه تعداد زیادی از کارکنان ارسال می‌شود.",
+            "signals": ["ارسال از شماره موبایل شخصی", "دامنه اینترنتی مشکوک"],
+            "nextTime": "آفرین، اقدام کاملاً درست و به موقع.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
@@ -107,17 +107,17 @@
       "artifact": {
         "type": "web_page",
         "url": "https://parcelswift.delivery-fee.com/HF22871/pay",
-        "title": "ParcelSwift – Pay redelivery fee",
-        "description": ["Amount due: 1.99. Enter your card number, expiry date and security code to reschedule delivery."],
-        "fieldLabels": ["Card number", "Expiry", "Security code"]
+        "title": "پارسل‌سویفت – پرداخت هزینه ارسال مجدد",
+        "description": ["مبلغ قابل پرداخت: ۱.۹۹ یورو. برای زمان‌بندی مجدد ارسال، شماره کارت، تاریخ انقضا و کد امنیتی (CVV2) را وارد نمایید."],
+        "fieldLabels": ["شماره کارت بانکی", "تاریخ انقضا", "کد امنیتی (CVV2)"]
       },
-      "prompt": "What now?",
-      "cues": ["urgency", "financial_pressure"],
+      "prompt": "در این صفحه پرداخت چه تصمیمی می‌گیرید؟",
+      "cues": ["urgency"],
       "inspectables": [],
       "options": [
         {
           "id": "pay-fee",
-          "label": "Pay the fee with your company card",
+          "label": "هزینه را با کارت شرکتی یا شخصی پرداخت کنید",
           "classification": "unsafe",
           "behaviors": ["payment_executed"],
           "scoreDelta": -3,
@@ -127,16 +127,16 @@
           ],
           "next": "end-card-stolen",
           "feedback": {
-            "whatHappened": "In a real attack, the card details would be used for fraudulent purchases within hours. (No details were collected.)",
-            "why": "Card pages reached from text-message links are a common fraud route.",
-            "signals": ["Payment request from an unverified link"],
-            "nextTime": "Never pay fees through links in texts. If you already did, report it to the service desk and card issuer immediately.",
+            "whatHappened": "در یک حمله واقعی، مشخصات کارت شما ظرف چند ساعت برای خریدهای غیرمجاز مورد سوءاستفاده قرار می‌گرفت.",
+            "why": "صفحات جعلی پرداخت ناشی از پیامک یکی از متداول‌ترین شگردهای فیشینگ و کلاهبرداری کارت‌های بانکی است.",
+            "signals": ["درخواست پرداخت از طریق پیوند پیامکی تاییدنشده"],
+            "nextTime": "هرگز از طریق لینک‌های پیامکی پرداخت انجام ندهید و در صورت وقوع، کارت را سریعاً مسدود کنید.",
             "reinforcedSkills": ["phishing_recognition"]
           }
         },
         {
           "id": "close-card-report",
-          "label": "Close the page and report the text",
+          "label": "صفحه را فوراً ببندید و پیامک را به میز خدمت گزارش دهید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 1,
@@ -146,10 +146,10 @@
           ],
           "next": "end-contained",
           "feedback": {
-            "whatHappened": "No details were entered, and the service desk was alerted.",
-            "why": "Stopping at the payment page avoided any loss.",
-            "signals": ["Card details requested for a tiny fee"],
-            "nextTime": "Check the link domain before tapping next time.",
+            "whatHappened": "هیچ اطلاعاتی وارد نشد و میز خدمت از کمپین فعال فیشینگ مطلع گردید.",
+            "why": "توقف در صفحه پرداخت مانع از هرگونه ضرر و زیان مالی شد.",
+            "signals": ["مطالبه اطلاعات حساس کارت برای مبلغی ناچیز"],
+            "nextTime": "پیش از لمس لینک در پیامک، دامنه مقصد را ارزیابی نمایید.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
@@ -158,49 +158,49 @@
     {
       "id": "order-fine",
       "kind": "decision",
-      "artifact": { "type": "narrative", "title": "Supplier portal", "text": ["Order #HF-22871: Delivered 09:14, signed for at reception."] },
-      "prompt": "The text was fake. What next?",
+      "artifact": { "type": "narrative", "title": "پرتال تامین‌کننده", "text": ["سفارش شماره HF-22871: تحویل در ساعت ۰۹:۱۴، امضاشده توسط پذیرش ساختمان شرکت."] },
+      "prompt": "مشخص شد پیامک کاملاً ساختگی بوده است. اکنون چه اقدامی می‌کنید؟",
       "cues": [],
       "inspectables": [],
       "options": [
         {
           "id": "report-after-order",
-          "label": "Report the text to the service desk",
+          "label": "پیامک جعلی را به میز خدمت IT گزارش کنید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
           "skillEffects": [{ "skill": "incident_reporting", "delta": 2 }],
           "next": "end-reported",
           "feedback": {
-            "whatHappened": "The service desk warned other work-phone users.",
-            "why": "Reporting turns your check into protection for others.",
-            "signals": ["Fake delivery text"],
-            "nextTime": "Perfect.",
+            "whatHappened": "میز خدمت به سایر همکارانی که تلفن همراه کاری دارند اطلاع‌رسانی و هشدار داد.",
+            "why": "گزارش شما بررسی فردی را به یک سپر حفاظتی برای کل سازمان تبدیل کرد.",
+            "signals": ["پیامک جعلی تحویل بسته"],
+            "nextTime": "عالی و بدون نقص.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "delete-sms",
-          "label": "Delete the text",
+          "label": "صرفاً پیامک را پاک کنید",
           "classification": "partially_safe",
           "behaviors": ["ignored_message"],
           "scoreDelta": 0,
           "skillEffects": [{ "skill": "incident_reporting", "delta": -1 }],
           "next": "end-ignored",
           "feedback": {
-            "whatHappened": "You're safe, but nobody else was warned.",
-            "why": "Colleagues ordering supplies may get the same text.",
-            "signals": ["Campaign targeting work phones"],
-            "nextTime": "Report it too.",
+            "whatHappened": "شما ایمن ماندید، اما همکاران دیگر از این کمپین فریبکارانه باخبر نشدند.",
+            "why": "سایر همکارانی که منتظر بسته هستند ممکن است فریب این پیامک را بخورند.",
+            "signals": ["کمپین پیامکی علیه پرسنل سازمان"],
+            "nextTime": "علاوه بر حذف، گزارش را نیز ثبت نمایید.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
       ]
     },
-    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "Smishing reported", "summary": "No details shared, and colleagues were warned." },
-    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Stopped at the payment page", "summary": "No card details were entered." },
-    { "id": "end-ignored", "kind": "end", "outcome": "contained", "title": "Safe but unreported", "summary": "You avoided the scam, but others weren't warned." },
-    { "id": "end-card-stolen", "kind": "end", "outcome": "compromised", "title": "Card details stolen", "summary": "In a real attack, the company card would be used for fraud." }
+    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "گزارش موفق اسمیشینگ", "summary": "هیچ اطلاعاتی افشا نشد و به کلیه همکاران شرکت هشدار لازم داده شد." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "توقف در درگاه پرداخت", "summary": "هیچ اطلاعات کارتی وارد نشد و خسارتی به بار نیامد." },
+    { "id": "end-ignored", "kind": "end", "outcome": "contained", "title": "ایمنی فردی بدون ثبت هشدار", "summary": "شما از دام گریختید، اما خطرات پیامک برای دیگران مهار نشد." },
+    { "id": "end-card-stolen", "kind": "end", "outcome": "compromised", "title": "سرقت اطلاعات کارت بانکی", "summary": "در حمله واقعی، اطلاعات کارت به سرقت رفته و مورد برداشت غیرمجاز قرار می‌گرفت." }
   ],
   "remediation": { "trainingModuleIds": ["inspect_senders_and_links", "report_early_no_blame"] }
 }

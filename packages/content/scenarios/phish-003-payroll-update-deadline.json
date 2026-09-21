@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "key": "PHISH-003",
-  "title": "Payroll Update Deadline",
-  "summary": "\"HR\" says your salary payment will be delayed unless you confirm your bank details today.",
+  "title": "مهلت نهایی به‌روزرسانی اطلاعات حقوق و دستمزد",
+  "summary": "پیامی از «منابع انسانی» هشدار می‌دهد که در صورت عدم تایید مشخصات بانکی تا پایان امروز، واریز حقوق ماهانه شما به تعویق خواهد افتاد.",
   "domain": "phishing",
   "audience": ["all_users"],
   "estimatedMinutes": 3,
   "learningObjectives": [
     {
       "id": "payroll-phish",
-      "goal": "Reduce disclosure of personal and financial data under authority and urgency pressure.",
-      "objective": "Learner recognizes urgency and authority cues and uses the known HR portal instead of the email.",
-      "expectedOutcome": "Learner does not use the attachment or link, verifies through the known HR portal, and reports."
+      "goal": "کاهش ریسک افشای اطلاعات هویتی و مالی تحت فشارهای ساختگی مقام بالادستی و فوریت زمانی.",
+      "objective": "فراگیر سرنخ‌های اضطرار و جعل هویت منابع انسانی را تشخیص داده و به جای ایمیل، از پرتال رسمی استفاده می‌کند.",
+      "expectedOutcome": "فراگیر فایل پیوست یا پیوند را باز نمی‌کند، موضوع را از پرتال رسمی منابع انسانی راستی‌آزمایی کرده و ایمیل را گزارش می‌دهد."
     }
   ],
   "targetSkills": ["phishing_recognition", "urgency_resistance", "authority_resistance", "attachment_awareness", "independent_verification"],
-  "cues": ["urgency", "authority", "fear", "impersonation", "financial_pressure"],
+  "cues": ["urgency", "authority", "fear", "impersonation"],
   "riskTags": ["personal_data", "payroll_fraud"],
   "difficulty": { "cueSubtlety": 3, "contextRealism": 3, "ambiguity": 2, "urgencyPressure": 4, "authorityPressure": 4, "socialPressure": 1, "technicalComplexity": 2 },
-  "context": { "setting": "It's the 24th — two days before payday." },
+  "context": { "setting": "بیست و چهارم ماه است — تنها دو روز تا زمان واریز حقوق و دستمزد ماهانه فرصت باقیست." },
   "entryNodeId": "payroll-email",
   "nodes": [
     {
@@ -26,35 +26,35 @@
       "kind": "decision",
       "artifact": {
         "type": "email",
-        "from": { "name": "Halvorsen HR – Payroll", "address": "payroll@halvorsenfreight-hr.payroll-verify.com" },
+        "from": { "name": "منابع انسانی هالوورسن – واحد حقوق و دستمزد", "address": "payroll@halvorsenfreight-hr.payroll-verify.com" },
         "to": "you@halvorsenfreight.com",
-        "subject": "Final notice: confirm bank details to avoid salary delay",
-        "receivedAt": "Tue 11:20",
+        "subject": "اخطار نهایی: تایید اطلاعات بانکی جهت جلوگیری از تاخیر در واریز حقوق",
+        "receivedAt": "سه‌شنبه ۱۱:۲۰",
         "body": [
-          "Following our migration to a new payroll provider, your bank details could not be verified.",
-          "Employees who do not confirm their details by 17:00 today will have this month's salary delayed until next cycle.",
-          "Complete the attached form or use the secure portal link below.",
-          "Human Resources – Payroll Team"
+          "به اطلاع می‌رساند در پی انتقال به سامانه جدید حقوق و دستمزد، اطلاعات شماره حساب و کارت بانکی شما تایید نشده است.",
+          "کارکنانی که تا ساعت ۱۷:۰۰ امروز اطلاعات خود را تایید ننمایند، واریز حقوق این ماه آن‌ها به دوره بعدی موکول خواهد شد.",
+          "فرم پیوست را تکمیل نمایید یا از پیوند پرتال امن زیر استفاده کنید.",
+          "مدیریت منابع انسانی – واحد حقوق و دستمزد"
         ],
         "links": [
-          { "id": "payroll-link", "text": "Secure payroll portal", "displayedUrl": "https://hr.halvorsenfreight.com/payroll", "actualUrl": "https://halvorsenfreight-hr.payroll-verify.com/confirm" }
+          { "id": "payroll-link", "text": "پرتال امن تایید اطلاعات حقوق و دستمزد", "displayedUrl": "https://hr.halvorsenfreight.com/payroll", "actualUrl": "https://halvorsenfreight-hr.payroll-verify.com/confirm" }
         ],
         "attachments": [
-          { "id": "payroll-form", "filename": "Payroll_Bank_Confirmation.docm", "sizeKb": 88, "fileType": "Macro-enabled Word document" }
+          { "id": "payroll-form", "filename": "Payroll_Bank_Confirmation.docm", "sizeKb": 88, "fileType": "سند متنی ورد دارای ماکرو (Macro-enabled)" }
         ],
-        "banner": "External sender"
+        "banner": "فرستنده خارج از سازمان"
       },
-      "prompt": "What do you do?",
-      "cues": ["urgency", "authority", "fear", "impersonation", "financial_pressure"],
+      "prompt": "در مواجهه با این ایمیل چه اقدامی انجام می‌دهید؟",
+      "cues": ["urgency", "authority", "fear", "impersonation"],
       "inspectables": [
-        { "id": "payroll-sender", "kind": "sender", "label": "Sender address", "reveals": "The domain is payroll-verify.com, with \"halvorsenfreight-hr\" as a subdomain. HR emails come from @halvorsenfreight.com.", "cues": ["impersonation"] },
-        { "id": "payroll-attachment", "kind": "attachment", "targetRef": "payroll-form", "label": "Attachment details", "reveals": ".docm files can contain macros that run code when content is enabled. HR forms are never sent as macro-enabled documents.", "cues": ["authority"] },
-        { "id": "payroll-link-check", "kind": "link", "targetRef": "payroll-link", "label": "Where the link really goes", "reveals": "The link goes to payroll-verify.com, not hr.halvorsenfreight.com.", "cues": ["impersonation"] }
+        { "id": "payroll-sender", "kind": "sender", "label": "بررسی آدرس فرستنده ایمیل", "reveals": "دامنه اصلی payroll-verify.com است و عبارت halvorsenfreight-hr صرفاً یک پیشوند جعلی است. ایمیل‌های رسمی منابع انسانی منحصراً از دامنه @halvorsenfreight.com ارسال می‌شوند.", "cues": ["impersonation"] },
+        { "id": "payroll-attachment", "kind": "attachment", "targetRef": "payroll-form", "label": "بررسی ویژگی‌های فایل پیوست", "reveals": "فایل‌های با پسوند .docm می‌توانند حاوی کدهای مخرب ماکرو باشند. فرم‌های رسمی منابع انسانی هرگز با پسوند docm و ماکرو ارسال نمی‌شوند.", "cues": ["authority"] },
+        { "id": "payroll-link-check", "kind": "link", "targetRef": "payroll-link", "label": "بررسی مقصد واقعی پیوند", "reveals": "پیوند شما را به سایت خارجی payroll-verify.com هدایت می‌کند، نه به سامانه داخلی hr.halvorsenfreight.com.", "cues": ["impersonation"] }
       ],
       "options": [
         {
           "id": "open-form",
-          "label": "Open the attached form and fill it in",
+          "label": "فرم پیوست را باز کرده و اطلاعات بانکی خود را تکمیل کنید",
           "classification": "unsafe",
           "behaviors": ["attachment_opened"],
           "scoreDelta": -3,
@@ -65,16 +65,16 @@
           ],
           "next": "macro-prompt",
           "feedback": {
-            "whatHappened": "The document opened and asks you to \"Enable Content\" to use the form.",
-            "why": "The deadline and the threat to your salary were designed to make you act without checking.",
-            "signals": ["Macro-enabled attachment", "External sender posing as HR", "Salary threat with same-day deadline"],
-            "nextTime": "Treat pressure about pay or accounts as a cue to verify through the HR portal you already know.",
+            "whatHappened": "سند باز شد و از شما می‌خواهد برای تکمیل فرم گزینه «Enable Content» (فعالسازی ماکرو) را بزنید.",
+            "why": "تعیین مهلت فوری و تهدید به تاخیر در حقوق ترفندی است تا بدون بررسی فنی اقدام کنید.",
+            "signals": ["پیوست مشکوک ماکرودار", "فرستنده خارجی با جعل هویت منابع انسانی", "تهدید مالی با مهلت بسیار فشرده"],
+            "nextTime": "مسائل مربوط به حقوق و مشخصات حساب را مستقیماً از پرتال داخلی منابع انسانی بررسی نمایید.",
             "reinforcedSkills": ["urgency_resistance", "attachment_awareness"]
           }
         },
         {
           "id": "use-link",
-          "label": "Use the \"secure payroll portal\" link instead of the attachment",
+          "label": "به جای فایل پیوست، روی پیوند «پرتال امن» داخل متن کلیک کنید",
           "classification": "unsafe",
           "behaviors": ["link_clicked"],
           "scoreDelta": -2,
@@ -85,16 +85,16 @@
           ],
           "next": "end-link-phished",
           "feedback": {
-            "whatHappened": "The link opened a fake HR portal asking for your sign-in and bank details.",
-            "why": "Avoiding the attachment was a good instinct, but the link came from the same suspicious email.",
-            "signals": ["Link destination payroll-verify.com"],
-            "nextTime": "Open the HR portal from your bookmarks or the intranet, never from the email.",
+            "whatHappened": "پیوند، یک پرتال جعلی منابع انسانی را باز کرد که مشخصات ورود و شماره حساب شما را طلب می‌کرد.",
+            "why": "باز نکردن پیوست خوب بود، اما لینک نیز از همان ایمیل جعلی و فریبنده آمده بود.",
+            "signals": ["مقصد لینک سایت ناشناس payroll-verify.com است"],
+            "nextTime": "پرتال منابع انسانی را از بوکمارک یا اینترانت باز کنید، نه از طریق پیوند داخل ایمیل.",
             "reinforcedSkills": ["independent_verification"]
           }
         },
         {
           "id": "hr-portal-direct",
-          "label": "Open the HR portal from the intranet to check for any notice",
+          "label": "مستقیماً از اینترانت شرکت وارد پرتال منابع انسانی شده و وضعیت را بررسی کنید",
           "classification": "safe",
           "behaviors": ["verified_independent_channel"],
           "scoreDelta": 2,
@@ -105,16 +105,16 @@
           ],
           "next": "portal-no-notice",
           "feedback": {
-            "whatHappened": "The real HR portal shows your details are complete, with no pending actions.",
-            "why": "Checking through the system you already know gives a reliable answer.",
-            "signals": ["Claim not reflected in the real system"],
-            "nextTime": "Keep using this habit for anything involving pay or personal data.",
+            "whatHappened": "پرتال رسمی نشان داد اطلاعات بانکی شما کامل و تاییدشده است و هیچ هشداری وجود ندارد.",
+            "why": "مراجعه به سامانه رسمی و مطمئن شما را از دام حملات فیشینگ نجات می‌دهد.",
+            "signals": ["ادعای ایمیل در سامانه واقعی هیچ سندیتی ندارد"],
+            "nextTime": "این روش بهترین الگو برای کلیه فرآیندهای مالی و پرسنلی است.",
             "reinforcedSkills": ["independent_verification"]
           }
         },
         {
           "id": "report-payroll",
-          "label": "Report the email",
+          "label": "ایمیل را با ابزار گزارش فیشینگ به تیم امنیت اطلاع دهید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
@@ -125,10 +125,10 @@
           ],
           "next": "end-reported",
           "feedback": {
-            "whatHappened": "Security quarantined the campaign; HR sent a company-wide notice.",
-            "why": "Payroll phishing is often sent to everyone at once.",
-            "signals": ["External sender", "Macro-enabled form", "Same-day deadline"],
-            "nextTime": "Well done.",
+            "whatHappened": "تیم امنیت ایمیل را مسدود کرد و منابع انسانی هشداری برای آگاهی کل پرسنل صادر نمود.",
+            "why": "فیشینگ‌های حقوق و دستمزد به صورت گسترده برای تمام پرسنل ارسال می‌شوند.",
+            "signals": ["فرستنده خارجی نامعتبر", "پیوست دارای ماکرو", "اضطرار غیرمنطقی در پرداخت"],
+            "nextTime": "اقدامی بسیار عالی و مسئولانه.",
             "reinforcedSkills": ["phishing_recognition"]
           }
         }
@@ -139,32 +139,32 @@
       "kind": "decision",
       "artifact": {
         "type": "narrative",
-        "title": "Payroll_Bank_Confirmation.docm",
-        "text": ["A yellow bar reads: \"SECURITY WARNING Macros have been disabled.\" The document says: \"This form is protected. Click Enable Content to complete your bank confirmation.\""]
+        "title": "سند Payroll_Bank_Confirmation.docm",
+        "text": ["یک نوار زرد رنگ با هشدار امنیتی نمایش داده شده است: «SECURITY WARNING Macros have been disabled». متن سند می‌گوید: «این فرم محافظت شده است؛ برای تکمیل تاییدیه بانکی روی گزینه Enable Content کلیک نمایید.»"]
       },
-      "prompt": "What do you do?",
+      "prompt": "در مواجهه با این هشدار امنیتی ورد چه تصمیمی می‌گیرید؟",
       "cues": ["authority"],
       "inspectables": [],
       "options": [
         {
           "id": "enable-content",
-          "label": "Click \"Enable Content\"",
+          "label": "روی دکمه «Enable Content» کلیک کنید تا ماکروها اجرا شوند",
           "classification": "unsafe",
           "behaviors": ["attachment_opened"],
           "scoreDelta": -3,
           "skillEffects": [{ "skill": "attachment_awareness", "delta": -3 }],
           "next": "end-malware",
           "feedback": {
-            "whatHappened": "In a real attack, the macro would now download malware onto your laptop.",
-            "why": "Enabling macros lets the document run code. Legitimate HR forms don't need it.",
-            "signals": ["\"Enable Content\" request in an unexpected document"],
-            "nextTime": "Never enable content in a document you weren't expecting. Close it and report.",
+            "whatHappened": "در یک حمله واقعی، کدهای ماکرو بلافاصله یک بدافزار جاسوسی را روی سیستم دانلود و اجرا می‌کردند.",
+            "why": "فعال کردن ماکرو اجازه اجرای کدهای ناشناس را می‌دهد. فرم‌های اداری هرگز نیازی به اجرای ماکرو ندارند.",
+            "signals": ["درخواست فعالسازی ماکرو در یک فایل غیرمنتظره"],
+            "nextTime": "هرگز محتوای ماکرو را در فایل‌های ناشناس فعال نکنید؛ سند را بسته و فوراً گزارش دهید.",
             "reinforcedSkills": ["attachment_awareness"]
           }
         },
         {
           "id": "close-docm-report",
-          "label": "Close the document and report the email",
+          "label": "سند را بدون فعال‌سازی بسته و ایمیل را به امنیت گزارش دهید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 1,
@@ -174,10 +174,10 @@
           ],
           "next": "end-contained",
           "feedback": {
-            "whatHappened": "No code ran, and security was alerted.",
-            "why": "Stopping at the macro warning prevented the infection.",
-            "signals": ["Macro warning on an unexpected form"],
-            "nextTime": "Verify through the HR portal before opening next time.",
+            "whatHappened": "هیچ کد مخربی اجرا نشد و هشدار به موقع به تیم امنیت ارسال گردید.",
+            "why": "توقف در مرحله اخطار ماکرو، مانع از آلودگی سیستم سازمانی شد.",
+            "signals": ["هشدار ماکرو روی فرمی غیرمنتظره"],
+            "nextTime": "قبل از باز کردن چنین فایل‌هایی، ابتدا از طریق پرتال منابع انسانی صحت موضوع را بسنجید.",
             "reinforcedSkills": ["attachment_awareness"]
           }
         }
@@ -188,52 +188,52 @@
       "kind": "decision",
       "artifact": {
         "type": "narrative",
-        "title": "HR portal",
-        "text": ["Bank details: verified. Pending actions: none. Payroll provider: unchanged."]
+        "title": "پرتال رسمی منابع انسانی",
+        "text": ["اطلاعات بانکی: تایید شده. اقدامات معلق: موردی وجود ندارد. ارائه‌دهنده خدمات پرداخت: بدون تغییر."]
       },
-      "prompt": "The email was false. What next?",
+      "prompt": "کذب بودن ادعای ایمیل ثابت شد. اکنون چه اقدامی انجام می‌دهید؟",
       "cues": [],
       "inspectables": [],
       "options": [
         {
           "id": "report-after-portal",
-          "label": "Report the email",
+          "label": "ایمیل را به عنوان فیشینگ گزارش کنید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
           "skillEffects": [{ "skill": "phishing_recognition", "delta": 1 }],
           "next": "end-reported",
           "feedback": {
-            "whatHappened": "Security quarantined the email across the company.",
-            "why": "Your check plus your report is the ideal response.",
-            "signals": ["False payroll migration claim"],
-            "nextTime": "Perfect.",
+            "whatHappened": "تیم امنیت ایمیل فریبنده را در سراسر شرکت قرنطینه و مسدود کرد.",
+            "why": "ترکیب بررسی امن با گزارش سریع، ایده‌آل‌ترین رفتار در حوادث امنیتی است.",
+            "signals": ["ادعای جعلی تغییر سامانه پرداخت"],
+            "nextTime": "رفتار کاملاً حرفه‌ای و بدون نقص.",
             "reinforcedSkills": []
           }
         },
         {
           "id": "ignore-after-portal",
-          "label": "Ignore it — your details are fine",
+          "label": "آن را نادیده بگیرید — چون اطلاعات حسابتان مشکلی ندارد",
           "classification": "partially_safe",
           "behaviors": ["ignored_message"],
           "scoreDelta": 0,
           "skillEffects": [{ "skill": "phishing_recognition", "delta": 1 }],
           "next": "end-ignored",
           "feedback": {
-            "whatHappened": "You're safe, but colleagues may still fall for it before payday.",
-            "why": "Reporting helps everyone, not just you.",
-            "signals": ["Company-wide payroll lure"],
-            "nextTime": "Report confirmed phishing.",
+            "whatHappened": "شما ایمن ماندید، اما همکارانی که در روزهای حقوق عجله دارند ممکن است فریب بخورند.",
+            "why": "گزارش‌دهی به نجات کل سازمان کمک می‌کند.",
+            "signals": ["طعمه فیشینگ سراسری حقوق و دستمزد"],
+            "nextTime": "فیشینگ‌های قطعی را به تیم امنیت گزارش کنید.",
             "reinforcedSkills": []
           }
         }
       ]
     },
-    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "Payroll phish reported", "summary": "Your report helped HR warn everyone before payday." },
-    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Stopped before the macro ran", "summary": "No malware ran and security was informed." },
-    { "id": "end-ignored", "kind": "end", "outcome": "contained", "title": "Safe but unreported", "summary": "You avoided harm, but the campaign continued." },
-    { "id": "end-link-phished", "kind": "end", "outcome": "compromised", "title": "Details entered on a fake portal", "summary": "In a real attack, your sign-in and bank details would now be exposed." },
-    { "id": "end-malware", "kind": "end", "outcome": "compromised", "title": "Malware executed", "summary": "In a real attack, your laptop would now be infected and could spread malware on the network." }
+    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "گزارش موفق فیشینگ حقوق و دستمزد", "summary": "گزارش شما به منابع انسانی اجازه داد قبل از روز پرداخت حقوق، هشدارهای حفاظتی لازم را صادر کند." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "جلوگیری از اجرای کد مخرب ماکرو", "summary": "هیچ بدافزاری اجرا نشد و واحد امنیت سازمان در جریان حمله قرار گرفت." },
+    { "id": "end-ignored", "kind": "end", "outcome": "contained", "title": "ایمنی فردی بدون ثبت گزارش", "summary": "شما دچار خسارت نشدید اما کمپین مخرب کماکان سایر کارکنان را تهدید می‌کند." },
+    { "id": "end-link-phished", "kind": "end", "outcome": "compromised", "title": "افشای اطلاعات در پرتال جعلی", "summary": "در حمله واقعی، مشخصات ورود به همراه اطلاعات بانکی شما به سرقت می‌رفت." },
+    { "id": "end-malware", "kind": "end", "outcome": "compromised", "title": "نفوذ و اجرای بدافزار مخرب", "summary": "در یک حمله واقعی، سیستم شما آلوده شده و بدافزار شروع به گسترش در شبکه سازمان می‌کرد." }
   ],
   "remediation": { "trainingModuleIds": ["verify_urgent_requests", "attachments_and_macros"] }
 }

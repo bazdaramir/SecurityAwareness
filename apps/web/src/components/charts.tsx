@@ -258,17 +258,18 @@ export function LevelDistribution({ rows }: { rows: Array<{ id: string; label: s
 }
 
 /** Step history of a single skill's level over time (ordinal y). */
-export function LevelHistory({ points }: { points: Array<{ level: string; at: string }> }) {
+export function LevelHistory({ points, history }: { points?: Array<{ level: string; at: string }>; history?: Array<{ level: string; at: string }> }) {
+  const pts = points ?? history ?? [];
   const rank: Record<string, number> = { insufficient_evidence: 0, emerging: 1, developing: 2, proficient: 3, strong: 4 };
-  const evidenced = useMemo(() => points.filter((p) => rank[p.level]! > 0), [points]);
-  if (evidenced.length < 2) return <span className="xsmall muted">History appears after a few assessments.</span>;
+  const evidenced = useMemo(() => pts.filter((p) => p && rank[p.level] !== undefined && rank[p.level] > 0), [pts]);
+  if (evidenced.length < 2) return <span className="xsmall muted">—</span>;
   const w = 160;
   const h = 34;
   const x = (i: number) => 4 + (i / (evidenced.length - 1)) * (w - 8);
   const y = (r: number) => h - 4 - ((r - 1) / 3) * (h - 8);
   let d = "";
   evidenced.forEach((p, i) => {
-    const r = rank[p.level]!;
+    const r = rank[p.level] ?? 0;
     d += i === 0 ? `M${x(i)},${y(r)}` : `H${x(i)}V${y(r)}`;
   });
   const last = evidenced.at(-1)!;
@@ -276,7 +277,7 @@ export function LevelHistory({ points }: { points: Array<{ level: string; at: st
     <svg width={w} height={h} role="img" aria-label={`Level history: ${evidenced.map((p) => p.level).join(", ")}`}>
       <line x1={0} x2={w} y1={h - 4} y2={h - 4} stroke="var(--grid)" />
       <path d={d} fill="none" stroke="var(--series-1)" strokeWidth={2} strokeLinejoin="round" />
-      <circle cx={x(evidenced.length - 1)} cy={y(rank[last.level]!)} r={4} fill="var(--series-1)" stroke="var(--surface)" strokeWidth={2} />
+      <circle cx={x(evidenced.length - 1)} cy={y(rank[last.level] ?? 0)} r={4} fill="var(--series-1)" stroke="var(--surface)" strokeWidth={2} />
     </svg>
   );
 }

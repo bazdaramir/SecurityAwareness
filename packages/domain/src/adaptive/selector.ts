@@ -1,7 +1,4 @@
-import type { ContextPolicy } from "../behavior/context.js";
-import type { RecoveryAnalysis } from "../behavior/path.js";
 import type { AdaptiveConfig, SkillLevel } from "../config/config.js";
-import type { EvidenceAssessment } from "../evidence/uncertainty.js";
 import type { ScenarioMetadata } from "../scenario/difficulty.js";
 import type { Classification, SkillEffect } from "../scenario/schema.js";
 import { joinNatural, type SkillState } from "../skills/estimator.js";
@@ -35,19 +32,11 @@ export interface CompletedSessionSummary {
   completedAt: string;
   decisions: HistoryDecision[];
   remediationTrainingModuleIds: string[];
-  recovery?: RecoveryAnalysis;
 }
 
 export interface CandidateScenario {
   scenarioVersionId: string;
   metadata: ScenarioMetadata;
-  /** Share of unsafe choices followed by a chance to report (see recoveryCoverage). */
-  recoveryCoverage?: number | null;
-}
-
-export interface CompletedIntervention {
-  moduleId: string;
-  completedAt: string;
 }
 
 export interface TrainingModuleSummary {
@@ -66,11 +55,6 @@ export interface AdaptiveInput {
   history: readonly CompletedSessionSummary[];
   candidates: readonly CandidateScenario[];
   trainingModules: readonly TrainingModuleSummary[];
-  interventions?: readonly CompletedIntervention[];
-  skillEvidence?: ReadonlyMap<string, EvidenceAssessment>;
-  /** When present, R2 only fires for pressure pairs that are harder than the learner's own baseline. */
-  contextPolicy?: ContextPolicy;
-  reportingSkillId?: string;
 }
 
 export interface RuleTraceEntry {
@@ -113,7 +97,6 @@ interface Focus {
   preferredTrainingModuleIds: string[];
   challengeAdjustment: number;
   reasonCodes: string[];
-  recoveryGap?: boolean;
 }
 
 const DAY_MS = 86_400_000;
@@ -161,27 +144,16 @@ export function selectNextScenario(input: AdaptiveInput): Recommendation | null 
     const cues = rankByCount(unsafe.flatMap((d) => d.cues)).slice(0, 2);
     if (!coversSkill(skills)) return { focus: null, detail: `No eligible scenario reassesses ${skills.join(", ")}.` };
     const hadUnsafe = unsafe.some((d) => d.classification === "unsafe");
-    // Not reporting after a mistake is its own gap: it is what turns a click into an incident.
-    const recovery = last.recovery;
-    const reportingSkill = input.reportingSkillId ?? config.reportingSkillId;
-    const recoveryGap = recovery?.opportunity === true && recovery.reported === false && reportingSkill !== undefined && coversSkill([reportingSkill]);
-    const focusSkills = recoveryGap && !skills.includes(reportingSkill!) ? [...skills.slice(0, 2), reportingSkill!] : skills;
-    const recoveryDetail = recovery?.opportunity ? ` After the mistake: ${recovery.reported ? "reported" : "not reported"}${recovery.concealed ? ", kept to themselves" : ""}.` : "";
     return {
-      detail: `${last.scenarioKey} had ${unsafe.length} decision(s) that were not fully safe, affecting ${skills.join(", ")}.${recoveryDetail}`,
+      detail: `${last.scenarioKey} had ${unsafe.length} decision(s) that were not fully safe, affecting ${skills.join(", ")}.`,
       focus: {
-        skills: focusSkills,
+        skills,
         cues,
         triggerScenarioKey: last.scenarioKey,
         preferredTrainingModuleIds: last.remediationTrainingModuleIds,
         challengeAdjustment: 0,
-        recoveryGap,
-        reasonCodes: ["recent_unsafe_decision", ...(recoveryGap ? ["recovery_gap"] : []), ...focusSkills.map((s) => `focus_skill:${s}`)],
-        reason: `In "${last.scenarioTitle}" ${hadUnsafe ? "one of your decisions put the organization at risk" : "one of your decisions was only partly safe"}. This scenario reassesses ${joinNatural(skills.map((s) => skillName(s).toLowerCase()))} in a different situation.${
-          recoveryGap
-            ? " After that step there was a chance to report what happened, and it wasn't taken. Reporting quickly is what limits the damage, so this scenario also practises what to do after a mistake."
-            : ""
-        }`,
+        reasonCodes: ["recent_unsafe_decision", ...skills.map((s) => `focus_skill:${s}`)],
+        reason: `In "${last.scenarioTitle}" ${hadUnsafe ? "one of your decisions put the organization at risk" : "one of your decisions was only partly safe"}. This scenario reassesses ${joinNatural(skills.map((s) => skillName(s).toLowerCase()))} in a different situation.`,
       },
     };
   });
@@ -208,26 +180,12 @@ export function selectNextScenario(input: AdaptiveInput): Recommendation | null 
     const patterns = [...pairs.entries()]
       .filter(([, v]) => v.unsafe >= config.cuePattern.minUnsafe && v.unsafe / v.total >= config.cuePattern.minUnsafeRate)
       .sort(([ka, a], [kb, b]) => b.unsafe - a.unsafe || b.unsafe / b.total - a.unsafe / a.total || ka.localeCompare(kb));
-    const general: string[] = [];
-    const policy = input.contextPolicy;
     for (const [key, value] of patterns) {
       const cues = key.split("+");
       if (!coversCues(cues)) continue;
-      const without = recentDecisions.filter((d) => d.classification !== "neutral" && !cues.every((c) => d.cues.includes(c)));
-      const withoutRate = without.length > 0 ? without.filter((d) => d.classification === "unsafe").length / without.length : null;
-      const pairRate = value.unsafe / value.total;
-      const comparable = policy !== undefined && withoutRate !== null && without.length >= policy.minComparison;
-      // With enough comparison decisions, a pair only counts if it is harder than the learner's own baseline.
-      if (comparable && pairRate - withoutRate! < policy!.minGap) {
-        general.push(`${key} (${pct(pairRate)} unsafe vs ${pct(withoutRate!)} without it)`);
-        continue;
-      }
       const skills = rankByCount(value.skills).slice(0, 2);
-      const comparison = comparable
-        ? ` Without this pair: ${pct(withoutRate!)} unsafe.`
-        : ` No baseline comparison yet (${without.length} decision(s) without this pair).`;
       return {
-        detail: `Cue pair ${key}: ${value.unsafe} unsafe of ${value.total} decisions in the last ${config.lookbackDays} days.${comparison}`,
+        detail: `Cue pair ${key}: ${value.unsafe} unsafe of ${value.total} decisions in the last ${config.lookbackDays} days.`,
         focus: {
           skills,
           cues,
@@ -241,29 +199,20 @@ export function selectNextScenario(input: AdaptiveInput): Recommendation | null 
     }
     return {
       focus: null,
-      detail:
-        general.length > 0
-          ? `Repeated pairs are no harder than the learner's other decisions, so the difficulty is general rather than pressure-specific: ${general.join("; ")}.`
-          : patterns.length > 0
-            ? "Patterns found but no eligible scenario contains those cues."
-            : "No repeated cue-combination pattern detected.",
+      detail: patterns.length > 0 ? "Patterns found but no eligible scenario contains those cues." : "No repeated cue-combination pattern detected.",
     };
   });
 
   // R3 — weakest evidenced skill.
   consider("R3_WEAK_SKILL", () => {
-    // With an evidence assessment, rank by the upper credible bound: the skill most certainly weak comes first.
-    const upper = (skillId: string, estimate: number) => input.skillEvidence?.get(skillId)?.interval?.[1] ?? estimate;
     const weak = input.skillStates
       .filter((s) => (s.level === "emerging" || s.level === "developing") && s.estimate !== null && coversSkill([s.skillId]))
-      .sort((a, b) => upper(a.skillId, a.estimate!) - upper(b.skillId, b.estimate!) || a.estimate! - b.estimate! || a.skillId.localeCompare(b.skillId));
+      .sort((a, b) => a.estimate! - b.estimate! || a.skillId.localeCompare(b.skillId));
     const target = weak[0];
     if (!target) return { focus: null, detail: "No skill is currently in the emerging or developing band (with an eligible scenario)." };
     const cues = target.explanation.cuesInUnsafe.slice(0, 2).map((c) => c.cue);
-    const assessment = input.skillEvidence?.get(target.skillId);
-    const evidenceDetail = assessment?.interval ? `, ${assessment.status}, 80% interval ${assessment.interval[0]}-${assessment.interval[1]}` : "";
     return {
-      detail: `${target.skillId} is ${target.level} (estimate ${target.estimate}, ${target.evidenceCount} observations${evidenceDetail}).`,
+      detail: `${target.skillId} is ${target.level} (estimate ${target.estimate}, ${target.evidenceCount} observations).`,
       focus: {
         skills: [target.skillId],
         cues,
@@ -348,22 +297,7 @@ export function selectNextScenario(input: AdaptiveInput): Recommendation | null 
   const streak = relevantSessions.slice(-config.streakForStepUp);
   const onStreak = streak.length === config.streakForStepUp && streak.every((s) => s.decisions.every((d) => d.classification !== "unsafe"));
   const stepUp = Math.max(chosen.challengeAdjustment, onStreak && chosen.rule !== "R1_REMEDIATION_REASSESSMENT" ? 1 : 0);
-
-  // Intervention history: a refresher completed shortly before this failure did not (yet) change the
-  // behavior, so it is not offered again and the reassessment is scaffolded one level down.
-  const lastSession = history.at(-1);
-  const ineffectiveModules = new Set<string>();
-  if (chosen.rule === "R1_REMEDIATION_REASSESSMENT" && lastSession && config.interventionWindowDays > 0) {
-    const failedAt = Date.parse(lastSession.completedAt);
-    for (const done of input.interventions ?? []) {
-      const at = Date.parse(done.completedAt);
-      if (at <= failedAt && failedAt - at <= config.interventionWindowDays * DAY_MS && chosen.preferredTrainingModuleIds.includes(done.moduleId)) {
-        ineffectiveModules.add(done.moduleId);
-      }
-    }
-  }
-  const scaffold = ineffectiveModules.size > 0 ? -1 : 0;
-  const targetChallenge = clamp(baseChallenge + stepUp + scaffold, 1, 5);
+  const targetChallenge = clamp(baseChallenge + stepUp, 1, 5);
 
   // --- candidate scoring ----------------------------------------------------------------------
   const w = config.weights;
@@ -387,9 +321,6 @@ export function selectNextScenario(input: AdaptiveInput): Recommendation | null 
     if (distance > 0) factors.push({ factor: `challenge ${m.challengeLevel} vs target ${targetChallenge}`, points: -distance * w.challengeDistance });
     if (!completions.has(m.key)) factors.push({ factor: "not completed before", points: w.neverCompleted });
     if (chosen.triggerScenarioKey === m.key) factors.push({ factor: "same scenario as the one being remediated", points: -w.sameAsTriggerScenario });
-    if (chosen.recoveryGap && (candidate.recoveryCoverage ?? 0) > 0 && w.recoveryStep !== 0) {
-      factors.push({ factor: "includes a chance to report after a mistake", points: w.recoveryStep });
-    }
     const last = lastCompleted.get(m.key);
     const excluded = last !== undefined && last >= cooldownStart ? `completed within the last ${config.repeatCooldownDays} days` : null;
     return {
@@ -432,18 +363,10 @@ export function selectNextScenario(input: AdaptiveInput): Recommendation | null 
   // --- training module --------------------------------------------------------------------------
   let trainingModuleId: string | null = null;
   if (chosen.rule === "R1_REMEDIATION_REASSESSMENT") {
-    const known = new Set(input.trainingModules.filter((t) => !ineffectiveModules.has(t.id)).map((t) => t.id));
-    if (ineffectiveModules.size > 0) {
-      trace.push({
-        rule: chosen.rule,
-        matched: true,
-        detail: `Intervention history: ${[...ineffectiveModules].sort().join(", ")} completed within ${config.interventionWindowDays} days before this failure; not repeated, challenge lowered by 1.`,
-      });
-    }
+    const known = new Set(input.trainingModules.map((t) => t.id));
     trainingModuleId =
       chosen.preferredTrainingModuleIds.find((id) => known.has(id)) ??
       [...input.trainingModules]
-        .filter((t) => known.has(t.id))
         .map((t) => ({ id: t.id, hits: t.skills.filter((s) => chosen.skills.includes(s)).length + t.cues.filter((c) => chosen.cues.includes(c)).length }))
         .filter((t) => t.hits > 0)
         .sort((a, b) => b.hits - a.hits || a.id.localeCompare(b.id))[0]?.id ??
@@ -459,11 +382,9 @@ export function selectNextScenario(input: AdaptiveInput): Recommendation | null 
   const lead = strength && chosen.rule !== "R4_BASELINE_COVERAGE" ? `You've recently performed well at ${skillName(strength.skillId).toLowerCase()}. ` : "";
   reasons.push(chosen.reason);
   const challengeReason =
-    scaffold < 0
-      ? "one level easier, because the recent refresher hasn't made this kind of situation easier yet"
-      : stepUp > 0
-        ? "a step up, because your recent related scenarios were handled safely"
-        : baseChallenge <= 2
+    stepUp > 0
+      ? "a step up, because your recent related scenarios were handled safely"
+      : baseChallenge <= 2
         ? "kept approachable while you build this skill"
         : "matched to your current level";
   reasons.push(`Challenge level ${winnerMeta.challengeLevel} of 5 — ${challengeReason}.`);
@@ -477,7 +398,7 @@ export function selectNextScenario(input: AdaptiveInput): Recommendation | null 
     scenarioKey: winnerMeta.key,
     scenarioTitle: winnerMeta.title,
     primaryRule: chosen.rule,
-    reasonCodes: [...chosen.reasonCodes, ...(stepUp > 0 ? ["difficulty_step_up"] : []), ...(scaffold < 0 ? ["intervention_not_yet_effective"] : [])],
+    reasonCodes: [...chosen.reasonCodes, ...(stepUp > 0 ? ["difficulty_step_up"] : [])],
     focusSkills: chosen.skills,
     focusCues: chosen.cues,
     targetChallenge,
@@ -495,10 +416,6 @@ function rankByCount(items: readonly string[], tieBreak: (item: string) => numbe
   return [...counts.entries()]
     .sort((a, b) => b[1] - a[1] || tieBreak(a[0]) - tieBreak(b[0]) || a[0].localeCompare(b[0]))
     .map(([k]) => k);
-}
-
-function pct(value: number): string {
-  return `${Math.round(value * 100)}%`;
 }
 
 function clamp(value: number, min: number, max: number): number {

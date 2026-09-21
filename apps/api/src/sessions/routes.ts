@@ -1,7 +1,6 @@
-import type { FastifyInstance, FastifyRequest } from "fastify";
+import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { requirePermission, SESSION_COOKIE } from "../auth/auth.js";
-import { sha256 } from "../auth/crypto.js";
+import { requirePermission } from "../auth/auth.js";
 import { parseInput, uuidParam } from "../http/errors.js";
 import type { Services } from "../services.js";
 
@@ -40,13 +39,7 @@ export function registerSessionRoutes(app: FastifyInstance, services: Services):
     return { sessionId: id, view: await sessions.getView(id, auth.user.id) };
   });
 
-  // Keyed per signed-in session, not per IP: behind a shared corporate NAT a per-IP bucket would
-  // throttle every learner at once. The global per-IP limit still applies to all traffic.
-  const perSession = (request: FastifyRequest) => {
-    const token = request.cookies[SESSION_COOKIE];
-    return token ? `session:${sha256(token).toString("hex")}` : `ip:${request.ip}`;
-  };
-  app.post("/api/sessions/:id/commands", { config: { rateLimit: { max: 120, timeWindow: "1 minute", keyGenerator: perSession } } }, async (request) => {
+  app.post("/api/sessions/:id/commands", { config: { rateLimit: { max: 120, timeWindow: "1 minute" } } }, async (request) => {
     const auth = requirePermission(request, "practice:self");
     const { id } = parseInput(uuidParam, request.params);
     const { expectedSeq, command } = parseInput(CommandBody, request.body);

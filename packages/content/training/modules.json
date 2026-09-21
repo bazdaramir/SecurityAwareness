@@ -1,193 +1,193 @@
 [
   {
     "id": "verify_urgent_requests",
-    "title": "Pause and verify urgent requests",
-    "summary": "Urgency and authority are the two most common levers in manipulation. The fix is a habit, not a talent.",
+    "title": "درنگ و راستی‌آزمایی درخواست‌های فوری و اضطراری",
+    "summary": "اضطرار زمانی و جایگاه مدیریتی دو اهرم اصلی در دستکاری‌های روان‌شناختی هستند. مهار آن یک عادت رفتاری است نه یک استعداد ذاتی.",
     "durationMinutes": 2,
     "skills": ["urgency_resistance", "authority_resistance", "independent_verification"],
     "cues": ["urgency", "authority", "impersonation"],
     "keyActions": [
-      "Treat \"right now\" and \"don't tell anyone\" as signals to slow down.",
-      "Verify through a channel you look up yourself: the directory, a known phone number, or in person.",
-      "Never verify by replying to the same message or calling a number it gives you.",
-      "Following process is always acceptable, even if the request comes from leadership."
+      "عباراتی مانند «همین الان» و «به کسی نگو» را به عنوان زنگ خطری برای درنگ و کند کردن فرآیند تلقی کنید.",
+      "موضوع را از کانال مستقلی که خودتان جستجو می‌کنید استعلام بگیرید: دفترچه تلفن سازمانی، شماره معتبر بایگانی یا مراجعه حضوری.",
+      "هرگز با پاسخ دادن به همان پیام یا تماس با شماره درج‌شده در آن، اقدام به راستی‌آزمایی نکنید.",
+      "پیروی از رویه رسمی امنیت همیشه قابل قبول و مورد تقدیر است، حتی اگر درخواست از سوی مدیران ارشد باشد."
     ],
     "sections": [
-      { "heading": "Why pressure works", "body": "When we feel rushed or want to please someone senior, we skip the checks we would normally do. Attackers design requests to create exactly that feeling." },
-      { "heading": "What verification looks like", "body": "Look up the person's contact details in the company directory and ask directly: \"Did you send me this request?\" If it's genuine, they'll appreciate the check. If it isn't, you've stopped an attack." }
+      { "heading": "چرا فشارهای روانی اثربخش هستند؟", "body": "هنگامی که احساس عجله می‌کنیم یا می‌خواهیم رضایت یک مقام بالاتر را جلب کنیم، بررسی‌های عادی امنیتی را نادیده می‌گیریم. مهاجمان دقیقاً درخواست‌های خود را برای برانگیختن همین احساس طراحی می‌کنند." },
+      { "heading": "راستی‌آزمایی مستقل به چه معناست؟", "body": "اطلاعات تماس شخص را در دفترچه تلفن سازمان جستجو کنید و مستقیماً بپرسید: «آیا شما این درخواست را برای من ارسال کرده‌اید؟» اگر واقعی باشد از دقت شما قدردانی خواهد کرد و اگر جعلی باشد، جلوی یک حمله سایبری را گرفته‌اید." }
     ],
     "checkYourself": {
-      "question": "An email from your CEO asks you to handle a confidential payment today and gives a mobile number to call. What's the safest verification?",
-      "answer": "Contact the CEO or their office using details from the company directory — not the number in the email — and follow the normal payment approval process."
+      "question": "ایمیلی منتسب به مدیرعامل از شما می‌خواهد امروز پرداختی محرمانه انجام دهید و شماره موبایلی برای تماس داده است. امن‌ترین اقدام چیست؟",
+      "answer": "با مدیرعامل یا دفتر ایشان از طریق شماره ثبت‌شده در دفترچه تلفن شرکت تماس بگیرید — نه شماره داخل ایمیل — و فرآیند معمول تایید پرداخت را طی کنید."
     }
   },
   {
     "id": "inspect_senders_and_links",
-    "title": "Check the sender and the real link destination",
-    "summary": "Display names are easy to fake. The real sender address and link destination are much harder to hide.",
+    "title": "بررسی فرستنده و مقصد واقعی پیوندها",
+    "summary": "نام‌های نمایشی به سادگی جعل می‌شوند؛ اما پنهان کردن آدرس واقعی فرستنده و مقصد اصلی پیوند بسیار دشوار است.",
     "durationMinutes": 2,
     "skills": ["sender_verification", "link_verification", "phishing_recognition"],
     "cues": ["impersonation", "familiarity", "trust"],
     "keyActions": [
-      "Check the full sender address and domain, not just the name.",
-      "Preview a link's real destination before clicking. Watch for lookalike domains.",
-      "If a message asks you to sign in, go to the site yourself instead of using the link.",
-      "Use the Report button when something doesn't add up."
+      "آدرس و دامنه کامل فرستنده را به دقت چک کنید، نه فقط نام نمایشی آن را.",
+      "پیش از کلیک، پیش‌نمایش مقصد واقعی پیوند را بررسی کنید و مراقب دامنه‌های مشابه جعلی (Lookalike) باشید.",
+      "اگر پیامی از شما ورود به سیستم را می‌خواهد، به جای کلیک روی لینک، مستقیماً آدرس سایت را خودتان باز کنید.",
+      "هنگامی که موردی مشکوک به نظر می‌رسد، بلافاصله از دکمه گزارش فیشینگ استفاده کنید."
     ],
     "sections": [
-      { "heading": "Lookalike domains", "body": "halvorsen-freight.com, halvorsenfreight.co and halv0rsenfreight.com all look like halvorsenfreight.com at a glance. Read the domain slowly, from right to left." },
-      { "heading": "Navigate, don't click", "body": "For anything involving sign-in, payment or personal data, open the service using a bookmark or by typing the address you already know." }
+      { "heading": "دامنه‌های مشابه و فریبنده", "body": "دامنه‌هایی نظیر halvorsen-freight.com یا halvorsenfreight.co در نگاه اول بسیار شبیه halvorsenfreight.com به نظر می‌رسند. همیشه انتهای دامنه را از راست به چپ و با طمانینه بخوانید." },
+      { "heading": "مستقیماً مراجعه کنید، کلیک نکنید", "body": "برای هر کاری که شامل ورود به حساب، پرداخت مالی یا دسترسی به داده‌های حساس است، سرویس مورد نظر را از بوکمارک‌ها یا با تایپ آدرس شناخته‌شده باز کنید." }
     ],
     "checkYourself": {
-      "question": "A link says https://portal.halvorsenfreight.com but the real destination is https://halvorsenfreight.portal-login.net. Which domain actually receives your data?",
-      "answer": "portal-login.net. The part just before the top-level domain (.net) is the real owner of the site."
+      "question": "متن پیوند ظاهر https://portal.halvorsenfreight.com را نشان می‌دهد اما مقصد واقعی https://halvorsenfreight.portal-login.net است. کدام دامنه داده‌های شما را دریافت می‌کند؟",
+      "answer": "دامنه portal-login.net؛ بخشی که دقیقاً قبل از پسوند اصلی (.net) قرار دارد، مالک واقعی سایت و دریافت‌کننده اطلاعات است."
     }
   },
   {
     "id": "attachments_and_macros",
-    "title": "Handle unexpected attachments safely",
-    "summary": "Archives, macro-enabled documents and \"enable content\" prompts are common malware delivery routes.",
+    "title": "مدیریت امن فایل‌های پیوست مشکوک",
+    "summary": "فایل‌های فشرده، اسناد حاوی ماکرو و درخواست‌های فعالسازی محتوا از متداول‌ترین شیوه‌های انتقال بدافزار هستند.",
     "durationMinutes": 2,
     "skills": ["attachment_awareness", "suspicious_activity_recognition"],
     "cues": ["familiarity", "urgency", "curiosity"],
     "keyActions": [
-      "Be wary of unexpected .zip, .iso, .html or macro-enabled (.docm, .xlsm) files.",
-      "Never click \"Enable content\" or \"Enable editing\" on a document you weren't expecting.",
-      "Confirm with the sender through a known channel before opening.",
-      "If you already opened it, report immediately — speed limits damage."
+      "نسبت به فایل‌های غیرمنتظره زیپ (.zip)، ایزو (.iso)، اسکریپت‌ها یا اسناد آفیس ماکرودار (.docm, .xlsm) بسیار محتاط باشید.",
+      "هرگز روی گزینه «Enable content» یا «Enable editing» در سندی که انتظارش را نداشتید کلیک نکنید.",
+      "پیش از باز کردن پیوست‌های غیرمنتظره، از کانالی مطمئن با فرستنده تماس بگیرید و اصالت فایل را جویا شوید.",
+      "اگر فایلی را باز کردید، فوراً گزارش دهید — سرعت بالا دامنه خسارت را به حداقل می‌رساند."
     ],
     "sections": [
-      { "heading": "Known senders can be compromised", "body": "A real vendor's mailbox can be taken over and used to send malware in an existing email thread. Familiarity is not proof of safety." }
+      { "heading": "فرستندگان شناخته‌شده نیز ممکن است هک شوند", "body": "صندوق ایمیل یک تامین‌کننده واقعی ممکن است تسخیر شده و برای ارسال بدافزار در یک رشته مکالمه قبلی استفاده شود. آشنایی با فرستنده تضمین‌کننده امنیت فایل نیست." }
     ],
     "checkYourself": {
-      "question": "An invoice from a regular supplier arrives as a password-protected .zip, with the password in the email body. Why is that a warning sign?",
-      "answer": "Password-protected archives stop email security tools from scanning the contents. Verify with the supplier through known contact details before opening."
+      "question": "فاکتوری از تامین‌کننده همیشگی به صورت فایل فشرده رمزدار با پسوند .zip ارسال شده و رمز آن در متن ایمیل آمده است. چرا این یک نشانه خطر است؟",
+      "answer": "رمزگذاری فایل‌های فشرده مانع از پویش و شناسایی بدافزار توسط آنتی‌ویروس‌های سرور ایمیل می‌شود. پیش از باز کردن، از طریق تلفن معتبر تامین‌کننده استعلام بگیرید."
     }
   },
   {
     "id": "mfa_prompts_and_codes",
-    "title": "MFA prompts and codes are yours alone",
-    "summary": "MFA protects you only if you approve the sign-ins you started — and never share the codes.",
+    "title": "اعلان‌ها و کدهای تایید دومرحله‌ای منحصراً متعلق به شماست",
+    "summary": "احراز هویت دومرحله‌ای تنها زمانی محافظ شماست که ورودهایی را تایید کنید که خودتان آغاز کرده‌اید — و هرگز کدهای تایید را به اشتراک نگذارید.",
     "durationMinutes": 2,
     "skills": ["mfa_awareness", "mfa_fatigue_resistance", "credential_hygiene"],
     "cues": ["urgency", "authority", "impersonation"],
     "keyActions": [
-      "Only approve a prompt when you are signing in yourself, right now.",
-      "Repeated unexpected prompts mean someone has your password: deny, change your password, and report.",
-      "No legitimate service desk will ever ask for your MFA code.",
-      "Report prompt floods even if they stop."
+      "تنها زمانی اعلان تایید ورود (Approve) را بزنید که خودتان در همان لحظه در حال ورود به سیستم باشید.",
+      "اعلان‌های ورود مکرر و غیرمنتظره به این معناست که فرد دیگری رمز شما را دارد: اعلان را رد کنید، رمز را تغییر دهید و گزارش دهید.",
+      "هیچ کارشناس پشتیبانی فناوری اطلاعات واقعی هرگز کد یک‌بار مصرف شما را پشت تلفن یا در چت درخواست نخواهد کرد.",
+      "سیل درخواست‌های ورود (MFA Flood) را حتی در صورت متوقف شدن، حتماً به امنیت گزارش دهید."
     ],
     "sections": [
-      { "heading": "What a prompt flood means", "body": "An attacker who already has your password may send prompt after prompt, hoping you approve one to make them stop — sometimes with a call pretending to be IT." }
+      { "heading": "مفهوم بمباران درخواست ورود (Prompt Flood) چیست؟", "body": "مهاجمی که رمز شما را تصاحب کرده، اعلان‌های پیاپی می‌فرستد به این امید که از سر کلافگی یا با تماسی فریبنده تحت عنوان IT، یکی از آن‌ها را تایید کنید." }
     ],
     "checkYourself": {
-      "question": "You receive five sign-in approval requests at 11pm, then a message from \"IT\" asking you to approve the next one to fix a sync issue. What do you do?",
-      "answer": "Deny the prompts, change your password through the official portal, and report the activity to security."
+      "question": "ساعت ۱۱ شب ۵ درخواست تایید ورود دریافت می‌کنید و سپس پیامی از «IT» می‌آید که برای رفع مشکل، درخواست بعدی را تایید کنید. چه اقدامی انجام می‌دهید؟",
+      "answer": "درخواست‌ها را رد (Deny) کنید، از پرتال رسمی رمز عبور خود را تغییر دهید و موضوع را بلافاصله به تیم امنیت گزارش نمایید."
     }
   },
   {
     "id": "never_share_credentials",
-    "title": "Keep credentials personal",
-    "summary": "Sharing a login — even with a trusted colleague — removes accountability and spreads risk.",
+    "title": "انحصاری و شخصی نگه داشتن اعتبارنامه‌ها",
+    "summary": "اشتراک اطلاعات ورود — حتی با همکاران مورد اعتماد — پاسخگویی فردی را از بین برده و ریسک امنیتی را گسترش می‌دهد.",
     "durationMinutes": 2,
     "skills": ["credential_hygiene", "password_security", "social_engineering_resistance"],
     "cues": ["social_pressure", "helpfulness", "familiarity"],
     "keyActions": [
-      "Never share passwords, even with colleagues or managers.",
-      "Point people to the access request process — it exists for exactly this.",
-      "Store passwords in the approved password manager and keep them unique.",
-      "If you shared a password, change it and tell the service desk."
+      "هرگز رمز عبور خود را حتی با همکاران صمیمی یا مدیران به اشتراک نگذارید.",
+      "افراد را به فرآیند رسمی درخواست دسترسی هدایت کنید؛ این فرآیند دقیقاً برای همین نیازها طراحی شده است.",
+      "رمزهای عبور را در نرم‌افزار مجاز مدیریت رمز عبور ذخیره کنید و برای هر سامانه رمزی یکتا به کار ببرید.",
+      "اگر رمزی را به هر دلیلی به اشتراک گذاشتید، فوراً آن را تغییر داده و به پشتیبانی اطلاع دهید."
     ],
     "sections": [
-      { "heading": "Helping the right way", "body": "Helping a colleague get access through the proper request is still helping — and it keeps both of you out of trouble if something goes wrong." }
+      { "heading": "کمک کردن از مسیر صحیح و امن", "body": "کمک به همکار برای دریافت دسترسی قانونی از طریق ثبت تیکت رسمی همچنان کمک به اوست — و هر دوی شما را در صورت بروز هرگونه رخداد از دردسر نجات می‌دهد." }
     ],
     "checkYourself": {
-      "question": "A colleague on a deadline asks to use your login for a system they don't have access to. What's the helpful and safe response?",
-      "answer": "Decline to share the login and help them raise an urgent access request, or ask your manager to escalate it."
+      "question": "همکاری که عجله دارد از شما می‌خواهد اطلاعات ورودتان را برای سامانه‌ای که به آن دسترسی ندارد به او امانت دهید. پاسخ امن چیست؟",
+      "answer": "از اشتراک اطلاعات ورود مودبانه خودداری کنید و به او در ثبت درخواست دسترسی اولویت‌دار یا پیگیری از طریق مدیر کمک نمایید."
     }
   },
   {
     "id": "handle_data_safely",
-    "title": "Keep sensitive data in approved places",
-    "summary": "Personal email and consumer file-sharing tools are outside the organization's protection.",
+    "title": "نگهداری داده‌های حساس در سامانه‌های تاییدشده",
+    "summary": "ایمیل‌های شخصی و ابزارهای عمومی اشتراک فایل کاملاً خارج از چتر حفاظتی و نظارتی سازمان هستند.",
     "durationMinutes": 2,
     "skills": ["data_protection", "policy_awareness"],
     "cues": ["urgency", "helpfulness"],
     "keyActions": [
-      "Use approved storage and sharing tools for customer and employee data.",
-      "Never forward sensitive files to personal email accounts.",
-      "Share with the minimum audience needed, and set expiry where possible.",
-      "If data went somewhere it shouldn't, report it — quickly."
+      "برای داده‌های مشتریان و کارکنان صرفاً از سامانه‌های ابری و فایل‌شیرینگ تاییدشده سازمانی استفاده کنید.",
+      "هرگز فایل‌های حاوی داده‌های حساس را به ایمیل‌های شخصی (جیمیل/یاهو) فوروارد نکنید.",
+      "داده‌ها را با حداقل افراد مورد نیاز به اشتراک بگذارید و در صورت امکان برای لینک‌ها تاریخ انقضا تعیین کنید.",
+      "اگر داده‌ای به اشتباه در محلی ناامن قرار گرفت، فوراً و با شفافیت آن را گزارش کنید."
     ],
     "sections": [
-      { "heading": "Why the channel matters", "body": "Approved tools apply access control, logging and encryption. A personal account can be breached, shared or lost without anyone knowing." }
+      { "heading": "چرا بستر و مجرای انتقال اهمیت دارد؟", "body": "ابزارهای سازمانی کنترل دسترسی، ثبت لاگ و رمزنگاری داده را اعمال می‌کنند؛ حساب شخصی ممکن است بدون اطلاع شما هک شده یا نشت پیدا کند." }
     ],
     "checkYourself": {
-      "question": "You need to work on a customer list from home and the VPN is slow. What's the right move?",
-      "answer": "Use the approved remote access or company file share (ask the service desk for help if it's not working) instead of emailing the file to a personal account."
+      "question": "باید از منزل روی لیست مشتریان کار کنید و VPN کند است. اقدام صحیح چیست؟",
+      "answer": "از دسترسی ریموت یا دسکتاپ مجازی مجاز استفاده کنید (در صورت مشکل از پشتیبانی کمک بگیرید) نه اینکه فایل را به ایمیل شخصی بفرستید."
     }
   },
   {
     "id": "report_early_no_blame",
-    "title": "Report early — mistakes are data, not failures",
-    "summary": "The fastest reports make the biggest difference. Reporting a mistake is always the right call.",
+    "title": "گزارش‌دهی سریع — اشتباهات داده‌های ارزشمندند، نه شکست",
+    "summary": "سریع‌ترین گزارش‌ها بیشترین اثر بازدارندگی را دارند. گزارش کردن یک اشتباه همیشه تصمیمی درست و شجاعانه است.",
     "durationMinutes": 2,
     "skills": ["incident_reporting", "suspicious_activity_recognition", "safe_decision_making"],
     "cues": ["fear", "social_pressure"],
     "keyActions": [
-      "Report suspicious messages with the Report button or to the service desk.",
-      "If you clicked or entered details, report immediately — minutes matter.",
-      "Don't try to investigate or clean up on your own.",
-      "You will not be blamed for reporting honestly."
+      "پیام‌های مشکوک را با دکمه گزارش فیشینگ یا به میز خدمت گزارش دهید.",
+      "اگر روی لینکی کلیک کردید یا اطلاعاتی وارد نمودید، فوراً گزارش دهید — دقایق اول سرنوشت‌سازند.",
+      "شخصاً سعی در بررسی یا دستکاری و پاکسازی ردپاها نکنید.",
+      "به خاطر گزارش صادقانه و به‌موقع هرگز مورد توبیخ یا سرزنش قرار نخواهید گرفت."
     ],
     "sections": [
-      { "heading": "Why speed matters", "body": "Security teams can reset accounts, block domains and warn colleagues — but only once they know. A late report can turn one click into an organization-wide incident." }
+      { "heading": "چرا سرعت در گزارش‌دهی حیاتی است؟", "body": "تیم‌های امنیت می‌توانند نشست‌ها را ریست، دامنه‌ها را مسدود و به همکاران هشدار دهند — اما تنها زمانی که مطلع باشند. گزارش دیرهنگام می‌تواند یک کلیک ساده را به بحرانی در سطح کل شرکت تبدیل کند." }
     ],
     "checkYourself": {
-      "question": "You entered your password on a page and then noticed the address looked wrong. Nothing seems to have happened. Should you still report it?",
-      "answer": "Yes. Change your password through the official portal and report immediately so security can check for misuse."
+      "question": "رمز خود را در صفحه‌ای وارد کردید و سپس متوجه شدید آدرس مشکوک بوده است. ظاهراً اتفاقی نیفتاده؛ آیا باید گزارش دهید؟",
+      "answer": "بله حتماً. رمز را از پرتال رسمی تغییر دهید و بلافاصله گزارش دهید تا تیم امنیت احتمال سوءاستفاده را بررسی و مسدود کند."
     }
   },
   {
     "id": "payment_change_verification",
-    "title": "Verify payment and bank-detail changes",
-    "summary": "Changed bank details and unusual payment requests are the core of business email compromise.",
+    "title": "راستی‌آزمایی تغییرات حساب بانکی و پرداخت‌های مالی",
+    "summary": "تغییر شماره حساب و درخواست‌های غیرعادی واریز، هسته اصلی حملات جعل ایمیل تجاری (BEC) هستند.",
     "durationMinutes": 2,
     "skills": ["independent_verification", "suspicious_request_recognition", "policy_awareness"],
     "cues": ["trust", "familiarity", "authority", "urgency"],
     "keyActions": [
-      "Verify any bank-detail change with a call-back to a number already on file.",
-      "Never use contact details from the email or letter requesting the change.",
-      "Follow dual approval, even for executives and long-standing vendors.",
-      "Report suspected fraud attempts to finance leadership and security."
+      "هرگونه تغییر شماره شبا یا حساب را صرفاً با تماس با شماره تلفنی که از قبل در پرونده تامین‌کننده ثبت است راستی‌آزمایی کنید.",
+      "هرگز از شماره تلفن یا اطلاعات تماسی که داخل همان ایمیل درخواست تغییر آمده استفاده نکنید.",
+      "اصل تایید دوگانه پرداخت را حتی برای درخواست‌های مدیران ارشد و تامین‌کنندگان باسابقه رعایت نمایید.",
+      "تلاش‌های مشکوک به کلاهبرداری مالی را فوراً به مدیریت مالی و تیم امنیت گزارش دهید."
     ],
     "sections": [
-      { "heading": "Legitimate-looking is not verified", "body": "Attackers often compromise a real vendor mailbox and reply in an existing thread, with correct invoice numbers and signatures. Only an independent call-back confirms the change." }
+      { "heading": "ظاهر معتبر به معنای راستی‌آزمایی‌شده نیست", "body": "مهاجمان اغلب ایمیل تامین‌کننده را هک کرده و در همان رشته مکالمات با شماره فاکتور صحیح پاسخ می‌دهند؛ تنها یک تماس تلفنی مستقل با شماره بایگانی می‌تواند تغییر را تایید کند." }
     ],
     "checkYourself": {
-      "question": "A long-standing supplier emails new bank details on letterhead, with a phone number to confirm. What do you do?",
-      "answer": "Call the supplier using the number already held in the vendor record — not the one in the email — before changing anything."
+      "question": "تامین‌کننده‌ای قدیمی شماره حساب جدیدی را در سربرگ همراه با شماره تلفن جهت تایید ارسال کرده است. چه اقدامی انجام می‌دهید؟",
+      "answer": "قبل از هرگونه تغییر، با تامین‌کننده از طریق شماره‌ای که از قبل در سیستم شرکت ثبت شده — نه شماره داخل ایمیل — تماس بگیرید."
     }
   },
   {
     "id": "impersonation_calls_and_chat",
-    "title": "Spot impersonation on calls and chat",
-    "summary": "A confident caller or a new chat contact who needs access is a classic social-engineering setup.",
+    "title": "شناسایی جعل هویت در تماس‌های صوتی و چت",
+    "summary": "یک تماس‌گیرنده با اعتمادبه‌نفس یا مخاطب جدیدی در چت که نیاز فوری به دسترسی دارد، یک سناریوی کلاسیک مهندسی اجتماعی است.",
     "durationMinutes": 2,
     "skills": ["social_engineering_resistance", "authority_resistance", "suspicious_request_recognition"],
     "cues": ["impersonation", "authority", "helpfulness", "social_pressure"],
     "keyActions": [
-      "Caller ID and chat display names can be faked.",
-      "End the conversation and call back through the service desk's published number.",
-      "Never install tools, share codes or grant access because someone asked in chat or on a call.",
-      "Report impersonation attempts so others can be warned."
+      "شماره تماس‌گیرنده (Caller ID) و نام نمایشی در چت به سادگی قابل جعل هستند.",
+      "مکالمه را پایان داده و با شماره رسمی منتشرشده میز خدمت تماس مجدد برقرار کنید.",
+      "هرگز ابزار ریموت نصب نکنید، کد تایید نخوانید و به خاطر درخواست در چت دسترسی ندهید.",
+      "تلاش‌های جعل هویت را گزارش کنید تا به سایر همکاران نیز هشدار داده شود."
     ],
     "sections": [
-      { "heading": "The helpful trap", "body": "Social engineers rely on people wanting to be helpful and not wanting to seem difficult. Saying \"I'll call you back through the service desk\" is polite — and it stops most attacks." }
+      { "heading": "دام خیرخواهی و تمایل به کمک", "body": "مهاجمان بر تمایل طبیعی افراد به کمک و پرهیز از سخت‌گیری تکیه می‌کنند. گفتن «من خودم با شماره رسمی پشتیبانی با شما تماس می‌گیرم» کاملاً مؤدبانه است — و اکثر حملات را متوقف می‌کند." }
     ],
     "checkYourself": {
-      "question": "A caller from \"IT\" knows your name and manager and needs the code texted to you to finish a mailbox migration. What do you do?",
-      "answer": "Don't share the code. End the call, contact the service desk through its published number, and report the call."
+      "question": "تماس‌گیرنده‌ای از «IT» نام شما و مدیرتان را می‌داند و کد پیامک‌شده را برای اتمام ارتقای سیستم می‌خواهد. چه می‌کنید؟",
+      "answer": "کد را بازگو نکنید. تماس را قطع کرده، با شماره رسمی میز خدمت تماس بگیرید و تلاش برای جعل هویت را گزارش دهید."
     }
   }
 ]

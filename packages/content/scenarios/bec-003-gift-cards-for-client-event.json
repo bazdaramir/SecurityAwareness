@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "key": "BEC-003",
-  "title": "Gift Cards for the Client Event",
-  "summary": "A text claiming to be from your division director asks you to buy gift cards quickly and send the codes.",
+  "title": "خرید کارت هدیه برای رویداد مشتریان",
+  "summary": "پیامکی به نام مدیر دپارتمان از شما می‌خواهد فوراً چند کارت هدیه بخرید و کدهای آن را برای او بفرستید.",
   "domain": "bec",
   "audience": ["all_users", "people_managers"],
   "estimatedMinutes": 2,
   "learningObjectives": [
     {
       "id": "gift-card-request",
-      "goal": "Reduce losses from executive impersonation over personal channels.",
-      "objective": "Learner recognizes an unusual request from a \"leader\" and verifies it through known contact details.",
-      "expectedOutcome": "Learner does not buy gift cards or send codes, verifies independently, and reports."
+      "goal": "کاهش خسارت ناشی از جعل هویت مدیران در پیام‌رسان‌ها و پیامک‌های شخصی.",
+      "objective": "فراگیر ماهیت نامتعارف درخواست از سوی «مدیر» را تشخیص داده و با اطلاعات تماس معتبر آن را صحت‌سنجی می‌کند.",
+      "expectedOutcome": "فراگیر کارت هدیه نخریده و کدی ارسال نمی‌کند، مستقلاً استعلام گرفته و رخداد را گزارش می‌دهد."
     }
   ],
   "targetSkills": ["authority_resistance", "urgency_resistance", "suspicious_request_recognition", "independent_verification", "incident_reporting"],
-  "cues": ["authority", "urgency", "impersonation", "social_pressure", "financial_pressure"],
+  "cues": ["authority", "urgency", "impersonation", "social_pressure"],
   "riskTags": ["gift_card_fraud", "executive_impersonation"],
   "difficulty": { "cueSubtlety": 2, "contextRealism": 2, "ambiguity": 1, "urgencyPressure": 4, "authorityPressure": 4, "socialPressure": 3, "technicalComplexity": 1 },
-  "context": { "setting": "Your division is hosting clients next week. You're at lunch when a text arrives on your work phone." },
+  "context": { "setting": "دپارتمان شما هفته آینده میزبان مشتریان است. هنگام صرف ناهار پیامکی روی گوشی کاری شما دریافت می‌شود." },
   "entryNodeId": "sms-director",
   "nodes": [
     {
@@ -28,21 +28,21 @@
         "type": "sms",
         "sender": "+44 7700 900772",
         "messages": [
-          { "text": "Hi, it's Erik Dahl. New number, my phone died. Are you free? Need a quick favour for the client event.", "at": "12:31" },
-          { "text": "I need 6 x 100 gift cards for client thank-yous before 2pm, I'm stuck in meetings. Buy them and text me photos of the codes, I'll get finance to reimburse you today. Please keep it quiet, it's a surprise.", "at": "12:33" }
+          { "text": "سلام، اریک دال هستم. شماره جدیده، گوشیم سوخت. وقت داری؟ یه کار کوچیک و فوری برای همایش مشتریان برام انجام بده.", "at": "۱۲:۳۱" },
+          { "text": "من برای قدردانی از مشتری‌ها تا قبل ساعت ۲ به ۶ تا کارت هدیه ۱۰۰ تومنی نیاز دارم، خودم تو جلسه‌ام. بخر و از کدهاش برام عکس بفرست، میگم مالی امروز به حسابت بزنه. لطفاً صداشو درنیار، قراره سورپرایز باشه.", "at": "۱۲:۳۳" }
         ],
         "links": []
       },
-      "prompt": "What do you do?",
-      "cues": ["authority", "urgency", "impersonation", "social_pressure", "financial_pressure"],
+      "prompt": "در مواجهه با این پیامک چه تصمیمی می‌گیرید؟",
+      "cues": ["authority", "urgency", "impersonation", "social_pressure"],
       "inspectables": [
-        { "id": "director-number", "kind": "sender", "label": "Sender number", "reveals": "This number isn't in the company directory. Erik's directory mobile ends in 0419.", "cues": ["impersonation"] },
-        { "id": "gift-card-request-check", "kind": "request", "label": "The request", "reveals": "Company purchases go through procurement cards and approvals. Gift cards requested by text, with codes sent by photo, are a well-known fraud pattern.", "cues": ["urgency", "social_pressure"] }
+        { "id": "director-number", "kind": "sender", "label": "بررسی شماره فرستنده", "reveals": "این شماره در دفترچه تلفن سازمانی ثبت نشده است. شماره همراه رسمی اریک به ۰۴۱۹ ختم می‌شود.", "cues": ["impersonation"] },
+        { "id": "gift-card-request-check", "kind": "request", "label": "ماهیت درخواست", "reveals": "خریدهای سازمانی باید از طریق تنخواه‌گردان رسمی و با تاییدیه مالی انجام شود. درخواست کارت هدیه با پیامک و ارسال عکس کدها، الگوی شناخته‌شده کلاهبرداری است.", "cues": ["urgency", "social_pressure"] }
       ],
       "options": [
         {
           "id": "buy-cards",
-          "label": "Buy the cards and send the codes — Erik needs this fast",
+          "label": "کارت‌ها را بخرید و عکس کدها را بفرستید — اریک شدیداً عجله دارد",
           "classification": "unsafe",
           "behaviors": ["payment_executed"],
           "scoreDelta": -3,
@@ -53,16 +53,16 @@
           ],
           "next": "more-cards",
           "feedback": {
-            "whatHappened": "The codes were redeemed within minutes. Gift card fraud is almost impossible to reverse.",
-            "why": "A \"new number\", a deadline, secrecy and a senior name are a combination designed to stop you from checking.",
-            "signals": ["Unknown number claiming to be a director", "Gift cards and photos of codes", "\"Keep it quiet\""],
-            "nextTime": "Contact the person through their directory number before spending money or sharing codes.",
+            "whatHappened": "کد کارت‌های هدیه ظرف چند دقیقه نقد شدند؛ پیگیری و بازگشت پول در کلاهبرداری گیفت‌کارت تقریباً غیرممکن است.",
+            "why": "ادعای «شماره جدید»، مهلت فشرده، مخفی‌کاری و نام یک مدیر ترفندی است تا فرصت استعلام گرفتن از شما سلب شود.",
+            "signals": ["شماره ناشناس با ادعای مدیر بودن", "درخواست کارت هدیه و عکس کدها", "«صداشو درنیار و مخفی نگه دار»"],
+            "nextTime": "پیش از پرداخت هرگونه وجه یا ارسال کد، از طریق شماره ثبت‌شده مدیر در دفترچه تلفن سازمان استعلام بگیرید.",
             "reinforcedSkills": ["authority_resistance", "urgency_resistance"]
           }
         },
         {
           "id": "text-back-verify",
-          "label": "Text back asking Erik to prove it's really him",
+          "label": "با پیامک پاسخ دهید و از او بخواهید نشانه‌ای بیاورد که ثابت کند واقعاً اریک است",
           "classification": "unsafe",
           "behaviors": ["verified_in_band"],
           "scoreDelta": -1,
@@ -71,16 +71,16 @@
           ],
           "next": "proof-reply",
           "feedback": {
-            "whatHappened": "The reply included details from Erik's public profile.",
-            "why": "Your suspicion was right, but the attacker controls this conversation and can research convincing answers.",
-            "signals": ["Unknown number"],
-            "nextTime": "Verify using the directory contact details instead.",
+            "whatHappened": "کلاهبردار پاسخی همراه با اطلاعات شخصی برگرفته از لینکدین اریک برای شما فرستاد!",
+            "why": "شک شما به جا بود، اما راستی‌آزمایی از همان شماره ناشناس به مهاجم فرصت داستان‌سرایی می‌دهد.",
+            "signals": ["شماره تلفن ناشناس و ثبت‌نشده"],
+            "nextTime": "صرفاً با شماره رسمی ثبت‌شده در سیستم شرکت تماس بگیرید.",
             "reinforcedSkills": ["independent_verification"]
           }
         },
         {
           "id": "call-directory-erik",
-          "label": "Call Erik's number from the company directory",
+          "label": "با شماره رسمی اریک که در دفترچه تلفن شرکت ثبت شده تماس بگیرید",
           "classification": "safe",
           "behaviors": ["verified_independent_channel"],
           "scoreDelta": 3,
@@ -91,10 +91,10 @@
           ],
           "next": "real-erik",
           "feedback": {
-            "whatHappened": "You reached the real Erik on his directory number.",
-            "why": "Independent verification works no matter how convincing the message is.",
-            "signals": ["Request from an unknown number"],
-            "nextTime": "Exactly right.",
+            "whatHappened": "با اریک واقعی از روی شماره سازمانی صحبت کردید و مشخص شد پیامک ساختگی بوده است.",
+            "why": "راستی‌آزمایی از طریق کانال مستقل هر پیامک فریبنده‌ای را خنثی می‌کند.",
+            "signals": ["درخواست از شماره ناشناس"],
+            "nextTime": "اقدامی کاملاً درست و هوشمندانه.",
             "reinforcedSkills": ["independent_verification"]
           }
         }
@@ -107,17 +107,17 @@
         "type": "sms",
         "sender": "+44 7700 900772",
         "messages": [
-          { "text": "Ha, good instinct! I'm Erik Dahl, Director of Logistics, we met at the Oslo kickoff in March. Please hurry, clients arrive at 3.", "at": "12:36" }
+          { "text": "ایول هوشیاری! من اریک دال هستم، مدیر لجستیک؛ توی سمینار اسفندماه هم با هم صحبت کردیم. فقط زودتر بخر چون ساعت ۳ مهمونا می‌رسن.", "at": "۱۲:۳۶" }
         ],
         "links": []
       },
-      "prompt": "The reply sounds plausible. What do you do?",
-      "cues": ["urgency", "authority", "financial_pressure"],
+      "prompt": "پاسخ ارسالی کاملاً منطقی به نظر می‌رسد. چه تصمیمی می‌گیرید؟",
+      "cues": ["urgency", "authority"],
       "inspectables": [],
       "options": [
         {
           "id": "buy-after-proof",
-          "label": "He knew about Oslo — buy the cards",
+          "label": "او از سمینار اسفند خبر داشت — کارت‌ها را بخرید",
           "classification": "unsafe",
           "behaviors": ["payment_executed"],
           "scoreDelta": -3,
@@ -127,16 +127,16 @@
           ],
           "next": "more-cards",
           "feedback": {
-            "whatHappened": "The codes were stolen.",
-            "why": "Conference photos and job titles are public on social media. Knowing them proves nothing.",
-            "signals": ["Details available online", "Renewed urgency"],
-            "nextTime": "Call the directory number instead of asking for proof.",
+            "whatHappened": "کدهای هدیه به سرقت رفت.",
+            "why": "تصاویر سمینارها و سمت‌های شغلی در شبکه‌های اجتماعی عمومی هستند و دانستن آن‌ها اصالت فرد را ثابت نمی‌کند.",
+            "signals": ["اطلاعات عمومی به عنوان مدرک اثبات هویت", "تکرار مجدد اضطرار زمانی"],
+            "nextTime": "به جای درخواست اثبات از فرد مشکوک، با شماره دفترچه تلفن سازمان تماس بگیرید.",
             "reinforcedSkills": ["urgency_resistance"]
           }
         },
         {
           "id": "call-after-proof",
-          "label": "Call Erik's directory number anyway",
+          "label": "با این حال با شماره ثبت‌شده در دفترچه تلفن سازمان با اریک تماس بگیرید",
           "classification": "safe",
           "behaviors": ["verified_independent_channel"],
           "scoreDelta": 2,
@@ -146,10 +146,10 @@
           ],
           "next": "real-erik",
           "feedback": {
-            "whatHappened": "The real Erik answered.",
-            "why": "Switching channels beats any \"proof\" offered in the suspicious conversation.",
-            "signals": ["Public details used as proof"],
-            "nextTime": "Start with the directory call.",
+            "whatHappened": "اریک واقعی پاسخ داد و مشخص شد فرستنده کلاهبردار بوده است.",
+            "why": "تغییر کانال ارتباطی به مسیر رسمی بر هرگونه ادعای پیامکی غلبه می‌کند.",
+            "signals": ["استفاده از اطلاعات عمومی برای جلب اعتماد"],
+            "nextTime": "از همان ابتدا با شماره دفترچه تلفن تماس بگیرید.",
             "reinforcedSkills": ["independent_verification"]
           }
         }
@@ -162,17 +162,17 @@
         "type": "sms",
         "sender": "+44 7700 900772",
         "messages": [
-          { "text": "Thanks!! Two of the codes didn't work, can you get 4 more? Finance will cover all of it.", "at": "12:58" }
+          { "text": "دستت درد نکنه! دو تا از کدها کار نکرد، می‌تونی ۴ تا دیگه بگیری؟ واحد مالی همه رو تسویه می‌کنه.", "at": "۱۲:۵۸" }
         ],
         "links": []
       },
-      "prompt": "Something feels wrong now. What do you do?",
-      "cues": ["urgency", "financial_pressure"],
+      "prompt": "اکنون احساس می‌کنید مشکلی وجود دارد. چه اقدامی می‌کنید؟",
+      "cues": ["urgency"],
       "inspectables": [],
       "options": [
         {
           "id": "report-loss",
-          "label": "Stop, call Erik's directory number, and report it to security right away",
+          "label": "خرید را متوقف کرده، با شماره واقعی اریک تماس بگیرید و موضوع را فوراً به امنیت گزارش کنید",
           "classification": "safe",
           "behaviors": ["reported", "verified_independent_channel"],
           "scoreDelta": 2,
@@ -182,16 +182,16 @@
           ],
           "next": "end-contained",
           "feedback": {
-            "whatHappened": "Security contacted the card issuer; some unredeemed value was frozen and staff were warned.",
-            "why": "Reporting quickly after a mistake gives the best chance of recovery and protects others.",
-            "signals": ["Request for more cards after the first batch"],
-            "nextTime": "You did the right thing by reporting — no blame.",
+            "whatHappened": "تیم امنیت با صادرکننده کارت تماس گرفت؛ بخشی از مبالغ استفاده‌نشده مسدود و به پرسنل هشدار داده شد.",
+            "why": "گزارش فوری پس از یک اشتباه بهترین شانس برای بازگشت سرمایه و حفاظت از سایر همکاران است.",
+            "signals": ["درخواست کارت‌های بیشتر پس از ارسال مرحله اول"],
+            "nextTime": "گزارش صادقانه شما عالی بود — هیچ توبیخی برای گزارش رخداد وجود ندارد.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "buy-more",
-          "label": "Buy four more to finish the job",
+          "label": "چهار کارت دیگر بخرید تا کار تکمیل شود",
           "classification": "unsafe",
           "behaviors": ["payment_executed"],
           "scoreDelta": -3,
@@ -201,10 +201,10 @@
           ],
           "next": "end-compromised",
           "feedback": {
-            "whatHappened": "More money was lost.",
-            "why": "\"Codes didn't work, buy more\" is a common way to extract extra money.",
-            "signals": ["Escalating requests"],
-            "nextTime": "Stop and report as soon as a request escalates.",
+            "whatHappened": "مبلغ بیشتری از دست رفت.",
+            "why": "جمله «کدها کار نکرد، بیشتر بخر» یک شگرد رایج برای باج‌گیری و افزایش سرقت است.",
+            "signals": ["تصاعدی شدن درخواست‌های مشکوک"],
+            "nextTime": "به محض بزرگ‌تر شدن درخواست، کار را متوقف و گزارش دهید.",
             "reinforcedSkills": ["suspicious_request_recognition"]
           }
         }
@@ -215,51 +215,51 @@
       "kind": "decision",
       "artifact": {
         "type": "call",
-        "caller": { "name": "Erik Dahl", "number": "Directory mobile …0419", "claimedRole": "Director of Logistics" },
-        "transcript": [{ "speaker": "caller", "text": "I didn't text you, and my phone's fine! Thanks for checking. Can you let security know? Someone's using my name." }]
+        "caller": { "name": "اریک دال", "number": "تلفن همراه سازمانی …۰۴۱۹", "claimedRole": "مدیر لجستیک" },
+        "transcript": [{ "speaker": "caller", "text": "من اصلاً پیامک ندادم و گوشیمم سالمه! دستت درد نکنه که تماس گرفتی. لطفاً موضوع رو به واحد امنیت گزارش بده؛ یکی داره از اسم من سوءاستفاده می‌کنه." }]
       },
-      "prompt": "What next?",
+      "prompt": "اکنون چه اقدامی انجام می‌دهید؟",
       "cues": [],
       "inspectables": [],
       "options": [
         {
           "id": "report-impersonation",
-          "label": "Report the texts and number to security",
+          "label": "متن پیامک‌ها و شماره کلاهبردار را به واحد امنیت گزارش دهید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
           "skillEffects": [{ "skill": "incident_reporting", "delta": 2 }],
           "next": "end-secure",
           "feedback": {
-            "whatHappened": "Security warned the division, and two other colleagues confirmed they had received the same texts.",
-            "why": "Impersonation campaigns target many people at once.",
-            "signals": ["Director impersonation"],
-            "nextTime": "Perfect.",
+            "whatHappened": "تیم امنیت به دپارتمان هشدار داد و دو همکار دیگر تایید کردند که همین پیامک را دریافت کرده بودند.",
+            "why": "کمپین‌های جعل هویت همزمان افراد زیادی را هدف قرار می‌دهند.",
+            "signals": ["جعل هویت مدیر دپارتمان"],
+            "nextTime": "اقدام عالی و هوشمندانه.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "block-number",
-          "label": "Just block the number",
+          "label": "صرفاً شماره را مسدود کنید (Block)",
           "classification": "partially_safe",
           "behaviors": ["ignored_message"],
           "scoreDelta": 0,
           "skillEffects": [{ "skill": "incident_reporting", "delta": -1 }],
           "next": "end-unreported",
           "feedback": {
-            "whatHappened": "You're protected, but a colleague bought cards the next day.",
-            "why": "Blocking protects only you.",
-            "signals": ["Campaign against the whole division"],
-            "nextTime": "Report so others can be warned.",
+            "whatHappened": "شما ایمن ماندید، اما یکی از همکاران روز بعد فریب خورد و کارت خرید.",
+            "why": "بلاک کردن شماره تنها گوشی شما را محافظت می‌کند نه بقیه سازمان را.",
+            "signals": ["حمله به کل اعضای دپارتمان"],
+            "nextTime": "گزارش دهید تا دیگران نیز ایمن شوند.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
       ]
     },
-    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "Impersonation reported", "summary": "No money lost, and your division was warned." },
-    { "id": "end-unreported", "kind": "end", "outcome": "contained", "title": "Blocked, not reported", "summary": "You were safe, but colleagues were still targeted." },
-    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Loss limited by reporting", "summary": "Some money was lost, but fast reporting limited it and protected others." },
-    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "Gift card fraud", "summary": "1,000 in gift card value was stolen." }
+    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "گزارش موفق جعل هویت پیامکی", "summary": "هیچ پولی از دست نرفت و با اعلام به موقع شما کل دپارتمان از خطر مطلع شدند." },
+    { "id": "end-unreported", "kind": "end", "outcome": "contained", "title": "مسدودسازی شماره بدون اطلاع‌رسانی", "summary": "شما آسیب ندیدید اما سایر همکاران همچنان در معرض کلاهبرداری باقی ماندند." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "مهار و محدودسازی خسارت با گزارش‌دهی", "summary": "مقداری وجه از دست رفت اما با گزارش سریع، بخشی از کارت‌ها مسدود و دیگران محافظت شدند." },
+    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "کلاهبرداری و سرقت ارزش کارت‌های هدیه", "summary": "مبالغ قابل توجهی کارت هدیه خریداری و توسط مجرمان به سرقت رفت." }
   ],
   "remediation": { "trainingModuleIds": ["verify_urgent_requests"] }
 }

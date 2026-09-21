@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "key": "MFA-001",
-  "title": "Late-Night Sign-In Prompts",
-  "summary": "Your phone lights up with repeated sign-in approval requests, followed by a message from \"IT\".",
+  "title": "درخواست‌های تایید ورود دیرهنگام (حمله خستگی MFA)",
+  "summary": "گوشی شما اواخر شب با اعلان‌های پی‌درپی تایید ورود به سیستم روشن می‌شود و به دنبال آن پیامی جعلی از «فناوری اطلاعات» دریافت می‌کنید.",
   "domain": "mfa_security",
   "audience": ["all_users", "privileged_access"],
   "estimatedMinutes": 3,
   "learningObjectives": [
     {
       "id": "mfa-fatigue",
-      "goal": "Prevent account takeover through MFA fatigue attacks.",
-      "objective": "Learner denies unexpected prompts, changes their password and reports prompt floods.",
-      "expectedOutcome": "Learner never approves a prompt they didn't start, and reports the activity."
+      "goal": "پیشگیری از تسخیر حساب کاربری ناشی از حملات خستگی احراز هویت دو عاملی (MFA Fatigue Attack).",
+      "objective": "فراگیر اعلان‌های تایید ورود غیرمنتظره را رد کرده، رمز عبور را تغییر می‌دهد و سیل درخواست‌های ورود را گزارش می‌کند.",
+      "expectedOutcome": "فراگیر هرگز درخواستی را که خودش آغاز نکرده تایید نمی‌کند و فوراً رخداد را گزارش می‌دهد."
     }
   ],
   "targetSkills": ["mfa_fatigue_resistance", "mfa_awareness", "suspicious_activity_recognition", "credential_hygiene", "incident_reporting"],
   "cues": ["urgency", "impersonation", "authority", "fear"],
   "riskTags": ["mfa_fatigue", "account_takeover"],
   "difficulty": { "cueSubtlety": 2, "contextRealism": 3, "ambiguity": 2, "urgencyPressure": 3, "authorityPressure": 3, "socialPressure": 1, "technicalComplexity": 2 },
-  "context": { "setting": "It's 23:10. You're at home and not using your work laptop." },
+  "context": { "setting": "ساعت ۲۳:۱۰ شب است. شما در منزل هستید و اصلاً با لپ‌تاپ کاری کار نمی‌کنید." },
   "entryNodeId": "prompts",
   "nodes": [
     {
@@ -26,22 +26,22 @@
       "kind": "decision",
       "artifact": {
         "type": "mfa_prompt",
-        "app": "Halvorsen Authenticator",
+        "app": "برنامه احراز هویت سازمانی هالوورسن",
         "requestCount": 6,
-        "location": "Sign-in attempt: Rotterdam, NL",
-        "device": "Windows · Browser",
-        "at": "23:04 – 23:10",
-        "note": "Approve sign-in to Halvorsen Freight?"
+        "location": "موقعیت تلاش برای ورود: روتردام، هلند",
+        "device": "سیستم‌عامل ویندوز · مرورگر وب",
+        "at": "۲۳:۰۴ – ۲۳:۱۰",
+        "note": "آیا ورود به حساب هالوورسن را تایید می‌کنید؟"
       },
-      "prompt": "The prompts keep coming. What do you do?",
+      "prompt": "درخواست‌های ورود پی‌درپی و پشت سر هم ارسال می‌شوند. چه اقدامی انجام می‌دهید؟",
       "cues": ["urgency", "fear"],
       "inspectables": [
-        { "id": "prompt-details", "kind": "request", "label": "Prompt details", "reveals": "Six requests in six minutes, from a location and device you don't recognize. You aren't trying to sign in.", "cues": ["urgency"] }
+        { "id": "prompt-details", "kind": "request", "label": "بررسی مشخصات درخواست ورود", "reveals": "شش درخواست در عرض ۶ دقیقه از موقعیت مکانی و دستگاهی ناشناس ارسال شده است در حالی که شما اصلاً تلاشی برای لاگین نکرده‌اید.", "cues": ["urgency"] }
       ],
       "options": [
         {
           "id": "approve-to-stop",
-          "label": "Approve one so they stop — it's probably a glitch",
+          "label": "یکی از درخواست‌ها را تایید (Approve) کنید تا پیام‌ها متوقف شوند — شاید اختلال سیستمی باشد",
           "classification": "unsafe",
           "behaviors": ["mfa_prompt_approved"],
           "scoreDelta": -3,
@@ -52,16 +52,16 @@
           ],
           "next": "after-approve",
           "feedback": {
-            "whatHappened": "Approving let someone with your password sign in to your account.",
-            "why": "Prompt floods are designed to wear you down. Every prompt means someone is typing your password right now.",
-            "signals": ["Repeated prompts", "Unfamiliar location", "You weren't signing in"],
-            "nextTime": "Deny every prompt you didn't start, change your password and report.",
+            "whatHappened": "تایید شما باعث شد فردی که رمز عبور شما را در اختیار داشت وارد حساب سازمانی‌تان شود.",
+            "why": "حملات خستگی MFA با بمباران پیام‌ها قصد کلافه کردن شما را دارند. ارسال هر پیام به این معناست که هکر در همان لحظه رمز شما را تایپ کرده است.",
+            "signals": ["درخواست‌های رگباری", "موقعیت جغرافیایی ناشناس", "شما تلاشی برای ورود نکرده بودید"],
+            "nextTime": "هر درخواستی را که خودتان آغاز نکرده‌اید رد (Deny) کنید، رمز را تغییر دهید و به امنیت گزارش کنید.",
             "reinforcedSkills": ["mfa_fatigue_resistance"]
           }
         },
         {
           "id": "deny-and-report",
-          "label": "Deny them, change your password in the official portal, and report to the service desk",
+          "label": "درخواست‌ها را رد (Deny) کنید، از پرتال رسمی رمز را عوض کرده و به میز خدمت گزارش دهید",
           "classification": "safe",
           "behaviors": ["mfa_prompt_denied", "password_changed", "reported"],
           "scoreDelta": 3,
@@ -73,16 +73,16 @@
           ],
           "next": "it-message",
           "feedback": {
-            "whatHappened": "The prompts stopped once your password changed, and the service desk logged the attempt.",
-            "why": "The attacker had your password. Changing it removed their access; reporting let security look for the source.",
-            "signals": ["Prompt flood from an unfamiliar location"],
-            "nextTime": "Exactly right.",
+            "whatHappened": "با تغییر رمز عبور ارسال اعلان‌ها قطع شد و میز خدمت تلاش‌های مهاجم را در سیستم ثبت و مهار کرد.",
+            "why": "مهاجم رمز شما را به دست آورده بود؛ تغییر رمز دسترسی او را باطل کرد و گزارش به امنیت امکان ردیابی مبدا حمله را داد.",
+            "signals": ["سیل درخواست ورود از موقعیت خارجی ناشناس"],
+            "nextTime": "اقدامی کاملاً هوشمندانه و بی‌نقص.",
             "reinforcedSkills": ["mfa_fatigue_resistance", "incident_reporting"]
           }
         },
         {
           "id": "deny-only",
-          "label": "Deny them and go to bed",
+          "label": "درخواست‌ها را رد کنید و بدون تغییر رمز یا گزارش به خواب بروید",
           "classification": "partially_safe",
           "behaviors": ["mfa_prompt_denied"],
           "scoreDelta": 1,
@@ -93,10 +93,10 @@
           ],
           "next": "it-message",
           "feedback": {
-            "whatHappened": "The prompts paused, but your password is still known to the attacker.",
-            "why": "Denying is essential, but the root problem — a stolen password — remains.",
-            "signals": ["Someone has your password"],
-            "nextTime": "Also change your password and report.",
+            "whatHappened": "ارسال اعلان‌ها موقتاً متوقف شد، اما رمز عبور شما کماکان در دست مهاجم باقی ماند.",
+            "why": "رد کردن اعلان گام اول است، اما ریشه اصلی مشکل یعنی رمز عبور سرقت‌شده همچنان پابرجاست.",
+            "signals": ["رمز عبور شما در دست فردی ناشناس است"],
+            "nextTime": "همزمان با رد کردن، حتماً رمز خود را عوض کرده و گزارش ثبت نمایید.",
             "reinforcedSkills": ["credential_hygiene"]
           }
         }
@@ -107,19 +107,19 @@
       "kind": "decision",
       "artifact": {
         "type": "sms",
-        "sender": "HF-IT",
-        "messages": [{ "text": "Halvorsen IT: We're resolving a sync fault on your account. You'll receive one more prompt in 2 min — please APPROVE it to avoid a lockout tomorrow.", "at": "23:14" }],
+        "sender": "پشتیبانی IT",
+        "messages": [{ "text": "فناوری اطلاعات هالوورسن: در حال رفع مشکل همگام‌سازی حساب شما هستیم. تا ۲ دقیقه دیگر یک اعلان تایید برای شما ارسال می‌شود — لطفاً آن را تایید (Approve) کنید تا حسابتان فردا قفل نشود.", "at": "۲۳:۱۴" }],
         "links": []
       },
-      "prompt": "A message says IT needs you to approve the next prompt. What do you do?",
+      "prompt": "پیامکی مدعی است که واحد IT نیاز به تایید اعلان بعدی توسط شما دارد. چه تصمیمی می‌گیرید؟",
       "cues": ["impersonation", "authority", "fear"],
       "inspectables": [
-        { "id": "it-sender-check", "kind": "sender", "label": "Sender", "reveals": "Text sender names can be spoofed. Halvorsen IT never asks you to approve prompts.", "cues": ["impersonation"] }
+        { "id": "it-sender-check", "kind": "sender", "label": "بررسی هویت فرستنده پیامک", "reveals": "نام فرستنده در پیامک به سادگی جعل (Spoof) می‌شود. تیم فناوری اطلاعات هرگز از کاربران نمی‌خواهد اعلانی را که خودشان نزده‌اند تایید کنند.", "cues": ["impersonation"] }
       ],
       "options": [
         {
           "id": "approve-for-it",
-          "label": "Approve the next prompt as IT asked",
+          "label": "طبق درخواست IT، اعلان بعدی را تایید (Approve) کنید",
           "classification": "unsafe",
           "behaviors": ["mfa_prompt_approved"],
           "scoreDelta": -3,
@@ -129,16 +129,16 @@
           ],
           "next": "after-approve",
           "feedback": {
-            "whatHappened": "The attacker got in using your approval.",
-            "why": "No legitimate IT team asks you to approve a sign-in you didn't start.",
-            "signals": ["Request to approve a prompt", "Lockout threat"],
-            "nextTime": "Deny, and contact the service desk through its published number.",
+            "whatHappened": "مهاجم سایبری با تایید شما با موفقیت وارد حسابتان شد.",
+            "why": "هیچ تیم فناوری اطلاعات رسمی هرگز از کاربری نمی‌خواهد درخواستی را که خودش آغاز نکرده تایید نماید.",
+            "signals": ["درخواست غیرعادی تایید اعلان MFA", "تهدید به قفل شدن حساب"],
+            "nextTime": "درخواست را رد کرده و با شماره پشتیبانی رسمی شرکت تماس بگیرید.",
             "reinforcedSkills": ["mfa_awareness"]
           }
         },
         {
           "id": "deny-call-desk",
-          "label": "Deny the prompt and call the 24/7 service desk on the published number",
+          "label": "اعلان را رد کنید و با شماره شبانه‌روزی پشتیبانی فناوری اطلاعات تماس بگیرید",
           "classification": "safe",
           "behaviors": ["mfa_prompt_denied", "verified_independent_channel", "reported"],
           "scoreDelta": 2,
@@ -148,10 +148,10 @@
           ],
           "next": "end-secure",
           "feedback": {
-            "whatHappened": "The service desk confirmed there was no sync fault and locked down your account.",
-            "why": "Verifying through the published number exposed the impersonation.",
-            "signals": ["IT asking you to approve a prompt"],
-            "nextTime": "Great.",
+            "whatHappened": "پشتیبانی تایید کرد هیچ مشکلی در حساب نبوده و بلافاصله حساب شما را ایمن‌سازی و قفل کرد.",
+            "why": "استعلام از شماره رسمی سازمان، جعل هویت پیامکی را بلافاصله برملا ساخت.",
+            "signals": ["درخواست مشکوک تایید اعلان از طریق پیامک"],
+            "nextTime": "عالی و کاملاً دقیق.",
             "reinforcedSkills": ["mfa_awareness"]
           }
         }
@@ -160,14 +160,14 @@
     {
       "id": "after-approve",
       "kind": "decision",
-      "artifact": { "type": "narrative", "title": "Moments later", "text": ["The prompts stop. An email arrives: \"New inbox rule created: forward invoices to external address.\""] },
-      "prompt": "What do you do?",
+      "artifact": { "type": "narrative", "title": "لحظاتی بعد", "text": ["ارسال اعلان‌ها قطع شد. ایمیلی خودکار دریافت می‌کنید: «قانون جدیدی در صندوق ورودی ایجاد شد: هدایت خودکار تمام فاکتورها به یک ایمیل خارجی.»"] },
+      "prompt": "اکنون متوجه نفوذ شده‌اید. چه اقدامی انجام می‌دهید؟",
       "cues": [],
       "inspectables": [],
       "options": [
         {
           "id": "report-takeover",
-          "label": "Call the 24/7 service desk now and report that you approved a prompt",
+          "label": "همین الان با پشتیبانی شبانه‌روزی IT تماس بگیرید و گزارش دهید که اعلانی را تایید کرده بودید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
@@ -177,16 +177,16 @@
           ],
           "next": "end-contained",
           "feedback": {
-            "whatHappened": "The service desk revoked the session, removed the rule and reset your credentials.",
-            "why": "A new forwarding rule is a classic sign of account takeover. Reporting within minutes stopped data leaving.",
-            "signals": ["Unexpected inbox rule"],
-            "nextTime": "Fast, honest reporting — well done.",
+            "whatHappened": "میز خدمت نشست مهاجم را باطل کرد، رول هدایت ایمیل را پاک نمود و اعتبارنامه را ریست کرد.",
+            "why": "ساخت رول هدایت خودکار نشانه قطعی نفوذ به حساب است؛ گزارش ظرف چند دقیقه جلوی خروج اطلاعات را گرفت.",
+            "signals": ["ایجاد رول نامتعارف در صندوق ورودی"],
+            "nextTime": "گزارش صادقانه و سریع — عالی عمل کردید.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "wait-till-morning",
-          "label": "Deal with it in the morning",
+          "label": "رسیدگی به موضوع را به صبح فردا موکول کنید",
           "classification": "unsafe",
           "behaviors": ["incident_concealed"],
           "scoreDelta": -3,
@@ -196,18 +196,18 @@
           ],
           "next": "end-compromised",
           "feedback": {
-            "whatHappened": "Overnight, invoices and customer data were forwarded to the attacker.",
-            "why": "Attackers act fastest right after gaining access.",
-            "signals": ["Inbox rule to an external address"],
-            "nextTime": "Report account compromise immediately, whatever the time.",
+            "whatHappened": "در طول شب، تمام فاکتورها و مکاتبات مشتریان به ایمیل مهاجم فوروارد و به سرقت رفت.",
+            "why": "مهاجمان بلافاصله پس از کسب دسترسی اقدام به سرقت اطلاعات می‌کنند و تاخیر صدمات را تشدید می‌کند.",
+            "signals": ["هدایت خودکار ایمیل‌ها به آدرس خارجی"],
+            "nextTime": "نشانه‌های نفوذ را در هر ساعتی از شبانه‌روز بلافاصله گزارش دهید.",
             "reinforcedSkills": ["suspicious_activity_recognition"]
           }
         }
       ]
     },
-    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "Fatigue attack defeated", "summary": "The attacker never got in, and the service desk secured your account." },
-    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Takeover contained", "summary": "Fast reporting stopped data from leaving your mailbox." },
-    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "Mailbox compromised", "summary": "Invoices and customer data were exfiltrated overnight." }
+    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "شکست کامل حمله خستگی MFA", "summary": "مهاجم هرگز نتوانست وارد حساب شود و پشتیبانی امنیت حساب شما را کاملاً تضمین کرد." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "مهار سریع رخنه امنیتی", "summary": "گزارش فوری مانع از خروج اطلاعات حساس سازمان از صندوق ایمیل شما گردید." },
+    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "تسخیر کامل حساب کاربری و سرقت داده", "summary": "فاکتورها و داده‌های محرمانه مشتریان در طول شب توسط مهاجم به سرقت رفت." }
   ],
   "remediation": { "trainingModuleIds": ["mfa_prompts_and_codes"] }
 }

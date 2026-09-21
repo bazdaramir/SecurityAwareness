@@ -10,35 +10,11 @@ A learner works through a realistic situation (a phishing email, a vishing call,
 
 | Document | What it contains |
 |---|---|
-| [docs/STAGE3_DESIGN.md](docs/STAGE3_DESIGN.md) | Stage 3: ideas considered, definitions, thresholds and the honest status of each innovation |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Design and decisions (A–N), known gaps, Stage 2 change log (§O) and Stage 3 architecture (§P) |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Design and decisions (A–N), known gaps, and the Stage 2 change log (§O) |
 | [docs/TRACEABILITY.md](docs/TRACEABILITY.md) | Research-to-code mapping: NIST SP 800-50r1 section citations, SANS via the project reference |
 | [docs/SCENARIO_COVERAGE.md](docs/SCENARIO_COVERAGE.md) | What the 15 scenarios actually cover, and where coverage is thin |
 | [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | Executed test results, and what was **not** tested |
-| [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) | Findings S-01…S-16 with status and residual risk |
-
-## Behavior intelligence (Stage 3)
-
-The platform looks at the whole path of a decision, not only whether it was safe:
-`Scenario → Behavior → Context → Risk → Intervention → Reassessment → Improvement`.
-
-- **Evidence status.** Every skill and pattern is *Observed*, *Inferred* or *Unknown*, with a likely range.
-  One mistake is never treated as strong evidence.
-- **Pressure context.** How a person's decisions change under urgency, authority, financial pressure,
-  high ambiguity and other pressures, compared with their own other decisions.
-- **Recovery.** What happens after a risky choice: noticed, stopped, reported, or kept quiet. Mistakes that
-  end a scenario are excluded, not counted as failures.
-- **Adaptive 2.0.** The same explainable rules R1–R6, now aware of recovery gaps, refreshers that did not
-  help yet, pressure-specific patterns and evidence strength.
-- **Intervention effectiveness.** Before → refresher → after → retention, against a comparison group.
-  Observational, never presented as cause and effect.
-- **Scenario intelligence.** Whether each scenario separates safer from less safe decision-making, where
-  failures concentrate, redundancy, and whether it can observe recovery.
-- **Human risk map.** Organization → department → role, with minimum group sizes and complementary
-  suppression. It never shows, scores or ranks an individual.
-
-All of it is deterministic and computed from events already recorded; no AI is involved. Everything was
-tested on **simulated** data only. See [docs/STAGE3_DESIGN.md](docs/STAGE3_DESIGN.md).
+| [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md) | Findings S-01…S-12 with status and residual risk |
 
 ## Repository layout
 
@@ -163,9 +139,7 @@ Exact, executed results for every suite are in [docs/TEST_REPORT.md](docs/TEST_R
 3. **Proxies.** Set `TRUST_PROXY=true` *only* behind a reverse proxy you control that sets
    `X-Forwarded-For`. Otherwise clients can spoof their IP and evade per-IP rate limits.
 4. **Rate limits.** Keep `RATE_LIMIT_PER_MINUTE=300` and `LOGIN_RATE_LIMIT_PER_MINUTE=10`. The local
-   `.env` raises them so the browser suite is not throttled; production must not. Both are **per IP**:
-   if many users reach the API from one address (a corporate NAT without `TRUST_PROXY`), raise the global
-   limit to fit. Scenario commands are limited per signed-in session, so they are not affected.
+   `.env` raises them so the browser suite is not throttled; production must not.
 5. **Database.** Use a least-privilege role: DML on application tables, DDL only during migrations.
 6. **Retention.** Choose and configure `event_retention_days`. The platform assumes no legal period.
 7. **Secrets** live in the environment. `.env` is git-ignored; only `.env.example` is committed.
@@ -194,10 +168,7 @@ See [docs/ARCHITECTURE.md §N](docs/ARCHITECTURE.md#n-known-gaps-and-deferred-it
 - The SANS PDF was not available; SANS claims rely on the project reference and are unverified.
 - No peer-reviewed research has been supplied, so no **[RESEARCH]** claim is made anywhere.
 - All longitudinal data in the demo and the tests is **simulated**. It validates the pipeline, not human
-  behavior: nothing here is evidence that the training reduces real risk. The demo simulation has no
-  training effect, so refresher-effectiveness readings on demo data are noise by construction.
-- Stage 3 measures (recovery, pressure context, scenario discrimination) are product constructs with no
-  validation against real behavior.
+  behavior: nothing here is evidence that the training reduces real risk.
 - Browser testing covers Chromium only. Firefox, WebKit, real mobile devices and screen readers were not
   tested, and automated axe-core scans do not certify accessibility.
 - No load, performance or independent penetration testing was performed.

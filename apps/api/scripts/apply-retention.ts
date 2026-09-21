@@ -27,7 +27,7 @@ try {
       const ids = candidates.map((c) => c.id);
       await withTransaction(pool, async (db) => {
         await db.query("SET LOCAL app.allow_purge = 'on'");
-        for (const table of ["session_paths", "skill_state_snapshots", "skill_evidence", "decision_facts", "session_results"]) {
+        for (const table of ["skill_state_snapshots", "skill_evidence", "decision_facts", "session_results"]) {
           await db.query(`DELETE FROM ${table} WHERE session_id = ANY($1::uuid[])`, [ids]);
         }
         await db.query("DELETE FROM session_events WHERE session_id = ANY($1::uuid[])", [ids]);

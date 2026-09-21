@@ -50,12 +50,12 @@ describe("the SIMULATE → OBSERVE → SCORE → PROFILE → ADAPT → RETRAIN �
     const { view } = (await learner.get(`/api/sessions/${firstSessionId}`)).json();
     h.clock.advance(20_000);
     const inspected = (await learner.post(`/api/sessions/${firstSessionId}/commands`, { expectedSeq: view.seq, command: { type: "inspect", inspectableId: "ceo-sender" } })).json().view;
-    expect(inspected.step.inspectables.find((i: { id: string }) => i.id === "ceo-sender").reveals).toMatch(/lookalike/);
+    expect(inspected.step.inspectables.find((i: { id: string }) => i.id === "ceo-sender").reveals).toMatch(/lookalike|مشابه/i);
 
     h.clock.advance(30_000);
     const decided = (await learner.post(`/api/sessions/${firstSessionId}/commands`, { expectedSeq: inspected.seq, command: { type: "select_option", optionId: "pay-now" } })).json().view;
     expect(decided.feedback.classification).toBe("unsafe");
-    expect(decided.feedback.content.nextTime).toMatch(/verify/i);
+    expect(decided.feedback.content.nextTime).toMatch(/verify|راستی‌آزمایی|تایید/i);
 
     h.clock.advance(10_000);
     const done = (await learner.post(`/api/sessions/${firstSessionId}/commands`, { expectedSeq: decided.seq, command: { type: "continue" } })).json().view;
@@ -94,7 +94,7 @@ describe("the SIMULATE → OBSERVE → SCORE → PROFILE → ADAPT → RETRAIN �
     const rec = home.recommendation;
     expect(rec.primaryRule).toBe("R1_REMEDIATION_REASSESSMENT");
     expect(rec.scenario.key).not.toBe("BEC-001");
-    expect(rec.explanation).toContain("Urgent Finance Request");
+    expect(rec.explanation).toMatch(/Urgent Finance Request|درخواست مالی فوری/);
     expect(rec.trainingModule.id).toBe("verify_urgent_requests");
     const why = (await learner.get(`/api/learner/recommendations/${rec.id}`)).json();
     expect(why.ruleTrace[0]).toMatchObject({ rule: "R1_REMEDIATION_REASSESSMENT", matched: true });
@@ -113,7 +113,7 @@ describe("the SIMULATE → OBSERVE → SCORE → PROFILE → ADAPT → RETRAIN �
     const independent = profile.skills.find((s: { id: string }) => s.id === "independent_verification");
     expect(independent.evidenceCount).toBeGreaterThanOrEqual(3);
     expect(["developing", "proficient", "strong"]).toContain(independent.level);
-    expect(independent.explanation).toMatch(/safe/);
+    expect(independent.explanation).toMatch(/safe|امن/);
     expect(independent.history.length).toBeGreaterThanOrEqual(2);
     const started = await one<{ n: number }>(h.pool, "SELECT count(*)::int AS n FROM scenario_sessions WHERE user_id = $1 AND origin = 'recommended'", [learnerId]);
     expect(started.n).toBe(4);

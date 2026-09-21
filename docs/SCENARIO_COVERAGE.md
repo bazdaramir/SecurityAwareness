@@ -110,16 +110,6 @@ Safety guarantees (`apps/web/e2e/responsive-and-safety.spec.ts`, executed in a r
 | Impersonation | 9 |
 | Curiosity | 2 |
 | Helpfulness | 4 |
-| Financial pressure *(Stage 3)* | 5 |
-
-`Financial pressure` was added in Stage 3 and tagged on the decision steps where money is requested or
-threatened: BEC-001, BEC-002, BEC-003, PHISH-003 (salary), SMISH-001 (fee). Only the cue tags changed;
-options, scoring and difficulty did not. On import these five scenarios became **new published versions**
-(v2) and their v1 versions were retired, not edited. Sessions played on v1 keep v1's cues, so the
-financial-pressure context only accumulates from new sessions.
-
-The pressure profile (docs/STAGE3_DESIGN.md §6) also uses one synthetic context, **High ambiguity**, for
-decisions in scenarios whose authored `ambiguity` is 4 or more: BEC-002, DATA-001, PHISH-004.
 
 ## Difficulty distribution
 
@@ -140,7 +130,7 @@ total decision points: 51
 | **No challenge-5 scenario** | Gap | The stretch rule (R6) can target challenge 5, but the library tops out at 4, so the selector falls back to the closest level. The fallback is recorded in the rule trace, so behavior stays explainable. | Backlog: one level-5 spear-phishing or BEC scenario. |
 | **Phishing has 4 scenarios; Social Engineering, Malware and Incident Reporting have 1 each** | Imbalance | Deliberate: phishing is the most common vector and needs a difficulty ladder (1 → 4). The single-scenario domains remain fully playable. | Accepted. |
 | **`PHISH-001` and `SMISH-001` overlap** (both low-challenge link lures) | Redundancy | Intentional: the same skills through different channels (email vs SMS), which is what demonstrates that one engine serves every domain. | Accepted. |
-| **Uneven cue coverage** — scarcity appears in one scenario and reward in none *(corrected in Stage 3: this row previously said "once each")* | Gap | The cue-pattern rule (R2) needs at least two risky decisions sharing a cue pair, so rare cues will almost never form a detectable pattern. | Documented; add scenarios using scarcity/reward before relying on those cues in reporting. |
+| **Uneven cue coverage** — scarcity and reward appear once each | Gap | The cue-pattern rule (R2) needs at least two risky decisions sharing a cue pair, so rare cues will almost never form a detectable pattern. | Documented; add scenarios using scarcity/reward before relying on those cues in reporting. |
 | **English only** | Gap | No localization layer exists. | Documented limitation. |
 
 ## Content-quality review
@@ -162,38 +152,3 @@ defensible safest choice, meaningful consequences, educational feedback, non-tri
   plausible-but-weak distractors such as "reply to the sender to confirm", classified `unsafe` because it
   verifies through the attacker's own channel.
 - **Tone.** Feedback is improvement-oriented and never blames the learner (NIST SP 800-50r1 §2.7.2, §6).
-
-## Recovery coverage (Stage 3)
-
-Can a scenario observe what happens **after** a mistake? `recoveryCoverage` counts the possible *first*
-mistakes (unsafe options on steps reachable without an earlier unsafe choice) and how many of them lead to
-a step that offers reporting. Computed from the graph with `packages/domain/src/behavior/path.ts`.
-
-| Scenario | Possible first mistakes | Followed by a chance to report | Coverage |
-|---|---|---|---|
-| BEC-001 | 3 | 1 | 33% |
-| BEC-002 | 2 | 0 | 0% |
-| BEC-003 | 2 | 1 | 50% |
-| DATA-001 | 3 | 3 | 100% |
-| IR-001 | 3 | 2 | 67% |
-| MAL-001 | 1 | 1 | 100% |
-| MFA-001 | 2 | 2 | 100% |
-| PHISH-001 | 1 | 1 | 100% |
-| PHISH-002 | 1 | 1 | 100% |
-| PHISH-003 | 2 | 1 | 50% |
-| PHISH-004 | 1 | 1 | 100% |
-| PWD-001 | 3 | 0 | 0% |
-| SE-001 | 2 | 2 | 100% |
-| SMISH-001 | 1 | 1 | 100% |
-| VISH-001 | 2 | 2 | 100% |
-
-Findings:
-
-- **BEC-002 and PWD-001 cannot measure reporting after a mistake.** In BEC-002 a fraudulent payment ends
-  the scenario. PWD-001 *does* have a recovery step, but it offers changing passwords, not reporting — the
-  definition used here counts reporting only. Both are content-backlog items (add a "the vendor calls
-  about a missing payment" step; add a report option to PWD-001's recovery step), not code changes.
-- Mistakes that end a scenario are **excluded** from recovery denominators rather than counted as
-  failures to recover (`recovery_outcome = 'no_opportunity'`).
-- The scenario-intelligence report flags 0%-coverage scenarios as `no_recovery_measurement`.
-

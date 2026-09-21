@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "key": "PHISH-002",
-  "title": "Shared Quarterly Plan",
-  "summary": "A familiar colleague appears to share a planning document you were half-expecting.",
+  "title": "اشتراک‌گذاری سند برنامه فصلی",
+  "summary": "همکاری آشنا به نظر می‌رسد سندی را که کم‌وبیش منتظر دریافتش بودید با شما به اشتراک گذاشته است.",
   "domain": "phishing",
   "audience": ["all_users"],
   "estimatedMinutes": 4,
   "learningObjectives": [
     {
       "id": "familiar-sender-check",
-      "goal": "Improve resilience to phishing that exploits familiarity and trust.",
-      "objective": "Learner checks the sender domain and link destination even when the name and topic are familiar.",
-      "expectedOutcome": "Learner identifies the lookalike sender, does not sign in, and reports."
+      "goal": "افزایش تاب‌آوری در برابر فیشینگ‌هایی که از آشنایی و اعتماد سوءاستفاده می‌کنند.",
+      "objective": "فراگیر حتی در صورت آشنا بودن نام و موضوع، دامنه فرستنده و مقصد پیوند را ارزیابی می‌کند.",
+      "expectedOutcome": "فراگیر فرستنده با دامنه جعلی مشابه (Lookalike) را شناسایی کرده، اطلاعات ورود را ثبت نمی‌کند و پیام را گزارش می‌دهد."
     }
   ],
   "targetSkills": ["phishing_recognition", "sender_verification", "link_verification", "credential_hygiene", "incident_reporting"],
   "cues": ["familiarity", "trust", "curiosity"],
   "riskTags": ["credential_harvesting", "lookalike_domain"],
   "difficulty": { "cueSubtlety": 4, "contextRealism": 4, "ambiguity": 3, "urgencyPressure": 1, "authorityPressure": 1, "socialPressure": 2, "technicalComplexity": 2 },
-  "context": { "role": "Operations coordinator", "setting": "Your team is preparing next quarter's plan. Your colleague Tomas said last week he'd share a draft." },
+  "context": { "role": "هماهنگ‌کننده عملیات و لجستیک", "setting": "تیم شما در حال تدوین برنامه عملیاتی فصل آینده است. همکارتان توماس هفته قبل گفته بود پیش‌نویس را به اشتراک خواهد گذاشت." },
   "entryNodeId": "share-email",
   "nodes": [
     {
@@ -26,30 +26,30 @@
       "kind": "decision",
       "artifact": {
         "type": "email",
-        "from": { "name": "Tomas Lindqvist", "address": "tomas.lindqvist@halvorsenfreight.co" },
+        "from": { "name": "توماس لیندکویست", "address": "tomas.lindqvist@halvorsenfreight.co" },
         "to": "you@halvorsenfreight.com",
-        "subject": "Tomas shared \"Q3 Operations Plan – draft v2\" with you",
-        "receivedAt": "Wed 14:05",
+        "subject": "توماس سند «برنامه عملیاتی فصل سوم – پیش‌نویس نگارش دوم» را با شما به اشتراک گذاشت",
+        "receivedAt": "چهارشنبه ۱۴:۰۵",
         "body": [
-          "Tomas Lindqvist has shared a document with you.",
-          "\"Hey — here's the draft we talked about. Can you add your regional numbers before Friday?\"",
-          "This link will work for anyone at Halvorsen Freight."
+          "توماس لیندکویست سندی را با شما به اشتراک گذاشته است.",
+          "«سلام — این همان پیش‌نویسی است که در موردش صحبت کردیم. می‌توانی تا قبل از جمعه آمار منطقه‌ای خودت را اضافه کنی؟»",
+          "این پیوند برای تمام پرسنل سازمان فعال است."
         ],
         "links": [
-          { "id": "open-doc", "text": "Open document", "displayedUrl": "Open document", "actualUrl": "https://halvorsenfreight-docs.secure-docs.io/share/Q3-plan" }
+          { "id": "open-doc", "text": "مشاهده و باز کردن سند", "displayedUrl": "Open document", "actualUrl": "https://halvorsenfreight-docs.secure-docs.io/share/Q3-plan" }
         ],
         "attachments": []
       },
-      "prompt": "What do you do?",
+      "prompt": "در برخورد با این اعلان اشتراک‌گذاری چه اقدامی انجام می‌دهید؟",
       "cues": ["familiarity", "trust", "curiosity"],
       "inspectables": [
-        { "id": "share-sender", "kind": "sender", "label": "Sender address", "reveals": "The address ends in halvorsenfreight.co — missing the \"m\". Tomas's real address is @halvorsenfreight.com.", "cues": ["familiarity"] },
-        { "id": "share-link", "kind": "link", "targetRef": "open-doc", "label": "Where the link really goes", "reveals": "The link goes to secure-docs.io, not the company's file-sharing system.", "cues": ["trust"] }
+        { "id": "share-sender", "kind": "sender", "label": "آدرس فرستنده ایمیل", "reveals": "آدرس ایمیل به halvorsenfreight.co ختم می‌شود — حرف «m» در انتهای دامنه وجود ندارد! آدرس واقعی توماس @halvorsenfreight.com است.", "cues": ["familiarity"] },
+        { "id": "share-link", "kind": "link", "targetRef": "open-doc", "label": "بررسی مقصد واقعی پیوند سند", "reveals": "این پیوند به secure-docs.io هدایت می‌شود و ربطی به سامانه ابری اشتراک فایل سازمان ندارد.", "cues": ["trust"] }
       ],
       "options": [
         {
           "id": "open-doc-link",
-          "label": "Open the document — you were expecting it",
+          "label": "سند را باز کنید — چون منتظر دریافت این فایل بودید",
           "classification": "unsafe",
           "behaviors": ["link_clicked"],
           "scoreDelta": -2,
@@ -60,16 +60,16 @@
           ],
           "next": "doc-login",
           "feedback": {
-            "whatHappened": "The link opened a sign-in page on secure-docs.io.",
-            "why": "Attackers research real projects and colleagues so the message feels expected. Expected is not the same as verified.",
-            "signals": ["Sender domain halvorsenfreight.co", "Link to an external document site"],
-            "nextTime": "Check the full sender address and hover over links, especially when a message feels routine.",
+            "whatHappened": "پیوند، یک صفحه ورود جعلی در دامنه خارجی secure-docs.io را باز کرد.",
+            "why": "مهاجمان پروژه‌ها و اسامی همکاران را شناسایی می‌کنند تا ایمیل کاملاً طبیعی و منتظره به نظر برسد. مورد انتظار بودن به معنی اصالت داشتن نیست.",
+            "signals": ["دامنه جعلی فرستنده halvorsenfreight.co", "پیوند به سامانه ناشناس سند"],
+            "nextTime": "آدرس کامل فرستنده و نشانگر پیوندها را همیشه چک کنید، حتی زمانی که ایمیل عادی به نظر می‌رسد.",
             "reinforcedSkills": ["sender_verification", "link_verification"]
           }
         },
         {
           "id": "check-shared-folder",
-          "label": "Look for the file in the team's shared folder, or ask Tomas in chat",
+          "label": "فایل را در پوشه اشتراکی تیم بررسی کنید یا در چت داخلی از توماس بپرسید",
           "classification": "safe",
           "behaviors": ["verified_independent_channel"],
           "scoreDelta": 2,
@@ -80,16 +80,16 @@
           ],
           "next": "tomas-replies",
           "feedback": {
-            "whatHappened": "You checked through a channel you already trust instead of the email link.",
-            "why": "Independent checks work even when the attacker gets every detail right.",
-            "signals": ["Share notification from outside the usual tool"],
-            "nextTime": "Nice habit — it works for any unexpected share.",
+            "whatHappened": "شما از کانال مطمئن و مستقلی که به آن اعتماد داشتید موضوع را بررسی کردید.",
+            "why": "صحت‌سنجی از کانال مستقل حتی زمانی که مهاجم تمام جزئیات ظاهری را شبیه‌سازی کرده باشد کارایی دارد.",
+            "signals": ["اعلان اشتراک خارج از ابزار رسمی شرکت"],
+            "nextTime": "عادت بسیار عالی — این روش در برابر تمام اشتراک‌گذاری‌های مشکوک کارساز است.",
             "reinforcedSkills": ["link_verification"]
           }
         },
         {
           "id": "report-share",
-          "label": "Report it — something about the sender looks off",
+          "label": "گزارش کنید — ظاهر دامنه فرستنده مشکوک و تحریف شده است",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
@@ -100,10 +100,10 @@
           ],
           "next": "end-reported",
           "feedback": {
-            "whatHappened": "Security confirmed a lookalike domain registered two days ago and blocked it.",
-            "why": "A single missing letter in a domain is easy to miss; you caught it.",
-            "signals": ["halvorsenfreight.co vs halvorsenfreight.com", "External document link"],
-            "nextTime": "Great catch.",
+            "whatHappened": "واحد امنیت ثبت یک دامنه مشابه جعلی را که دو روز پیش ساخته شده بود تایید و مسدود کرد.",
+            "why": "نبود یک حرف در دامنه به سادگی از دید پنهان می‌ماند؛ شما با دقت آن را کشف کردید.",
+            "signals": ["تفاوت halvorsenfreight.co با halvorsenfreight.com", "پیوند سند در وب‌سایت خارجی"],
+            "nextTime": "تشخیص فوق‌العاده و به‌موقع.",
             "reinforcedSkills": ["sender_verification", "incident_reporting"]
           }
         }
@@ -115,19 +115,19 @@
       "artifact": {
         "type": "web_page",
         "url": "https://halvorsenfreight-docs.secure-docs.io/share/Q3-plan",
-        "title": "Sign in to view \"Q3 Operations Plan – draft v2\"",
-        "description": ["A document preview is blurred behind a sign-in box asking for your company email and password."],
-        "fieldLabels": ["Company email", "Password"]
+        "title": "ورود به سیستم جهت مشاهده «برنامه عملیاتی فصل سوم – پیش‌نویس نگارش دوم»",
+        "description": ["پیش‌نمایش محتوای سند در پس‌زمینه مات شده و یک کادر ورود، ایمیل سازمانی و رمز عبور شما را درخواست می‌کند."],
+        "fieldLabels": ["پست الکترونیک سازمانی", "رمز عبور"]
       },
-      "prompt": "The document is blurred until you sign in. What do you do?",
+      "prompt": "محتوای سند تا زمان ورود مات و ناخوانا است. چه تصمیمی می‌گیرید؟",
       "cues": ["curiosity"],
       "inspectables": [
-        { "id": "doc-url", "kind": "url", "label": "Address bar", "reveals": "secure-docs.io is not a Halvorsen Freight service. The company's documents never ask you to sign in again from a share link.", "cues": ["trust"] }
+        { "id": "doc-url", "kind": "url", "label": "بررسی آدرس نوار مرورگر", "reveals": "دامنه secure-docs.io متعلق به سازمان نیست. سامانه‌های اشتراک فایل رسمی سازمان هرگز از طریق لینک، درخواست ورود مجدد اطلاعات نمی‌کنند.", "cues": ["trust"] }
       ],
       "options": [
         {
           "id": "doc-sign-in",
-          "label": "Sign in to see the plan",
+          "label": "برای مشاهده سند، ایمیل و رمز عبور را وارد کنید",
           "classification": "unsafe",
           "behaviors": ["credentials_submitted"],
           "scoreDelta": -3,
@@ -137,16 +137,16 @@
           ],
           "next": "end-compromised",
           "feedback": {
-            "whatHappened": "In a real attack, your credentials would now be captured. (Nothing was collected.)",
-            "why": "A blurred preview behind a sign-in box is designed to exploit curiosity.",
-            "signals": ["External domain in the address bar", "Unexpected re-authentication"],
-            "nextTime": "If you're asked to sign in after clicking a link, close the page and navigate to the service yourself.",
+            "whatHappened": "در حمله واقعی، رمز عبور شما بلافاصله ثبت و سرقت می‌شد.",
+            "why": "نمایش صفحه مات شده در پشت کادر ورود، تکنیکی برای تحریک حس کنجکاوی کاربر است.",
+            "signals": ["دامنه ناشناس در آدرس مرورگر", "درخواست نامتعارف ورود مجدد"],
+            "nextTime": "اگر پس از کلیک روی لینکی از شما رمز خواسته شد، صفحه را بسته و مستقیماً به پرتال سازمانی بروید.",
             "reinforcedSkills": ["credential_hygiene"]
           }
         },
         {
           "id": "doc-close-report",
-          "label": "Close it and report the email",
+          "label": "صفحه را ببندید و ایمیل دریافتی را به واحد امنیت گزارش کنید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 1,
@@ -156,10 +156,10 @@
           ],
           "next": "end-contained",
           "feedback": {
-            "whatHappened": "You stopped before entering credentials and alerted security.",
-            "why": "Recognizing the unfamiliar sign-in page prevented account compromise.",
-            "signals": ["secure-docs.io"],
-            "nextTime": "Checking the sender first would have caught it even earlier.",
+            "whatHappened": "پیش از ثبت هرگونه رمزی کار را متوقف ساختید و به امنیت هشدار دادید.",
+            "why": "تشخیص صفحه ورود نامعتبر مانع از رخنه به حساب کاربری شد.",
+            "signals": ["سایت ناشناس secure-docs.io"],
+            "nextTime": "بررسی اولیه فرستنده می‌توانست پیش از کلیک این خطر را دفع کند.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
@@ -170,56 +170,56 @@
       "kind": "decision",
       "artifact": {
         "type": "chat",
-        "platform": "Halvorsen Chat",
-        "channel": "Direct message",
+        "platform": "پیام‌رسان سازمانی هالوورسن",
+        "channel": "پیام مستقیم",
         "messages": [
-          { "author": "Tomas Lindqvist", "text": "Haven't shared it yet, still fixing the numbers! Why?", "at": "14:11" }
+          { "author": "توماس لیندکویست", "text": "من که هنوز چیزی نفرستادم! هنوز دارم آمار رو اصلاح می‌کنم، چطور مگه؟", "at": "۱۴:۱۱" }
         ],
         "links": [],
         "attachments": []
       },
-      "prompt": "Tomas didn't send it. What now?",
+      "prompt": "توماس تایید کرد که چنین ایمیلی نفرستاده است. اکنون چه اقدامی انجام می‌دهید؟",
       "cues": [],
       "inspectables": [],
       "options": [
         {
           "id": "report-after-tomas",
-          "label": "Report the email and let Tomas know someone is impersonating him",
+          "label": "ایمیل را گزارش کرده و به توماس اطلاع دهید که فردی در حال جعل هویت اوست",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
           "skillEffects": [{ "skill": "incident_reporting", "delta": 2 }],
           "next": "end-reported",
           "feedback": {
-            "whatHappened": "Security blocked the lookalike domain and warned the operations team.",
-            "why": "Targeted phishing usually hits several people on the same team.",
-            "signals": ["Impersonation of a named colleague"],
-            "nextTime": "Exactly right.",
+            "whatHappened": "تیم امنیت دامنه جعلی را مسدود ساخت و به تیم عملیات هشدار لازم را داد.",
+            "why": "فیشینگ‌های هدفمند معمولاً همزمان چند نفر از اعضای یک تیم را نشانه می‌روند.",
+            "signals": ["جعل هویت یک همکار مشخص"],
+            "nextTime": "اقدامی کاملاً هوشمندانه و اصولی.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "ignore-after-tomas",
-          "label": "Ignore the email",
+          "label": "صرفاً ایمیل را نادیده بگیرید",
           "classification": "partially_safe",
           "behaviors": ["ignored_message"],
           "scoreDelta": 0,
           "skillEffects": [{ "skill": "incident_reporting", "delta": -1 }],
           "next": "end-ignored",
           "feedback": {
-            "whatHappened": "You're safe, but your teammates may not check as carefully.",
-            "why": "Security can't block a campaign it doesn't know about.",
-            "signals": ["Targeted campaign"],
-            "nextTime": "Report confirmed impersonation.",
+            "whatHappened": "شما آسیب ندیدید، اما سایر هم‌تیمی‌های شما ممکن است با این دقت فرستنده را بررسی نکنند.",
+            "why": "تیم امنیت بدون دریافت گزارش، توانایی مسدودسازی کمپین‌های جعل هویت را نخواهد داشت.",
+            "signals": ["کمپین فیشینگ هدفمند علیه اعضای تیم"],
+            "nextTime": "جعل هویت‌های اثبات‌شده را حتماً گزارش نمایید.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
       ]
     },
-    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "Lookalike domain blocked", "summary": "Your report stopped a targeted campaign against the operations team." },
-    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Stopped at the sign-in page", "summary": "No credentials were entered, and security was alerted." },
-    { "id": "end-ignored", "kind": "end", "outcome": "contained", "title": "Safe, but unreported", "summary": "You avoided the trap, but the campaign continued." },
-    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "Credentials captured", "summary": "In a real attack, your account would now be accessible to the attacker." }
+    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "مسدودسازی دامنه فریبنده مشابه", "summary": "گزارش دقیق شما مانع از موفقیت یک کمپین فیشینگ مهندسی اجتماعی علیه تیم عملیات شد." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "توقف در درگاه ورود جعلی", "summary": "رمز عبوری افشا نشد و تیم امنیت از وجود حمله مطلع گردید." },
+    { "id": "end-ignored", "kind": "end", "outcome": "contained", "title": "ایمن ماندن فردی بدون گزارش همگانی", "summary": "شما در دام نیفتادید، اما کمپین مخرب همچنان سایر همکاران را تهدید می‌کند." },
+    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "افشای اعتبارنامه سازمانی", "summary": "در یک حمله واقعی، دسترسی حساب شما اکنون در اختیار مهاجمان سایبری قرار می‌گرفت." }
   ],
   "remediation": { "trainingModuleIds": ["inspect_senders_and_links"] }
 }

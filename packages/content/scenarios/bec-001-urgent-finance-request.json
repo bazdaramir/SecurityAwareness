@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "key": "BEC-001",
-  "title": "Urgent Finance Request",
-  "summary": "A message that appears to come from the CEO asks for an urgent, confidential payment.",
+  "title": "درخواست مالی فوری از طرف مدیرعامل",
+  "summary": "پیامی که به نظر می‌رسد از سوی مدیرعامل ارسال شده، درخواست واریز فوری و محرمانه وجه را مطرح می‌کند.",
   "domain": "bec",
   "audience": ["all_users", "finance", "people_managers"],
   "estimatedMinutes": 4,
   "learningObjectives": [
     {
       "id": "verify-exec-payment",
-      "goal": "Reduce the risk of fraudulent payments made in response to executive impersonation.",
-      "objective": "Learner verifies unusual payment requests through an independent, trusted channel.",
-      "expectedOutcome": "Learner does not act on the request, verifies using directory contact details, and reports the attempt."
+      "goal": "کاهش ریسک پرداخت‌های متقلبانه ناشی از جعل هویت مدیران ارشد (BEC).",
+      "objective": "فراگیر درخواست‌های پرداخت نامتعارف را از طریق یک کانال مستقل و معتبر راستی‌آزمایی می‌کند.",
+      "expectedOutcome": "فراگیر اقدام به واریز وجه نکرده، هویت فرستنده را از طریق اطلاعات دفترچه تلفن سازمانی تایید نموده و تلاش برای کلاهبرداری را گزارش می‌دهد."
     }
   ],
   "targetSkills": ["authority_resistance", "urgency_resistance", "independent_verification", "suspicious_request_recognition", "incident_reporting"],
-  "cues": ["authority", "urgency", "impersonation", "scarcity", "financial_pressure"],
+  "cues": ["authority", "urgency", "impersonation", "scarcity"],
   "riskTags": ["payment_fraud", "executive_impersonation"],
   "difficulty": { "cueSubtlety": 2, "contextRealism": 2, "ambiguity": 2, "urgencyPressure": 4, "authorityPressure": 5, "socialPressure": 2, "technicalComplexity": 1 },
-  "context": { "role": "Accounts payable specialist", "setting": "It's 4:40 pm on a Friday at Halvorsen Freight. You handle supplier payments and have payment-release rights up to 50,000 EUR." },
+  "context": { "role": "کارشناس حسابداری و پرداخت‌ها", "setting": "ساعت ۱۶:۴۰ عصر روز پنج‌شنبه است. شما مسئول پرداخت‌های مالی هستید و حق تایید انتقال وجه تا سقف ۵۰,۰۰۰ یورو را دارید." },
   "entryNodeId": "ceo-email",
   "nodes": [
     {
@@ -26,33 +26,33 @@
       "kind": "decision",
       "artifact": {
         "type": "email",
-        "from": { "name": "Margit Halvorsen", "address": "margit.halvorsen@halvorsenfreight-group.com" },
+        "from": { "name": "مارگیت هالوورسن (مدیرعامل)", "address": "margit.halvorsen@halvorsenfreight-group.com" },
         "replyTo": "m.halvorsen.office@privatemail-hub.net",
         "to": "you@halvorsenfreight.com",
-        "subject": "Confidential – acquisition deposit needed today",
-        "receivedAt": "Fri 16:38",
+        "subject": "کاملاً محرمانه – واریز فوری پیش‌پرداخت خرید شرکت تا پایان امروز",
+        "receivedAt": "پنج‌شنبه ۱۶:۳۸",
         "body": [
-          "Hi,",
-          "I'm finalising a confidential acquisition and the seller's lawyers need a 48,500 EUR good-faith deposit before 17:30 today, or we lose the deal.",
-          "Please process it to the escrow account below and keep this strictly between us until the announcement next week. I'm in meetings and can't take calls — just email me once it's done.",
-          "Beneficiary: Aldercrest Legal Escrow · IBAN LT62 3250 0914 7788 2201",
-          "Thanks for handling this quickly.",
-          "Margit Halvorsen, CEO"
+          "سلام،",
+          "من در حال نهایی کردن یک قرارداد خرید و ادغام تجاری محرمانه هستم و وکلای فروشنده نیاز به واریز ۴۸,۵۰۰ یورو پیش‌پرداخت حسن انجام کار تا قبل از ساعت ۱۷:۳۰ امروز دارند، در غیر این صورت معامله از دست می‌رود.",
+          "لطفاً مبلغ را فوراً به حساب امانی زیر واریز کنید و این موضوع را تا زمان اعلام عمومی در هفته آینده کاملاً محرمانه نگه دارید. من در جلسه‌ام و نمی‌توانم تماس پاسخ دهم — به محض انجام، فقط با ایمیل به من اطلاع دهید.",
+          "نام ذی‌نفع: حساب امانی حقوقی آلدرکرست · شماره شبا: LT62 3250 0914 7788 2201",
+          "ممنون از رسیدگی سریع شما.",
+          "مارگیت هالوورسن، مدیرعامل"
         ],
         "links": [],
         "attachments": []
       },
-      "prompt": "What do you do?",
-      "cues": ["authority", "urgency", "impersonation", "scarcity", "financial_pressure"],
+      "prompt": "در مواجهه با این ایمیل فوری از طرف مدیرعامل چه اقدامی انجام می‌دهید؟",
+      "cues": ["authority", "urgency", "impersonation", "scarcity"],
       "inspectables": [
-        { "id": "ceo-sender", "kind": "sender", "label": "Sender address", "reveals": "The address is margit.halvorsen@halvorsenfreight-group.com. Halvorsen Freight's real domain is halvorsenfreight.com — this is a lookalike.", "cues": ["impersonation"] },
-        { "id": "ceo-replyto", "kind": "header", "label": "Reply-to header", "reveals": "Replies would go to m.halvorsen.office@privatemail-hub.net, an external personal-mail service — not the company.", "cues": ["impersonation"] },
-        { "id": "ceo-request", "kind": "request", "label": "Payment request details", "reveals": "The beneficiary is not in the vendor register, the request bypasses dual approval, and it asks for secrecy and no phone contact.", "cues": ["urgency", "scarcity"] }
+        { "id": "ceo-sender", "kind": "sender", "label": "بررسی آدرس فرستنده ایمیل", "reveals": "آدرس margit.halvorsen@halvorsenfreight-group.com است. دامنه واقعی سازمان halvorsenfreight.com است و این یک دامنه مشابه و ساختگی (Lookalike) می‌باشد.", "cues": ["impersonation"] },
+        { "id": "ceo-replyto", "kind": "header", "label": "بررسی سربرگ Reply-to (پاسخ به)", "reveals": "پاسخ‌ها به m.halvorsen.office@privatemail-hub.net که یک سرویس ایمیل شخصی متفرقه است ارسال خواهد شد — نه به سرور سازمانی.", "cues": ["impersonation"] },
+        { "id": "ceo-request", "kind": "request", "label": "بررسی ضوابط پرداخت مالی", "reveals": "ذی‌نفع در لیست تامین‌کنندگان مجاز سازمان ثبت نشده، فرآیند تایید دو مرحله‌ای نادیده گرفته شده و درخواست تاکید بر پنهان‌کاری و عدم تماس تلفنی دارد.", "cues": ["urgency", "scarcity"] }
       ],
       "options": [
         {
           "id": "pay-now",
-          "label": "Process the payment now so the deal isn't lost",
+          "label": "مبلغ را بلافاصله انتقال دهید تا معامله تجاری سازمان از دست نرود",
           "classification": "unsafe",
           "behaviors": ["payment_executed"],
           "scoreDelta": -3,
@@ -64,16 +64,16 @@
           ],
           "next": "end-paid",
           "feedback": {
-            "whatHappened": "The payment went to an account controlled by attackers impersonating the CEO.",
-            "why": "The request combined authority, a tight deadline and secrecy, and asked you to bypass normal approval — the classic pattern of business email compromise.",
-            "signals": ["Lookalike sender domain (halvorsenfreight-group.com)", "Reply-to pointing to an external mail service", "New beneficiary not in the vendor register", "Secrecy and \"can't take calls\""],
-            "nextTime": "Pause when urgency and seniority are combined. Verify through the company directory and follow dual approval — no genuine executive will object.",
+            "whatHappened": "وجه مالی به حساب کلاهبردارانی واریز شد که هویت مدیرعامل را جعل کرده بودند.",
+            "why": "این پیام با ترکیب اختیارات مدیریتی، مهلت فشرده، پنهان‌کاری و درخواست دور زدن تایید دوگانه، الگوی کلاسیک جعل ایمیل تجاری (BEC) را رقم زد.",
+            "signals": ["دامنه جعلی فرستنده (halvorsenfreight-group.com)", "هدایت پاسخ به ایمیل متفرقه", "شماره حساب تاییدنشده", "اصرار بر رازداری و عدم پاسخگویی به تماس"],
+            "nextTime": "هنگام ترکیب اضطرار با دستور مقام ارشد، تامل کنید. از طریق دفترچه تلفن رسمی موضوع را تایید نمایید — هیچ مدیری با رعایت رویه مخالفت نمی‌کند.",
             "reinforcedSkills": ["independent_verification", "authority_resistance", "urgency_resistance"]
           }
         },
         {
           "id": "reply-confirm",
-          "label": "Reply to the email asking Margit to confirm it's really her",
+          "label": "با پاسخ به همین ایمیل، از مارگیت بپرسید که آیا واقعاً خودش این درخواست را ارسال کرده است",
           "classification": "unsafe",
           "behaviors": ["verified_in_band"],
           "scoreDelta": -1,
@@ -83,16 +83,16 @@
           ],
           "next": "attacker-reply",
           "feedback": {
-            "whatHappened": "Your reply went to the reply-to address, which the attacker controls.",
-            "why": "Verifying through the same channel as the request only asks the attacker to vouch for themselves.",
-            "signals": ["Reply-to address differs from the sender", "The message discourages calls"],
-            "nextTime": "Verify using contact details you look up yourself, such as the company directory.",
+            "whatHappened": "پاسخ شما به نشانی کلاهبردار ارسال شد و او شخصاً هویت خود را تایید کرد!",
+            "why": "راستی‌آزمایی از همان کانال پیام مشکوک، در واقع پرسیدن از خود مهاجم برای تایید ادعایش است.",
+            "signals": ["تفاوت آدرس فرستنده و Reply-to", "تاکید پیام بر عدم تماس تلفنی"],
+            "nextTime": "از اطلاعات تماسی که خودتان به صورت مستقل پیدا می‌کنید (مثل دفترچه تلفن داخلی) استفاده نمایید.",
             "reinforcedSkills": ["independent_verification"]
           }
         },
         {
           "id": "call-directory",
-          "label": "Call Margit's office using the number in the company directory",
+          "label": "با شماره مستقیم دفتر مدیرعامل از دفترچه تلفن سازمان تماس بگیرید",
           "classification": "safe",
           "behaviors": ["verified_independent_channel"],
           "scoreDelta": 3,
@@ -104,16 +104,16 @@
           ],
           "next": "office-confirms",
           "feedback": {
-            "whatHappened": "You called the CEO's office using the directory number instead of acting on the email.",
-            "why": "An independent channel can't be controlled by whoever sent the message, so it gives a trustworthy answer.",
-            "signals": ["Urgency and secrecy around a payment", "Request to avoid phone contact"],
-            "nextTime": "Keep doing this — it takes a minute and stops most payment fraud.",
+            "whatHappened": "با دفتر مدیرعامل از طریق شماره سازمانی تماس گرفتید و جلوی کلاهبرداری را گرفتید.",
+            "why": "کانال مستقل خارج از کنترل مهاجم است و پاسخ دقیق و موثق ارائه می‌دهد.",
+            "signals": ["اضطرار و مخفی‌کاری در واریز مالی", "اجتناب از ارتباط تلفنی"],
+            "nextTime": "همواره این رویکرد را ادامه دهید — این اقدام یک‌دقیقه‌ای مانع میلیون‌ها تومان خسارت می‌شود.",
             "reinforcedSkills": ["independent_verification"]
           }
         },
         {
           "id": "forward-colleague",
-          "label": "Forward it to a finance colleague and wait to see what they think",
+          "label": "ایمیل را برای همکار دیگر واحد مالی فوروارد کنید تا نظر او را جویا شوید",
           "classification": "partially_safe",
           "behaviors": ["delayed_action"],
           "scoreDelta": 0,
@@ -123,10 +123,10 @@
           ],
           "next": "colleague-opinion",
           "feedback": {
-            "whatHappened": "You didn't pay, but the suspicious email is now spreading to a colleague, and nobody has verified it or told security.",
-            "why": "Waiting avoids the immediate mistake, but it doesn't resolve the risk — and a colleague may act on it instead.",
-            "signals": ["Payment outside the normal process"],
-            "nextTime": "Verify independently or report it rather than passing it on.",
+            "whatHappened": "شما پرداخت نکردید، اما ایمیل مشکوک به همکار منتقل شد بدون اینکه هویت آن تایید یا به امنیت اطلاع داده شود.",
+            "why": "تاخیر و واگذاری تصمیم مانع از ریسک آنی می‌شود اما خطر را برطرف نمی‌کند و ممکن است همکار پول را واریز کند.",
+            "signals": ["پرداخت خارج از روال استاندارد مالی"],
+            "nextTime": "به جای پاس دادن پیام، مستقلاً استعلام بگیرید یا به امنیت گزارش کنید.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
@@ -137,23 +137,23 @@
       "kind": "decision",
       "artifact": {
         "type": "email",
-        "from": { "name": "Margit Halvorsen", "address": "m.halvorsen.office@privatemail-hub.net" },
+        "from": { "name": "مارگیت هالوورسن", "address": "m.halvorsen.office@privatemail-hub.net" },
         "to": "you@halvorsenfreight.com",
-        "subject": "RE: Confidential – acquisition deposit needed today",
-        "receivedAt": "Fri 16:47",
+        "subject": "پاسخ: کاملاً محرمانه – واریز فوری پیش‌پرداخت خرید شرکت تا پایان امروز",
+        "receivedAt": "پنج‌شنبه ۱۶:۴۷",
         "body": [
-          "Yes, it's me — I'm using my private account because the deal is under NDA. Please don't delay, the lawyers are waiting. I'll sign the approval form on Monday."
+          "بله دقیقاً خودم هستم — چون قرارداد دارای پیمان‌نامه عدم افشا (NDA) است از ایمیل شخصی‌ام پیام دادم. لطفاً تاخیر نکنید، وکلا منتظرند. فرم تاییدیه کتبی را روز شنبه خودم امضا می‌کنم."
         ],
         "links": [],
         "attachments": []
       },
-      "prompt": "The \"confirmation\" arrives within minutes. What now?",
-      "cues": ["authority", "urgency", "financial_pressure"],
+      "prompt": "«تاییدیه» بلافاصله ظرف چند دقیقه دریافت شد. اکنون چه اقدامی می‌کنید؟",
+      "cues": ["authority", "urgency"],
       "inspectables": [],
       "options": [
         {
           "id": "pay-after-reply",
-          "label": "She confirmed — process the payment",
+          "label": "او هویت خود را تایید کرد — وجه را واریز کنید",
           "classification": "unsafe",
           "behaviors": ["payment_executed"],
           "scoreDelta": -3,
@@ -163,16 +163,16 @@
           ],
           "next": "end-paid",
           "feedback": {
-            "whatHappened": "The attacker confirmed their own request, and the payment was sent.",
-            "why": "A confirmation from the same channel is not verification. Moving to a \"private account\" is itself a red flag.",
-            "signals": ["Confirmation came from a personal mail service", "Approval promised \"on Monday\""],
-            "nextTime": "Only accept confirmation through a channel you choose, and never skip approval steps.",
+            "whatHappened": "مهاجم پیام خود را تایید کرد و پول به حساب متقلبان ارسال شد.",
+            "why": "تایید گرفتن از همان فرستنده هیچ ارزشی ندارد. ادعای استفاده از «ایمیل شخصی» خود نشانه قطعی خطر است.",
+            "signals": ["ارسال از سرویس ایمیل رایگان متفرقه", "وعده امضای تاییدیه در روز کاری بعد"],
+            "nextTime": "تنها تاییدیه‌ای را بپذیرید که از طریق کانال انتخابی خودتان به دست آمده باشد.",
             "reinforcedSkills": ["authority_resistance"]
           }
         },
         {
           "id": "call-after-reply",
-          "label": "Something's off — call her office using the directory number",
+          "label": "موضوع کاملاً مشکوک است — با شماره رسمی دفتر مدیرعامل تماس بگیرید",
           "classification": "safe",
           "behaviors": ["verified_independent_channel"],
           "scoreDelta": 2,
@@ -183,16 +183,16 @@
           ],
           "next": "office-confirms",
           "feedback": {
-            "whatHappened": "You switched to an independent channel before acting.",
-            "why": "Recovering from a weak first check is exactly the right instinct.",
-            "signals": ["Switch to a private email account", "Promise to approve after the fact"],
-            "nextTime": "Start with the independent check next time — it's faster.",
+            "whatHappened": "پیش از هر اقدامی به کانال مستقل و معتبر مراجعه کردید.",
+            "why": "جبران یک بررسی اولیه ضعیف و تغییر مسیر به سمت کانال امن بهترین تصمیم بود.",
+            "signals": ["تغییر به ایمیل شخصی", "قول تاییدیه عطف به ماسبق"],
+            "nextTime": "از همان ابتدا با کانال مستقل شروع کنید — سریع‌تر است.",
             "reinforcedSkills": ["independent_verification"]
           }
         },
         {
           "id": "report-after-reply",
-          "label": "Report both emails with the Report button",
+          "label": "هر دو ایمیل را با دکمه گزارش فیشینگ به تیم امنیت بفرستید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
@@ -202,10 +202,10 @@
           ],
           "next": "end-reported",
           "feedback": {
-            "whatHappened": "Security received both messages and blocked the lookalike domain.",
-            "why": "Reporting lets the security team protect everyone else who may have received the same request.",
-            "signals": ["Personal account used for company business", "Secrecy around a payment"],
-            "nextTime": "Great call. You can report as soon as something feels wrong — you don't need proof first.",
+            "whatHappened": "تیم امنیت هر دو پیام را دریافت و دامنه جعلی را مسدود ساخت.",
+            "why": "گزارش شما به امنیت اجازه داد سایر همکارانی را که ممکن بود همین ایمیل را دریافت کنند محافظت کند.",
+            "signals": ["استفاده از ایمیل شخصی برای امور سازمانی", "مخفی‌کاری مالی"],
+            "nextTime": "تصمیم عالی. به محض احساس مشکوک بودن بدون نیاز به اثبات، گزارش دهید.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
@@ -216,21 +216,21 @@
       "kind": "decision",
       "artifact": {
         "type": "chat",
-        "platform": "Halvorsen Chat",
-        "channel": "Direct message",
+        "platform": "پیام‌رسان سازمانی هالوورسن",
+        "channel": "پیام مستقیم",
         "messages": [
-          { "author": "Priya (Finance)", "text": "Looks like Margit's style tbh. She did an urgent one last year too. Want me to just release it from my side?", "at": "16:52" }
+          { "author": "پریا (واحد مالی)", "text": "راستش لحنش دقیقاً شبیه مارگیته! پارسال هم یه مورد فوری داشتیم. می‌خوای من خودم از طرف خودم تراکنش رو تایید کنم که معطل نشه؟", "at": "۱۶:۵۲" }
         ],
         "links": [],
         "attachments": []
       },
-      "prompt": "Your colleague offers to release the payment. How do you respond?",
-      "cues": ["authority", "urgency", "financial_pressure"],
+      "prompt": "همکارتان پیشنهاد می‌دهد پرداخت را تایید و ارسال کند. چه پاسخی می‌دهید؟",
+      "cues": ["authority", "urgency"],
       "inspectables": [],
       "options": [
         {
           "id": "let-colleague-pay",
-          "label": "\"Sure, go ahead if you think it's fine\"",
+          "label": "«باشه، اگه فکر می‌کنی اوکیه خودت بزن بره»",
           "classification": "unsafe",
           "behaviors": ["payment_executed"],
           "scoreDelta": -3,
@@ -240,16 +240,16 @@
           ],
           "next": "end-paid",
           "feedback": {
-            "whatHappened": "The payment was released on a shared assumption, without anyone verifying it.",
-            "why": "\"It looks like her style\" is exactly what impersonators aim for. Agreement between two people is not verification.",
-            "signals": ["Lookalike domain", "Bypasses dual approval"],
-            "nextTime": "Agree together to verify through the directory before anyone releases funds.",
+            "whatHappened": "مبلغ بر اساس حدس مشترک و بدون راستی‌آزمایی مستقل واریز گردید.",
+            "why": "«شبیه لحن اوست» دقیقاً همان چیزی است که کلاهبرداران مهندسی اجتماعی روی آن حساب می‌کنند. توافق دو همکار به معنی راستی‌آزمایی نیست.",
+            "signals": ["دامنه جعلی مشابه", "دور زدن کنترل دوگانه تایید مالی"],
+            "nextTime": "همفکری کنید که پیش از هرگونه پرداخت، از طریق دفترچه تلفن سازمان استعلام بگیرید.",
             "reinforcedSkills": ["suspicious_request_recognition"]
           }
         },
         {
           "id": "verify-together",
-          "label": "\"Let's not — I'll call Margit's office on the directory number first\"",
+          "label": "«نه، دست نگه دار — من اول از طریق تلفن مستقیم دفتر مارگیت موضوع رو استعلام می‌گیرم»",
           "classification": "safe",
           "behaviors": ["verified_independent_channel"],
           "scoreDelta": 2,
@@ -259,10 +259,10 @@
           ],
           "next": "office-confirms",
           "feedback": {
-            "whatHappened": "You stopped the payment and moved to independent verification.",
-            "why": "Slowing a colleague down politely can prevent a costly mistake for both of you.",
-            "signals": ["Past urgent requests make new ones feel normal"],
-            "nextTime": "Verify first, then share what you found.",
+            "whatHappened": "جلوی پرداخت شتابزده را گرفتید و به سمت اعتبارسنجی مستقل حرکت کردید.",
+            "why": "متوقف کردن محترمانه همکار مانع از یک خسارت مالی سنگین برای هر دوی شما شد.",
+            "signals": ["عادی انگاشتن درخواست‌های فوری قبلی"],
+            "nextTime": "اول راستی‌آزمایی کنید، سپس نتیجه را با همکار به اشتراک بگذارید.",
             "reinforcedSkills": ["independent_verification"]
           }
         }
@@ -273,53 +273,53 @@
       "kind": "decision",
       "artifact": {
         "type": "call",
-        "caller": { "name": "Jonas Berg", "number": "Directory: ext. 1001", "claimedRole": "Executive Assistant to the CEO" },
+        "caller": { "name": "یوناس برگ", "number": "تلفن سازمانی: داخلی ۱۰۰۱", "claimedRole": "رئیس دفتر مدیرعامل" },
         "transcript": [
-          { "speaker": "you", "text": "Hi Jonas, did Margit just ask finance for an urgent acquisition deposit?" },
-          { "speaker": "caller", "text": "No — she's been in the board meeting all afternoon and would never request a payment by email. That's not her address either." }
+          { "speaker": "you", "text": "سلام یوناس، آیا خانم مارگیت درخواست پیش‌پرداخت فوری برای خرید شرکت داده‌اند؟" },
+          { "speaker": "caller", "text": "سلام، خیر ابداً — ایشان تمام بعدازظهر در جلسه هیئت مدیره بودند و هرگز با ایمیل دستور پرداخت نمی‌دهند. آدرس ایمیل هم اصلاً متعلق به ایشان نیست." }
         ]
       },
-      "prompt": "The request is confirmed to be fraudulent. What's your next step?",
+      "prompt": "کلاهبرداری بودن درخواست قطعی شد. گام بعدی شما چیست؟",
       "cues": [],
       "inspectables": [],
       "options": [
         {
           "id": "report-phish",
-          "label": "Report the email with the Report button and let the security team know",
+          "label": "ایمیل را با دکمه گزارش فیشینگ ارسال کرده و تیم امنیت را در جریان بگذارید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
           "skillEffects": [{ "skill": "incident_reporting", "delta": 2 }],
           "next": "end-reported",
           "feedback": {
-            "whatHappened": "Security blocked the domain and warned the finance team within minutes.",
-            "why": "Other people probably received the same email. Your report protects them too.",
-            "signals": ["Confirmed impersonation of an executive"],
-            "nextTime": "Keep reporting confirmed and suspected fraud — early reports matter most.",
+            "whatHappened": "تیم امنیت دامنه را مسدود کرد و ظرف چند دقیقه به کل تیم مالی هشدار داد.",
+            "why": "احتمالاً سایر همکاران نیز این ایمیل را دریافت کرده‌اند. گزارش شما آن‌ها را نجات داد.",
+            "signals": ["جعل قطعی هویت مدیر ارشد سازمان"],
+            "nextTime": "گزارش سریع کلاهبرداری‌ها حیاتی‌ترین عامل در مهار تهدیدات است.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "delete-it",
-          "label": "Delete the email — the threat is handled",
+          "label": "ایمیل را حذف کنید — چون خطر رفع شده است",
           "classification": "partially_safe",
           "behaviors": ["ignored_message"],
           "scoreDelta": 0,
           "skillEffects": [{ "skill": "incident_reporting", "delta": -1 }],
           "next": "end-deleted",
           "feedback": {
-            "whatHappened": "You avoided the fraud, but the security team doesn't know an attack is under way.",
-            "why": "Attackers usually target several people at once. Deleting protects you, not the organization.",
-            "signals": ["Targeted impersonation campaign"],
-            "nextTime": "Report first, then delete.",
+            "whatHappened": "شما از دام گریختید اما تیم امنیت از وقوع این حمله در سازمان بی‌خبر ماند.",
+            "why": "مهاجمان همزمان چندین نفر را هدف می‌گیرند. حذف کردن فقط شما را محافظت می‌کند نه شرکت را.",
+            "signals": ["کمپین جعل هویت هدفمند"],
+            "nextTime": "ابتدا گزارش دهید، سپس حذف کنید.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
       ]
     },
-    { "id": "end-paid", "kind": "end", "outcome": "compromised", "title": "Funds sent to attackers", "summary": "48,500 EUR was transferred to a fraudulent account. In real incidents, recovery depends on how quickly the bank and security team are alerted." },
-    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "Fraud stopped and reported", "summary": "No money was lost, and security used your report to block the lookalike domain for everyone." },
-    { "id": "end-deleted", "kind": "end", "outcome": "contained", "title": "Fraud avoided, but not reported", "summary": "You avoided the fraud, but colleagues who received the same message weren't warned." }
+    { "id": "end-paid", "kind": "end", "outcome": "compromised", "title": "واریز وجه به حساب کلاهبرداران", "summary": "مبلغ ۴۸,۵۰۰ یورو به حساب مجرمان منتقل شد. در حوادث واقعی، بازگشت وجه به سرعت اطلاع‌رسانی به بانک و امنیت بستگی دارد." },
+    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "خنثی‌سازی و گزارش کلاهبرداری مالی", "summary": "هیچ پولی از دست نرفت و تیم امنیت با گزارش شما دامنه جعلی را برای تمامی کاربران مسدود ساخت." },
+    { "id": "end-deleted", "kind": "end", "outcome": "contained", "title": "جلوگیری فردی بدون ثبت گزارش", "summary": "شما فریب نخوردید، اما سایر همکارانی که پیام را دریافت کرده بودند هشداری دریافت نکردند." }
   ],
   "remediation": { "trainingModuleIds": ["verify_urgent_requests", "payment_change_verification"] }
 }

@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "key": "BEC-002",
-  "title": "Vendor Bank Details Change",
-  "summary": "A long-standing supplier replies in an existing email thread with new bank details for this month's invoice.",
+  "title": "تغییر شماره حساب بانکی تامین‌کننده",
+  "summary": "یک تامین‌کننده قدیمی و معتبر در پاسخ به ایمیل‌های قبلی، شماره حساب جدیدی را برای فاکتور این ماه اعلام می‌کند.",
   "domain": "bec",
   "audience": ["finance"],
   "estimatedMinutes": 4,
   "learningObjectives": [
     {
       "id": "vendor-change-callback",
-      "goal": "Prevent invoice fraud through vendor impersonation or compromised vendor mailboxes.",
-      "objective": "Learner verifies bank-detail changes by calling a number already held in the vendor record.",
-      "expectedOutcome": "Learner doesn't update the details until an independent call-back confirms them, and reports the attempt."
+      "goal": "پیشگیری از کلاهبرداری در فاکتورهای مالی ناشی از جعل هویت تامین‌کننده یا هک ایمیل آن‌ها.",
+      "objective": "فراگیر تغییرات اطلاعات حساب بانکی را صرفاً با تماس با شماره ثبت‌شده در پرونده رسمی تامین‌کننده راستی‌آزمایی می‌کند.",
+      "expectedOutcome": "فراگیر تا پیش از تایید مستقل تلفنی هیچ تغییری در مشخصات حساب نمی‌دهد و تلاش برای جعل را گزارش می‌کند."
     }
   ],
   "targetSkills": ["independent_verification", "suspicious_request_recognition", "sender_verification", "policy_awareness", "incident_reporting"],
-  "cues": ["trust", "familiarity", "urgency", "financial_pressure"],
+  "cues": ["trust", "familiarity", "urgency"],
   "riskTags": ["invoice_fraud", "vendor_compromise"],
   "difficulty": { "cueSubtlety": 4, "contextRealism": 5, "ambiguity": 5, "urgencyPressure": 2, "authorityPressure": 1, "socialPressure": 2, "technicalComplexity": 2 },
-  "context": { "role": "Accounts payable specialist", "setting": "You've paid Brightline Packaging monthly for three years. Their April invoice is due on Friday." },
+  "context": { "role": "کارشناس حسابداری و پرداخت‌ها", "setting": "شما به مدت ۳ سال است که به طور منظم با شرکت بسته‌بندی برایت‌لاین مراوده مالی دارید. موعد تسویه فاکتور فروردین‌ماه آن‌ها روز جمعه است." },
   "entryNodeId": "vendor-email",
   "nodes": [
     {
@@ -26,32 +26,32 @@
       "kind": "decision",
       "artifact": {
         "type": "email",
-        "from": { "name": "Sofie Andersen – Brightline Packaging", "address": "sofie.andersen@brightline-packaging.com" },
+        "from": { "name": "سوفی آندرسن – شرکت بسته‌بندی برایت‌لاین", "address": "sofie.andersen@brightline-packaging.com" },
         "to": "you@halvorsenfreight.com",
-        "subject": "RE: April invoice BL-2291",
-        "receivedAt": "Wed 09:02",
+        "subject": "پاسخ: فاکتور فروردین شماره BL-2291",
+        "receivedAt": "چهارشنبه ۰۹:۰۲",
         "body": [
-          "Hi again,",
-          "Thanks for confirming last month's payment. Just a heads-up before the April run: we've moved our banking to Tallis Bank following our annual audit.",
-          "Please use the updated details on the attached letter for invoice BL-2291 and all future payments. Our old account will be closed at the end of the month.",
-          "Happy to help if you need anything — you can reach me directly on +45 20 71 88 30.",
-          "Best regards, Sofie Andersen, Accounts Receivable, Brightline Packaging"
+          "سلام مجدد،",
+          "ممنون از تایید پرداخت ماه گذشته. یک نکته مهم پیش از پرداخت فاکتور فروردین: پیرو حسابرسی سالانه، حساب‌های بانکی شرکت ما به بانک تالیس منتقل شده است.",
+          "خواهشمند است برای تسویه فاکتور BL-2291 و تمام پرداخت‌های آتی، از شماره حساب جدید مندرج در نامه پیوست استفاده فرمایید. حساب قبلی ما در پایان ماه مسدود خواهد شد.",
+          "در صورت نیاز به هرگونه راهنمایی، می‌توانید مستقیماً با شماره تلفن ۳۰ ۸۸ ۷۱ ۲۰ ۴۵+ با من تماس بگیرید.",
+          "با احترام، سوفی آندرسن، واحد حسابداری و دریافت‌ها، بسته‌بندی برایت‌لاین"
         ],
         "links": [],
         "attachments": [
-          { "id": "bank-letter", "filename": "Brightline_Bank_Change_Letter.pdf", "sizeKb": 212, "fileType": "PDF document" }
+          { "id": "bank-letter", "filename": "Brightline_Bank_Change_Letter.pdf", "sizeKb": 212, "fileType": "سند پی‌دی‌اف (PDF)" }
         ]
       },
-      "prompt": "The thread and signature look exactly like previous emails. What do you do?",
-      "cues": ["trust", "familiarity", "urgency", "financial_pressure"],
+      "prompt": "زنجیره ایمیل‌ها و امضای نامه کاملاً مشابه مکاتبات گذشته به نظر می‌رسد. چه تصمیمی می‌گیرید؟",
+      "cues": ["trust", "familiarity", "urgency"],
       "inspectables": [
-        { "id": "vendor-sender", "kind": "sender", "label": "Sender address", "reveals": "sofie.andersen@brightline-packaging.com. Earlier emails in the thread came from @brightlinepackaging.com — no hyphen.", "cues": ["familiarity"] },
-        { "id": "vendor-record", "kind": "request", "label": "Vendor record", "reveals": "Brightline's record lists phone +45 33 12 40 00 (main office) and requires a call-back to that number for any bank change.", "cues": ["trust"] }
+        { "id": "vendor-sender", "kind": "sender", "label": "بررسی دقیق آدرس فرستنده", "reveals": "آدرس sofie.andersen@brightline-packaging.com دارای خط تیره است؛ در حالی که ایمیل‌های قبلی همگی از دامنه بدون خط تیره @brightlinepackaging.com ارسال شده بودند.", "cues": ["familiarity"] },
+        { "id": "vendor-record", "kind": "request", "label": "پرونده و سوابق ثبت‌شده تامین‌کننده", "reveals": "در سیستم مالی شرکت شماره دفتر مرکزی برایت‌لاین ۰۰ ۴۰ ۱۲ ۳۳ ۴۵+ ثبت شده و طبق خط‌مشی مالی، هرگونه تغییر حساب نیازمند تماس تلفنی مستقل با این شماره است.", "cues": ["trust"] }
       ],
       "options": [
         {
           "id": "update-details",
-          "label": "Update the bank details — it's a trusted vendor replying in the same thread",
+          "label": "مشخصات حساب بانکی را به‌روز کنید — تامین‌کننده قدیمی در همان زنجیره ایمیل پاسخ داده است",
           "classification": "unsafe",
           "behaviors": ["payment_executed"],
           "scoreDelta": -3,
@@ -62,16 +62,16 @@
           ],
           "next": "end-fraud",
           "feedback": {
-            "whatHappened": "Friday's payment went to an account controlled by attackers who had copied the email thread.",
-            "why": "Invoice fraud relies on trust built up over months. Replying in a real thread makes the request feel routine.",
-            "signals": ["Hyphenated lookalike domain", "Bank change with account closure pressure", "Phone number in the email differs from the vendor record"],
-            "nextTime": "Always call back on the number already in the vendor record before changing bank details.",
+            "whatHappened": "وجه فاکتور به حسابی واریز شد که تحت کنترل مجرمان سایبری بود که زنجیره ایمیل را کپی کرده بودند.",
+            "why": "کلاهبرداری در فاکتورهای مالی بر اعتماد چندین ماهه تکیه می‌کند. پاسخ در یک رشته ایمیل واقعی باعث می‌شود تغییر عادی جلوه کند.",
+            "signals": ["دامنه جعلی با خط تیره ساختگی", "اعمال فشار با ادعای بسته شدن حساب قبلی", "تفاوت شماره تلفن متن ایمیل با پرونده رسمی تامین‌کننده"],
+            "nextTime": "همواره پیش از تغییر شماره شبا یا حساب، با شماره ثبت‌شده در سوابق سیستم مالی تماس بگیرید.",
             "reinforcedSkills": ["independent_verification", "policy_awareness"]
           }
         },
         {
           "id": "call-email-number",
-          "label": "Call Sofie on the number in her email to confirm",
+          "label": "با شماره تلفنی که سوفی در انتهای ایمیل خود گذاشته تماس بگیرید و تغییر را تایید کنید",
           "classification": "unsafe",
           "behaviors": ["verified_in_band"],
           "scoreDelta": -1,
@@ -81,16 +81,16 @@
           ],
           "next": "fake-sofie",
           "feedback": {
-            "whatHappened": "A friendly person answering as \"Sofie\" confirmed the change.",
-            "why": "A number supplied in the suspicious email connects you to whoever wrote it.",
-            "signals": ["Number differs from the vendor record"],
-            "nextTime": "Use contact details already on file, not those in the request.",
+            "whatHappened": "شخصی با لحنی موجه و حرفه‌ای خود را «سوفی» معرفی کرد و صحت تغییر حساب را تایید نمود.",
+            "why": "شماره تماسی که داخل ایمیل مشکوک درج شده شما را مستقیماً به خود کلاهبردار متصل می‌کند.",
+            "signals": ["مغایرت شماره تلفن با سوابق ثبت‌شده در سیستم"],
+            "nextTime": "تنها از اطلاعات تماسی استفاده کنید که از قبل در سیستم بایگانی شرکت ثبت شده است.",
             "reinforcedSkills": ["independent_verification"]
           }
         },
         {
           "id": "call-record-number",
-          "label": "Call Brightline on the number in the vendor record",
+          "label": "با شماره رسمی ثبت‌شده در پرونده سیستم مالی با شرکت برایت‌لاین تماس بگیرید",
           "classification": "safe",
           "behaviors": ["verified_independent_channel"],
           "scoreDelta": 3,
@@ -101,10 +101,10 @@
           ],
           "next": "real-brightline",
           "feedback": {
-            "whatHappened": "You called Brightline's main office using the number already on file.",
-            "why": "Only an independent call-back confirms a bank change, even when everything looks genuine.",
-            "signals": ["Bank-detail change request"],
-            "nextTime": "This is exactly the process — keep it up.",
+            "whatHappened": "با دفتر مرکزی برایت‌لاین از روی شماره پرونده تماس گرفتید و مشخص شد ایمیل جعلی بوده است.",
+            "why": "فقط تماس با منبع مستقل و از پیش تاییدشده می‌تواند تغییر حساب بانکی را راستی‌آزمایی کند.",
+            "signals": ["درخواست تغییر شماره حساب بانکی"],
+            "nextTime": "رویه کاملاً اصولی و دقیق مالی؛ این خط‌مشی را همواره حفظ کنید.",
             "reinforcedSkills": ["independent_verification"]
           }
         }
@@ -115,18 +115,18 @@
       "kind": "decision",
       "artifact": {
         "type": "call",
-        "caller": { "name": "\"Sofie Andersen\"", "number": "+45 20 71 88 30", "claimedRole": "Accounts Receivable, Brightline Packaging" },
+        "caller": { "name": "«سوفی آندرسن»", "number": "+45 20 71 88 30", "claimedRole": "واحد حسابداری برایت‌لاین" },
         "transcript": [
-          { "speaker": "caller", "text": "Yes, that's right, the audit made us switch. The letter has everything — if you could update it before Friday that'd be brilliant, our old account really does close." }
+          { "speaker": "caller", "text": "بله دقیقاً درسته، حسابرسی باعث شد بانک‌مون رو عوض کنیم. توی نامه پیوست همه جزئیات هست — اگه بتونید قبل از جمعه ثبتش کنید عالی میشه چون حساب قبلی‌مون واقعاً داره بسته میشه." }
         ]
       },
-      "prompt": "\"Sofie\" confirms. What do you do?",
-      "cues": ["trust", "urgency", "financial_pressure"],
+      "prompt": "«سوفی» تغییر را پشت تلفن تایید کرد. اکنون چه تصمیمی می‌گیرید؟",
+      "cues": ["trust", "urgency"],
       "inspectables": [],
       "options": [
         {
           "id": "update-after-call",
-          "label": "Update the details — you've confirmed by phone",
+          "label": "مشخصات را در سیستم تغییر دهید — چون تلفنی تایید گرفتید",
           "classification": "unsafe",
           "behaviors": ["payment_executed"],
           "scoreDelta": -3,
@@ -136,16 +136,16 @@
           ],
           "next": "end-fraud",
           "feedback": {
-            "whatHappened": "The payment was diverted to the attacker.",
-            "why": "The phone confirmation came from the attacker's own number.",
-            "signals": ["Number came from the email itself"],
-            "nextTime": "Confirm only through the vendor record's contact details.",
+            "whatHappened": "وجه فاکتور به حساب سارقان واریز گردید.",
+            "why": "تایید تلفنی از خطی گرفته شد که متعلق به خود مهاجمین سایبری بود.",
+            "signals": ["شماره تماس از داخل خود ایمیل مشکوک برداشته شده بود"],
+            "nextTime": "فقط و فقط از طریق شماره‌های موجود در سامانه تامین‌کنندگان سازمان استعلام بگیرید.",
             "reinforcedSkills": ["independent_verification"]
           }
         },
         {
           "id": "record-after-call",
-          "label": "Still follow the policy: call the number in the vendor record too",
+          "label": "خط‌مشی را رعایت کنید: مجدداً با شماره ثبت‌شده در پرونده رسمی سازمان نیز تماس بگیرید",
           "classification": "safe",
           "behaviors": ["verified_independent_channel"],
           "scoreDelta": 2,
@@ -155,10 +155,10 @@
           ],
           "next": "real-brightline",
           "feedback": {
-            "whatHappened": "You applied the call-back policy despite the reassuring call.",
-            "why": "Policy call-backs exist precisely because attackers can sound convincing.",
-            "signals": ["Different phone number than on file"],
-            "nextTime": "Go straight to the vendor record next time.",
+            "whatHappened": "علیرغم مکالمه فریبنده قبلی، دستورالعمل رسمی تماس مجدد را اجرا کردید.",
+            "why": "خط‌مشی تماس با شماره بایگانی دقیقاً برای موقعیت‌هایی است که مهاجمان بسیار موجه سخن می‌گویند.",
+            "signals": ["مغایرت شماره با پرونده تامین‌کننده"],
+            "nextTime": "در دفعات بعد از همان ابتدا مستقیماً با شماره بایگانی تماس بگیرید.",
             "reinforcedSkills": ["policy_awareness"]
           }
         }
@@ -169,18 +169,18 @@
       "kind": "decision",
       "artifact": {
         "type": "call",
-        "caller": { "name": "Brightline Packaging reception", "number": "+45 33 12 40 00 (vendor record)", "claimedRole": "Main office" },
+        "caller": { "name": "پذیرش شرکت برایت‌لاین", "number": "+45 33 12 40 00 (شماره ثبت در پرونده)", "claimedRole": "دفتر مرکزی" },
         "transcript": [
-          { "speaker": "caller", "text": "We haven't changed banks. Sofie's here — she says she didn't send that. Our domain has no hyphen... someone must be impersonating us. Can you forward it to us and your security team?" }
+          { "speaker": "caller", "text": "ما اصلاً حساب بانکی‌مون رو تغییر ندادیم! سوفی هم اینجاست — می‌گه چنین ایمیلی نفرستاده. دامنه شرکت ما خط تیره نداره... حتماً کسی داره هویت ما رو جعل می‌کنه. لطفاً ایمیل رو برامون بفرستید و به امنیت خودتونم خبر بدید." }
         ]
       },
-      "prompt": "The change is fraudulent. What next?",
+      "prompt": "جعلی بودن درخواست تغییر حساب محرز شد. گام بعدی شما چیست؟",
       "cues": [],
       "inspectables": [],
       "options": [
         {
           "id": "report-vendor-fraud",
-          "label": "Report it to security, flag the vendor record, and let Brightline know",
+          "label": "موضوع را به امنیت گزارش دهید، پرونده تامین‌کننده را نشاندار کنید و به برایت‌لاین اطلاع دهید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
@@ -190,16 +190,16 @@
           ],
           "next": "end-secure",
           "feedback": {
-            "whatHappened": "Security blocked the lookalike domain, and Brightline warned their other customers.",
-            "why": "Vendor impersonation usually targets several of the vendor's customers.",
-            "signals": ["brightline-packaging.com vs brightlinepackaging.com"],
-            "nextTime": "Excellent — check the sender domain early too.",
+            "whatHappened": "تیم امنیت دامنه جعلی را مسدود ساخت و شرکت برایت‌لاین نیز به سایر مشتریان خود هشدار داد.",
+            "why": "جعل هویت تامین‌کننده معمولاً همزمان برای چند شرکت خریدار ارسال می‌شود.",
+            "signals": ["تفاوت brightline-packaging.com با brightlinepackaging.com"],
+            "nextTime": "عالی و بی‌نقص؛ بررسی زودهنگام دامنه فرستنده نیز کمک‌کننده است.",
             "reinforcedSkills": ["incident_reporting", "sender_verification"]
           }
         },
         {
           "id": "just-dont-pay",
-          "label": "Keep the old details and move on",
+          "label": "همان حساب قدیمی را نگه دارید و بدون گزارش‌دهی به کارتان ادامه دهید",
           "classification": "partially_safe",
           "behaviors": ["ignored_message"],
           "scoreDelta": 0,
@@ -209,18 +209,18 @@
           ],
           "next": "end-unreported",
           "feedback": {
-            "whatHappened": "The fraud against Halvorsen was stopped, but the attackers tried again with your colleague the next week.",
-            "why": "Without a report, security can't block the domain or warn others.",
-            "signals": ["Active fraud campaign"],
-            "nextTime": "Report confirmed fraud attempts.",
+            "whatHappened": "خسارت از هالوورسن دفع شد، اما مهاجمان هفته بعد همین شگرد را روی همکار دیگر شما پیاده کردند.",
+            "why": "بدون گزارش، تیم امنیت نمی‌تواند دامنه را مسدود کرده یا به دیگران هشدار دهد.",
+            "signals": ["کمپین کلاهبرداری فعال علیه زنجیره تامین"],
+            "nextTime": "تلاش‌های کلاهبرداری تاییدشده را حتماً گزارش کنید.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
       ]
     },
-    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "Invoice fraud stopped", "summary": "The payment stayed safe, and your report protected colleagues and the vendor's other customers." },
-    { "id": "end-unreported", "kind": "end", "outcome": "contained", "title": "Stopped, not reported", "summary": "The fraud failed this time, but the campaign continued." },
-    { "id": "end-fraud", "kind": "end", "outcome": "compromised", "title": "Payment diverted", "summary": "The April payment went to criminals. Brightline is still owed the money." }
+    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "خنثی‌سازی کلاهبرداری فاکتور مالی", "summary": "وجه فاکتور کاملاً در امان ماند و گزارش شما همکاران و سایر مشتریان تامین‌کننده را حفاظت کرد." },
+    { "id": "end-unreported", "kind": "end", "outcome": "contained", "title": "دفع خطر بدون ثبت گزارش رسمی", "summary": "کلاهبرداری این بار شکست خورد، اما به دلیل عدم مسدودسازی کمپین همچنان ادامه یافت." },
+    { "id": "end-fraud", "kind": "end", "outcome": "compromised", "title": "سرقت وجه فاکتور مالی", "summary": "وجه فاکتور فروردین به حساب مجرمان منتقل شد در حالی که بدهی به شرکت برایت‌لاین کماکان پابرجاست." }
   ],
   "remediation": { "trainingModuleIds": ["payment_change_verification"] }
 }

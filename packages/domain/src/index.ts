@@ -13,7 +13,3 @@ export * from "./skills/estimator.js";
 export * from "./adaptive/selector.js";
 export * from "./adaptive/history.js";
 export * from "./training/training.js";
-export * from "./evidence/uncertainty.js";
-export * from "./behavior/context.js";
-export * from "./behavior/path.js";
-export * from "./scenario/intelligence.js";

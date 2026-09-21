@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "key": "MAL-001",
-  "title": "Invoice Archive from a Known Vendor",
-  "summary": "A real vendor's email thread delivers a password-protected invoice archive — and then your files start changing.",
+  "title": "فایل فشرده فاکتور از طرف تامین‌کننده شناخته‌شده",
+  "summary": "یک رشته ایمیل واقعی با تامین‌کننده حاوی فایلی فشرده و دارای رمز عبور است — و پس از آن پسوند فایل‌های شما شروع به تغییر می‌کند.",
   "domain": "malware_ransomware",
   "audience": ["all_users", "finance"],
   "estimatedMinutes": 4,
   "learningObjectives": [
     {
       "id": "risky-attachments",
-      "goal": "Reduce malware infections through email attachments and limit ransomware impact.",
-      "objective": "Learner treats unexpected archives as suspicious even from known senders, and isolates and reports at the first signs of infection.",
-      "expectedOutcome": "Learner verifies before opening; if infected, disconnects the device and reports immediately."
+      "goal": "کاهش آلودگی به بدافزار از طریق پیوست‌های ایمیل و مهار خسارات باج‌افزارها (Ransomware).",
+      "objective": "فراگیر فایل‌های فشرده غیرمنتظره را حتی از فرستندگان آشنا مشکوک تلقی کرده و با مشاهده اولین علائم آلودگی، سیستم را ایزوله و گزارش می‌کند.",
+      "expectedOutcome": "فراگیر پیش از باز کردن فایل استعلام می‌گیرد؛ در صورت بروز آلودگی، اتصال شبکه را بلافاصله قطع کرده و رخداد را گزارش می‌دهد."
     }
   ],
   "targetSkills": ["attachment_awareness", "suspicious_activity_recognition", "incident_reporting", "independent_verification", "safe_decision_making"],
   "cues": ["familiarity", "trust", "urgency"],
   "riskTags": ["ransomware", "compromised_vendor"],
   "difficulty": { "cueSubtlety": 4, "contextRealism": 4, "ambiguity": 3, "urgencyPressure": 3, "authorityPressure": 1, "socialPressure": 1, "technicalComplexity": 4 },
-  "context": { "role": "Accounts payable specialist", "setting": "You regularly receive invoices from Corvel Transport, usually as PDFs." },
+  "context": { "role": "کارشناس حسابداری و پرداخت‌ها", "setting": "شما به طور منظم فاکتورهای ترابری کورول را دریافت می‌کنید که همواره به صورت فایل PDF ارسال می‌شوند." },
   "entryNodeId": "archive-email",
   "nodes": [
     {
@@ -26,31 +26,31 @@
       "kind": "decision",
       "artifact": {
         "type": "email",
-        "from": { "name": "Henrik Moe – Corvel Transport", "address": "henrik.moe@corveltransport.com" },
+        "from": { "name": "هنریک موئه – ترابری کورول", "address": "henrik.moe@corveltransport.com" },
         "to": "you@halvorsenfreight.com",
-        "subject": "RE: RE: March haulage invoices",
-        "receivedAt": "Thu 08:47",
+        "subject": "پاسخ: پاسخ: فاکتورهای حمل و نقل اسفندماه",
+        "receivedAt": "پنج‌شنبه ۰۸:۴۷",
         "body": [
-          "Morning,",
-          "As discussed, attached are the outstanding March invoices. Our accounting system now encrypts attachments, so the password is: CT2025",
-          "Could you confirm payment scheduling today? Otherwise the account goes on credit hold.",
-          "Kind regards, Henrik"
+          "سلام وقت بخیر،",
+          "پیرو مذاکره قبلی، فاکتورهای معوقه اسفند به پیوست ارسال شد. سامانه حسابداری ما از این پس پیوست‌ها را رمزنگاری می‌کند؛ رمز عبور فایل: CT2025",
+          "ممنون می‌شوم زمان‌بندی پرداخت را تا پایان امروز تایید فرمایید؛ در غیر این صورت حساب شما مشمول تعلیق خدمات اعتباری خواهد شد.",
+          "با احترام، هنریک"
         ],
         "links": [],
         "attachments": [
-          { "id": "invoice-zip", "filename": "Corvel_Invoices_March.zip", "sizeKb": 740, "fileType": "Password-protected ZIP archive" }
+          { "id": "invoice-zip", "filename": "Corvel_Invoices_March.zip", "sizeKb": 740, "fileType": "فایل فشرده دارای رمز عبور (ZIP Archive)" }
         ]
       },
-      "prompt": "The sender and thread are genuine. What do you do?",
+      "prompt": "فرستنده و زنجیره ایمیل‌ها کاملاً معتبر و واقعی به نظر می‌رسند. چه تصمیمی می‌گیرید؟",
       "cues": ["familiarity", "trust", "urgency"],
       "inspectables": [
-        { "id": "zip-details", "kind": "attachment", "targetRef": "invoice-zip", "label": "Attachment details", "reveals": "The archive contains \"Invoice_March.pdf.js\" — a script disguised as a PDF. Password protection stops email scanning.", "cues": ["trust"] },
-        { "id": "thread-check", "kind": "header", "label": "Thread history", "reveals": "Earlier messages in the thread had PDF attachments and no mention of encryption. The sender address is real — the mailbox itself may be compromised.", "cues": ["familiarity"] }
+        { "id": "zip-details", "kind": "attachment", "targetRef": "invoice-zip", "label": "بررسی محتوای فایل پیوست", "reveals": "داخل فایل زیپ، سندی به نام «Invoice_March.pdf.js» قرار دارد — یک اسکریپت اجرایی بدافزار با پسوند فریبنده PDF. رمزنگاری فایل مانع از پویش آنتی‌ویروس سرور ایمیل شده است.", "cues": ["trust"] },
+        { "id": "thread-check", "kind": "header", "label": "بررسی تاریخچه زنجیره ایمیل", "reveals": "پیام‌های قبلی همگی دارای پیوست استاندارد PDF بدون هیچ‌گونه رمزی بودند. آدرس فرستنده واقعی است — احتمالاً صندوق پستی این تامین‌کننده هک و تسخیر شده است.", "cues": ["familiarity"] }
       ],
       "options": [
         {
           "id": "open-zip",
-          "label": "Open the archive with the password and review the invoices",
+          "label": "فایل زیپ را با رمز عبور باز کرده و فاکتورها را بررسی کنید",
           "classification": "unsafe",
           "behaviors": ["attachment_opened"],
           "scoreDelta": -3,
@@ -60,16 +60,16 @@
           ],
           "next": "files-changing",
           "feedback": {
-            "whatHappened": "The \"invoice\" was a script that started running as soon as you opened it.",
-            "why": "Compromised vendor mailboxes let attackers reply in real threads. Password-protected archives hide malware from scanners.",
-            "signals": ["Change from PDFs to a password-protected ZIP", "Password in the same email", "File ending .pdf.js"],
-            "nextTime": "Call the vendor on a known number before opening unusual attachments, even in a genuine thread.",
+            "whatHappened": "فایل «فاکتور» یک اسکریپت مخرب باج‌افزار بود که به محض باز شدن شروع به اجرا کرد.",
+            "why": "صندوق‌های ایمیل هک‌شده به هکر اجازه می‌دهند در مکاتبات واقعی پاسخ بگذارند. ارسال فایل زیپ دارای رمز راهکاری برای دور زدن آنتی‌ویروس ایمیل است.",
+            "signals": ["تغییر ناگهانی فرمت PDF به ZIP رمزدار", "ارسال رمز داخل همان ایمیل", "پسوند مخفی و مشکوک .pdf.js"],
+            "nextTime": "پیش از باز کردن پیوست‌های نامتعارف، حتی در یک رشته ایمیل واقعی، با شماره معتبر تامین‌کننده تماس بگیرید.",
             "reinforcedSkills": ["attachment_awareness"]
           }
         },
         {
           "id": "call-vendor",
-          "label": "Call Corvel on the number in the vendor record before opening anything",
+          "label": "پیش از باز کردن هر فایلی، با شماره رسمی ثبت‌شده در پرونده کورول تماس بگیرید",
           "classification": "safe",
           "behaviors": ["verified_independent_channel"],
           "scoreDelta": 3,
@@ -80,16 +80,16 @@
           ],
           "next": "vendor-hacked",
           "feedback": {
-            "whatHappened": "Corvel's office said they haven't changed their invoice format.",
-            "why": "A change in how a trusted contact usually sends things is worth verifying.",
-            "signals": ["Unusual attachment format from a known sender"],
-            "nextTime": "Great instinct.",
+            "whatHappened": "واحد مالی کورول اعلام کرد فرمت فاکتورهای آن‌ها هیچ تغییری نکرده و ایمیل مشکوک است.",
+            "why": "هرگونه تغییر ناگهانی در نحوه ارسال مدارک توسط طرف‌های تجاری نیازمند استعلام تلفنی است.",
+            "signals": ["فرمت پیوست نامتعارف از طرف فرستنده شناخته‌شده"],
+            "nextTime": "تصمیم کاملاً هوشمندانه و حرفه‌ای.",
             "reinforcedSkills": ["independent_verification"]
           }
         },
         {
           "id": "report-zip",
-          "label": "Report the email without opening the archive",
+          "label": "بدون باز کردن فایل فشرده، ایمیل را به عنوان فایل مخرب گزارش کنید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
@@ -99,10 +99,10 @@
           ],
           "next": "end-reported",
           "feedback": {
-            "whatHappened": "Security analyzed the archive in a sandbox and found ransomware. They warned Corvel that their mailbox was compromised.",
-            "why": "Security can safely examine suspicious files so you don't have to.",
-            "signals": ["Encrypted archive", "Payment pressure"],
-            "nextTime": "Well done.",
+            "whatHappened": "تیم امنیت فایل را در محیط ایزوله (Sandbox) تحلیل کرد و بدافزار باج‌افزاری را شناسایی نمود؛ آن‌ها به کورول هشدار دادند که ایمیل‌شان هک شده است.",
+            "why": "تیم امنیت ابزارهای ایمن برای کالبدشکافی فایل‌های مشکوک را دارد تا نیازی به ریسک از سوی کاربر نباشد.",
+            "signals": ["آرشیو رمزشده", "اعمال فشار پرداخت"],
+            "nextTime": "اقدامی بسیار عالی و استاندارد.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
@@ -111,14 +111,14 @@
     {
       "id": "files-changing",
       "kind": "decision",
-      "artifact": { "type": "narrative", "title": "A few minutes later", "text": ["Nothing seemed to open. Now file names in your shared finance folder are changing to \".locked\", and your laptop fan is running loudly."] },
-      "prompt": "What do you do first?",
+      "artifact": { "type": "narrative", "title": "چند دقیقه بعد", "text": ["ظاهراً هیچ فایلی باز نشد. اما اکنون پسوند اسناد در پوشه اشتراکی مالی به «.locked» تغییر کرده و فن لپ‌تاپ شما با صدای بلند و حداکثر توان کار می‌کند!"] },
+      "prompt": "در مواجهه با این حمله باج‌افزاری فعال، اولین اقدام حیاتی شما چیست؟",
       "cues": ["urgency"],
       "inspectables": [],
       "options": [
         {
           "id": "isolate-report",
-          "label": "Disconnect from Wi-Fi and the network cable, then call the service desk",
+          "label": "بلافاصله وای‌فای و کابل شبکه را قطع کرده، سپس با میز خدمت تماس بگیرید",
           "classification": "safe",
           "behaviors": ["device_isolated", "reported"],
           "scoreDelta": 3,
@@ -129,16 +129,16 @@
           ],
           "next": "end-contained",
           "feedback": {
-            "whatHappened": "Disconnecting stopped the encryption from spreading further across the file share; security restored the affected files from backup.",
-            "why": "Ransomware spreads across the network. Every minute of connection means more encrypted files.",
-            "signals": ["Files renamed to .locked", "Unexplained high activity"],
-            "nextTime": "Perfect incident response — and verify attachments first next time.",
+            "whatHappened": "قطع فوری شبکه مانع از رمزنگاری سایر سرورها شد و تیم امنیت فایل‌های آسیب‌دیده را از نسخه پشتیبان بازیابی کرد.",
+            "why": "باج‌افزارها به سرعت در شبکه منتشر می‌شوند؛ هر ثانیه اتصال به شبکه یعنی از دست رفتن فایل‌های بیشتر.",
+            "signals": ["تغییر پسوند فایل‌ها به .locked", "افزایش ناگهانی و شدید پردازش سیستم"],
+            "nextTime": "واکنش عالی به رخداد — و در دفعات بعد پیوست‌های مشکوک را از ابتدا باز نکنید.",
             "reinforcedSkills": ["suspicious_activity_recognition", "incident_reporting"]
           }
         },
         {
           "id": "try-fix",
-          "label": "Restart the laptop and try to rename the files back",
+          "label": "لپ‌تاپ را ریستارت کنید و سعی کنید دستی نام فایل‌ها را به حالت اول برگردانید",
           "classification": "unsafe",
           "behaviors": ["incident_concealed"],
           "scoreDelta": -2,
@@ -148,16 +148,16 @@
           ],
           "next": "end-spread",
           "feedback": {
-            "whatHappened": "The laptop reconnected after restarting and the ransomware continued encrypting shared drives.",
-            "why": "Trying to fix an infection yourself delays the response, and restarting can destroy evidence.",
-            "signals": ["Active encryption"],
-            "nextTime": "Disconnect and report — don't try to fix it.",
+            "whatHappened": "لپ‌تاپ پس از روشن شدن مجدداً به شبکه وصل شد و باج‌افزار تمام درایوهای اشتراکی شبکه را رمزگذاری کرد.",
+            "why": "تلاش برای حل انفرادی رخداد زمان طلایی را هدر می‌دهد و ریستارت شواهد دیجیتال جرم‌شناسی را نابود می‌کند.",
+            "signals": ["رمزگذاری فعال و پیش‌رونده"],
+            "nextTime": "فقط شبکه را قطع کرده و فوراً گزارش دهید — شخصاً اقدام به تعمیر نکنید.",
             "reinforcedSkills": ["safe_decision_making"]
           }
         },
         {
           "id": "finish-work",
-          "label": "Finish your urgent payments first, then mention it to IT",
+          "label": "ابتدا پرداخت‌های فوری را تمام کنید، سپس موضوع را به IT اطلاع دهید",
           "classification": "unsafe",
           "behaviors": ["delayed_action"],
           "scoreDelta": -3,
@@ -167,10 +167,10 @@
           ],
           "next": "end-spread",
           "feedback": {
-            "whatHappened": "Within an hour, the finance and operations shares were encrypted.",
-            "why": "Signs of ransomware are an emergency. Delay multiplies the impact.",
-            "signals": ["Files changing to .locked"],
-            "nextTime": "Stop, disconnect and report immediately.",
+            "whatHappened": "ظرف یک ساعت تمام درایوهای اشتراکی مالی و لجستیک سازمان به طور کامل قفل شدند.",
+            "why": "علائم باج‌افزار یک وضعیت اضطراری بحرانی است و تاخیر در واکنش ابعاد خسارت را چند برابر می‌کند.",
+            "signals": ["تغییر مداوم فایل‌ها به پسوند .locked"],
+            "nextTime": "کار را متوقف کرده، اتصال را قطع نموده و بلافاصله تماس بگیرید.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
@@ -181,51 +181,51 @@
       "kind": "decision",
       "artifact": {
         "type": "call",
-        "caller": { "name": "Corvel Transport accounts", "number": "Vendor record number", "claimedRole": "Accounts office" },
-        "transcript": [{ "speaker": "caller", "text": "We don't send ZIP files — Henrik's been getting bounce-backs all morning. Maybe his account's been hacked? Please don't open it." }]
+        "caller": { "name": "واحد مالی ترابری کورول", "number": "شماره پرونده تامین‌کننده", "claimedRole": "دفتر حسابداری" },
+        "transcript": [{ "speaker": "caller", "text": "ما اصلاً فایل زیپ ارسال نمی‌کنیم — هنریک از صبح پیام‌های خطای عدم ارسال زیادی دریافت کرده. فکر کنم ایمیلش هک شده! لطفاً به هیچ وجه فایل رو باز نکنید." }]
       },
-      "prompt": "What next?",
+      "prompt": "اکنون چه اقدامی انجام می‌دهید؟",
       "cues": [],
       "inspectables": [],
       "options": [
         {
           "id": "report-after-call",
-          "label": "Report the email to security and tell them Corvel may be compromised",
+          "label": "ایمیل را به امنیت گزارش کرده و اطلاع دهید حساب کاربری کورول هک شده است",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
           "skillEffects": [{ "skill": "incident_reporting", "delta": 2 }],
           "next": "end-reported",
           "feedback": {
-            "whatHappened": "Security blocked the attachment for all recipients and flagged Corvel's mailbox as untrusted.",
-            "why": "Colleagues likely received the same thread reply.",
-            "signals": ["Compromised vendor mailbox"],
-            "nextTime": "Excellent.",
+            "whatHappened": "تیم امنیت این پیوست را برای تمامی کارکنان مسدود کرد و ایمیل کورول را موقتاً در حالت قرنطینه قرار داد.",
+            "why": "احتمالاً همکاران دیگر شما در واحد مالی نیز همین ایمیل مخرب را دریافت کرده بودند.",
+            "signals": ["صندوق ایمیل تسخیرشده تامین‌کننده"],
+            "nextTime": "بسیار عالی و دقیق.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "delete-zip",
-          "label": "Delete the email",
+          "label": "صرفاً ایمیل را حذف کنید",
           "classification": "partially_safe",
           "behaviors": ["ignored_message"],
           "scoreDelta": 0,
           "skillEffects": [{ "skill": "incident_reporting", "delta": -1 }],
           "next": "end-unreported",
           "feedback": {
-            "whatHappened": "A colleague in finance opened the same archive that afternoon.",
-            "why": "Security couldn't block what it didn't know about.",
-            "signals": ["Thread reply sent to multiple finance staff"],
-            "nextTime": "Report so others are protected.",
+            "whatHappened": "یکی از همکاران شما در بعدازظهر همان فایل فشرده را باز کرد و سیستمش آلوده شد.",
+            "why": "تیم امنیت تهدیدی را که از آن مطلع نشود نمی‌تواند در سطح شبکه مسدود کند.",
+            "signals": ["ارسال حمله به چند کارشناس مالی"],
+            "nextTime": "گزارش دهید تا سایر همکاران نیز مصون بمانند.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
       ]
     },
-    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "Ransomware stopped at the inbox", "summary": "The malware never ran, and security protected colleagues." },
-    { "id": "end-unreported", "kind": "end", "outcome": "contained", "title": "Avoided, not reported", "summary": "You were safe, but a colleague was infected." },
-    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Infection contained", "summary": "Fast isolation limited the damage to a few files, which were restored from backup." },
-    { "id": "end-spread", "kind": "end", "outcome": "compromised", "title": "Ransomware spread", "summary": "Shared drives across finance and operations were encrypted." }
+    { "id": "end-reported", "kind": "end", "outcome": "secure", "title": "خنثی‌سازی باج‌افزار در بدو ورود", "summary": "بدافزار هرگز فرصت اجرا نیافت و گزارش شما سایر همکاران سازمان را نجات داد." },
+    { "id": "end-unreported", "kind": "end", "outcome": "contained", "title": "ایمنی فردی همراه با آسیب به همکاران", "summary": "شما آسیب ندیدید اما همکار دیگر به دلیل عدم مسدودسازی شبکه دچار آلودگی شد." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "مهار سریع و قرنطینه آلودگی", "summary": "ایزوله‌سازی فوری شبکه دامنه باج‌افزار را به چند فایل محدود ساخت و بک‌آپ بازیابی شد." },
+    { "id": "end-spread", "kind": "end", "outcome": "compromised", "title": "گسترش سراسری باج‌افزار در شبکه", "summary": "درایوهای اشتراکی مالی و عملیاتی شرکت به طور گسترده رمزگذاری و قفل گردید." }
   ],
   "remediation": { "trainingModuleIds": ["attachments_and_macros", "report_early_no_blame"] }
 }

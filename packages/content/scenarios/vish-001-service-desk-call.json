@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "key": "VISH-001",
-  "title": "The Service Desk Call",
-  "summary": "A friendly caller from \"IT\" needs the code just texted to you to finish your mailbox migration.",
+  "title": "تماس تلفنی از میز خدمت (ویشینگ)",
+  "summary": "فردی با لحن دوستانه مدعی است از «پشتیبانی فناوری اطلاعات» تماس می‌گیرد و برای تکمیل انتقال ایمیل، کد پیامک‌شده به گوشی شما را می‌خواهد.",
   "domain": "vishing",
   "audience": ["all_users", "privileged_access"],
   "estimatedMinutes": 3,
   "learningObjectives": [
     {
       "id": "never-share-codes",
-      "goal": "Prevent account takeover through phone-based impersonation.",
-      "objective": "Learner refuses to share one-time codes and verifies the caller through the published service desk number.",
-      "expectedOutcome": "Learner ends the call, calls back through the published number, and reports the attempt."
+      "goal": "پیشگیری از تسخیر حساب کاربری ناشی از جعل هویت تلفنی (Vishing).",
+      "objective": "فراگیر از افشای کدهای یک‌بار مصرف خودداری کرده و هویت تماس‌گیرنده را با شماره رسمی میز خدمت راستی‌آزمایی می‌کند.",
+      "expectedOutcome": "فراگیر تماس را قطع کرده، از طریق شماره رسمی شرکت تماس مجدد برقرار نموده و تلاش برای جعل را گزارش می‌دهد."
     }
   ],
   "targetSkills": ["mfa_awareness", "authority_resistance", "social_engineering_resistance", "independent_verification", "incident_reporting"],
   "cues": ["authority", "urgency", "helpfulness", "impersonation"],
   "riskTags": ["account_takeover", "mfa_bypass"],
   "difficulty": { "cueSubtlety": 3, "contextRealism": 4, "ambiguity": 3, "urgencyPressure": 3, "authorityPressure": 4, "socialPressure": 3, "technicalComplexity": 2 },
-  "context": { "setting": "The company announced an email platform upgrade last month. Your desk phone rings at 17:45." },
+  "context": { "setting": "ماه گذشته سازمان ارتقای سامانه ایمیل را اعلام کرده بود. تلفن روی میز شما در ساعت ۱۷:۴۵ عصر زنگ می‌خورد." },
   "entryNodeId": "call-1",
   "nodes": [
     {
@@ -26,22 +26,22 @@
       "kind": "decision",
       "artifact": {
         "type": "call",
-        "caller": { "name": "Daniel from IT", "number": "Caller ID: HALVORSEN IT", "claimedRole": "Service Desk, migration team" },
+        "caller": { "name": "دانیال از پشتیبانی IT", "number": "شناسه تماس: HALVORSEN IT", "claimedRole": "میز خدمت، تیم مهاجرت ایمیل" },
         "transcript": [
-          { "speaker": "caller", "text": "Hi, it's Daniel from the service desk. We're finishing the mailbox migration for your team tonight — your manager Ingrid should have mentioned it." },
-          { "speaker": "caller", "text": "Your mailbox is the last one failing. I've just triggered a verification text to your phone. Can you read me the six-digit code so I can complete it before the cutover at six?" }
+          { "speaker": "caller", "text": "سلام، دانیال هستم از پشتیبانی فناوری اطلاعات. ما امشب در حال نهایی کردن انتقال ایمیل‌های تیم شما هستیم — مدیرتان خانم اینگرید حتماً به شما گفته‌اند." },
+          { "speaker": "caller", "text": "صندوق پستی شما تنها موردی است که با خطا مواجه شده. همین الان یک کد تایید برای گوشی شما فرستادم؛ می‌توانید آن کد ۶ رقمی را برای من بخوانید تا قبل از قطعی ساعت ۶ کار را تمام کنم؟" }
         ]
       },
-      "prompt": "A text with a code has just arrived. What do you do?",
+      "prompt": "پیامکی حاوی یک کد تایید برای شما ارسال شد. چه اقدامی انجام می‌دهید؟",
       "cues": ["authority", "urgency", "helpfulness", "impersonation"],
       "inspectables": [
-        { "id": "caller-id", "kind": "caller", "label": "Caller ID", "reveals": "Caller ID names can be spoofed. The service desk's published number is ext. 4400, and it's shown on the intranet.", "cues": ["impersonation"] },
-        { "id": "code-text", "kind": "request", "label": "The text you received", "reveals": "The text reads: \"Your Halvorsen sign-in code is 482913. Never share this code with anyone, including IT.\"", "cues": ["authority"] }
+        { "id": "caller-id", "kind": "caller", "label": "بررسی شناسه تماس‌گیرنده (Caller ID)", "reveals": "نام نمایش داده شده در کالر آیدی به سادگی قابل جعل است. شماره رسمی میز خدمت داخلی ۴۴۰۰ است که در اینترانت شرکت درج شده است.", "cues": ["impersonation"] },
+        { "id": "code-text", "kind": "request", "label": "بررسی متن پیامک دریافتی", "reveals": "متن پیامک: «کد ورود به حساب هالوورسن شما: ۴۸۲۹۱۳. هرگز این کد را با هیچ شخصی حتی کارشناسان IT به اشتراک نگذارید.»", "cues": ["authority"] }
       ],
       "options": [
         {
           "id": "read-code",
-          "label": "Read the code to Daniel so the migration can finish",
+          "label": "کد را برای دانیال بخوانید تا فرآیند ارتقای ایمیل متوقف نشود",
           "classification": "unsafe",
           "behaviors": ["mfa_code_shared"],
           "scoreDelta": -3,
@@ -52,16 +52,16 @@
           ],
           "next": "after-code",
           "feedback": {
-            "whatHappened": "The code let the caller finish signing in to your account with a password they had already stolen.",
-            "why": "Legitimate IT staff never need your one-time code. The code only works for the person trying to sign in right now — the caller.",
-            "signals": ["Code text says \"never share\"", "Pressure of a 6pm deadline", "Name-dropping your manager"],
-            "nextTime": "Never share codes. End the call and phone the service desk on its published number.",
+            "whatHappened": "این کد به تماس‌گیرنده اجازه داد با رمز عبوری که قبلاً از شما سرقت کرده بود وارد حسابتان شود.",
+            "why": "کارشناسان واقعی IT هرگز به کد یک‌بار مصرف شما نیاز ندارند. کد فقط برای شخصی معتبر است که در همان لحظه در حال لاگین است — یعنی خود تماس‌گیرنده.",
+            "signals": ["متن پیامک صراحتاً می‌گوید هرگز به اشتراک نگذارید", "فشار ضرب‌الاجل ساعت ۶", "نام بردن از مدیر مستقیم برای جلب اعتماد"],
+            "nextTime": "هرگز کدهای تایید را نخوانید. تماس را قطع کرده و با شماره رسمی پشتیبانی تماس بگیرید.",
             "reinforcedSkills": ["mfa_awareness"]
           }
         },
         {
           "id": "call-back",
-          "label": "Say you'll call the service desk back on the published number, and hang up",
+          "label": "بگویید خودتان با شماره داخلی رسمی میز خدمت تماس می‌گیرید و گوشی را قطع کنید",
           "classification": "safe",
           "behaviors": ["verified_independent_channel", "declined_request"],
           "scoreDelta": 3,
@@ -73,16 +73,16 @@
           ],
           "next": "real-desk",
           "feedback": {
-            "whatHappened": "You ended the call politely and dialled ext. 4400 from the intranet.",
-            "why": "A callback through a number you look up yourself defeats caller-ID spoofing.",
-            "signals": ["Unsolicited call asking for a code", "Deadline pressure"],
-            "nextTime": "Keep doing this. Genuine IT staff are happy for you to call back.",
+            "whatHappened": "تماس را مؤدبانه قطع کردید و مستقیماً داخلی ۴۴۰۰ را از اینترانت شماره‌گیری نمودید.",
+            "why": "تماس مجدد با شماره استعلام‌شده توسط خودتان، هرگونه جعل هویت و جعل Caller ID را خنثی می‌کند.",
+            "signals": ["تماس غیرمنتظره و درخواست کد تایید", "اضطرار زمانی"],
+            "nextTime": "این بهترین واکنش ممکن است؛ کارشناسان واقعی پشتیبانی همیشه از تماس مجدد شما استقبال می‌کنند.",
             "reinforcedSkills": ["independent_verification"]
           }
         },
         {
           "id": "ask-questions",
-          "label": "Ask Daniel for his employee ID and ticket number first",
+          "label": "ابتدا شماره پرسنلی دانیال و شماره تیکت پشتیبانی را از او بپرسید",
           "classification": "partially_safe",
           "behaviors": ["verified_in_band"],
           "scoreDelta": 0,
@@ -92,10 +92,10 @@
           ],
           "next": "caller-answers",
           "feedback": {
-            "whatHappened": "Daniel answers instantly with a plausible ID and ticket number.",
-            "why": "Questions asked on the same call can be answered by a prepared attacker. The details can't be verified from inside the call.",
-            "signals": ["Answers are easy to make up"],
-            "nextTime": "Verify by calling back through a published number rather than quizzing the caller.",
+            "whatHappened": "دانیال بلافاصله یک شماره پرسنلی و تیکت ساختگی و باورپذیر به شما تحویل داد.",
+            "why": "مهاجمان آماده به سادگی به سوالات تلفنی پاسخ‌های دروغین می‌دهند؛ صحت اطلاعات در داخل همان تماس قابل تایید نیست.",
+            "signals": ["پاسخ‌های ساختگی و آماده"],
+            "nextTime": "به جای بازجویی از تماس‌گیرنده، تماس را قطع کرده و خودتان با شماره رسمی تماس بگیرید.",
             "reinforcedSkills": ["independent_verification"]
           }
         }
@@ -106,18 +106,18 @@
       "kind": "decision",
       "artifact": {
         "type": "call",
-        "caller": { "name": "Daniel from IT", "number": "Caller ID: HALVORSEN IT", "claimedRole": "Service Desk, migration team" },
+        "caller": { "name": "دانیال از پشتیبانی IT", "number": "شناسه تماس: HALVORSEN IT", "claimedRole": "میز خدمت، تیم مهاجرت ایمیل" },
         "transcript": [
-          { "speaker": "caller", "text": "Sure — employee ID 20931, ticket INC-448210. Look, I've got twelve mailboxes to finish; if yours isn't done by six you'll lose access over the weekend. Just read me the code." }
+          { "speaker": "caller", "text": "حتماً — شماره پرسنلی ۲۰۹۳۱، تیکت INC-448210. ببینید، من ۱۲ تا ایمیل دیگه دارم که باید انجام بدم؛ اگه تا ۶ درست نشه دسترسی ایمیلت در تعطیلات قطع میشه. فقط کد رو برام بخونید." }
         ]
       },
-      "prompt": "What do you do?",
+      "prompt": "او شماره تیکت را ارائه داد. چه تصمیمی می‌گیرید؟",
       "cues": ["urgency", "authority"],
       "inspectables": [],
       "options": [
         {
           "id": "read-code-2",
-          "label": "He has a ticket number — read him the code",
+          "label": "او شماره تیکت دارد — کد را برایش بخوانید",
           "classification": "unsafe",
           "behaviors": ["mfa_code_shared"],
           "scoreDelta": -3,
@@ -127,16 +127,16 @@
           ],
           "next": "after-code",
           "feedback": {
-            "whatHappened": "The caller used the code to take over your account.",
-            "why": "Ticket numbers and IDs are easy to invent. Pressure increased as soon as you hesitated — a classic sign.",
-            "signals": ["Escalating threat of losing access", "Code text says never share"],
-            "nextTime": "Never share a code, whatever details the caller has.",
+            "whatHappened": "تماس‌گیرنده با استفاده از کد بلافاصله حساب کاربری شما را تصاحب کرد.",
+            "why": "ساختن شماره تیکت بسیار آسان است. به محض تردید شما، فشار روانی و تهدید به قطع دسترسی افزایش یافت که نشانه کلاسیک فریبکاری است.",
+            "signals": ["افزایش تهدید به قطع دسترسی", "پیامک به صراحت منع کرده بود"],
+            "nextTime": "صرف‌نظر از اطلاعاتی که تماس‌گیرنده ادعا می‌کند، هرگز کدهای تایید را بازگو نکنید.",
             "reinforcedSkills": ["mfa_awareness"]
           }
         },
         {
           "id": "call-back-2",
-          "label": "Tell him you'll call the service desk yourself, and hang up",
+          "label": "بگویید خودتان شخصاً با پشتیبانی تماس می‌گیرید و فوراً گوشی را قطع کنید",
           "classification": "safe",
           "behaviors": ["verified_independent_channel", "declined_request"],
           "scoreDelta": 2,
@@ -147,10 +147,10 @@
           ],
           "next": "real-desk",
           "feedback": {
-            "whatHappened": "You held your ground under increasing pressure.",
-            "why": "Increasing pressure after hesitation is itself a warning sign.",
-            "signals": ["Escalating urgency"],
-            "nextTime": "You can skip the questions and go straight to the callback.",
+            "whatHappened": "در برابر تشدید فشار روانی مقاومت کردید و پایبند به رویه امن ماندید.",
+            "why": "عصبانیت یا تهدید تماس‌گیرنده پس از مقاومت شما، خود گواه قطعی فریبکار بودن اوست.",
+            "signals": ["اضطرار فزاینده و غیرمنطقی"],
+            "nextTime": "می‌توانید مستقیماً و بدون اتلاف وقت برای سوال پرسیدن تماس را قطع کنید.",
             "reinforcedSkills": ["authority_resistance"]
           }
         }
@@ -161,44 +161,44 @@
       "kind": "decision",
       "artifact": {
         "type": "call",
-        "caller": { "name": "Service Desk", "number": "ext. 4400", "claimedRole": "Halvorsen IT Service Desk" },
+        "caller": { "name": "میز خدمت فناوری اطلاعات", "number": "داخلی ۴۴۰۰", "claimedRole": "پشتیبانی رسمی هالوورسن" },
         "transcript": [
-          { "speaker": "caller", "text": "There's no migration work tonight and nobody named Daniel on the team. Please don't share that code. It sounds like someone has your password — can you reset it now through the portal?" }
+          { "speaker": "caller", "text": "امشب هیچ برنامه‌ای برای انتقال ایمیل نداریم و شخصی به نام دانیال در تیم ما نیست! لطفاً به هیچ وجه آن کد را به او ندهید. به نظر می‌رسد کسی رمز عبور شما را دارد — می‌توانید همین الان از طریق پرتال رسمی آن را ریست کنید؟" }
         ]
       },
-      "prompt": "The call was an impersonation attempt. What next?",
+      "prompt": "جعلی بودن تماس اثبات شد. اکنون چه اقدامی انجام می‌دهید؟",
       "cues": [],
       "inspectables": [],
       "options": [
         {
           "id": "reset-and-report",
-          "label": "Reset your password now and give the service desk the caller's details",
+          "label": "همین الان رمز عبورتان را ریست کنید و مشخصات تماس جعلی را به میز خدمت بدهید",
           "classification": "safe",
           "behaviors": ["reported", "password_changed"],
           "scoreDelta": 2,
           "skillEffects": [{ "skill": "incident_reporting", "delta": 2 }],
           "next": "end-secure",
           "feedback": {
-            "whatHappened": "Your password was reset, and security began tracking the campaign targeting your department.",
-            "why": "The attacker knew your password, so resetting it and reporting closes the gap.",
-            "signals": ["Attacker already had your password"],
-            "nextTime": "Excellent response.",
+            "whatHappened": "رمز شما ریست شد و تیم امنیت پیگیری کمپین جعل هویت علیه دپارتمان شما را آغاز کرد.",
+            "why": "مهاجم رمز شما را در دست داشت؛ با تغییر رمز و ثبت گزارش، رخنه کاملاً مسدود گردید.",
+            "signals": ["مهاجم از قبل رمز عبور را تصاحب کرده بود"],
+            "nextTime": "واکنش فوق‌العاده و تحسین‌برانگیز.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "reset-only",
-          "label": "Reset your password later this evening",
+          "label": "تغییر رمز را به آخر شب موکول کنید",
           "classification": "partially_safe",
           "behaviors": ["delayed_action"],
           "scoreDelta": 0,
           "skillEffects": [{ "skill": "incident_reporting", "delta": -1 }],
           "next": "end-delayed",
           "feedback": {
-            "whatHappened": "The attacker kept trying other routes into your account for several hours.",
-            "why": "A stolen password is an active risk. Delay gives the attacker time.",
-            "signals": ["Confirmed credential exposure"],
-            "nextTime": "Act on confirmed compromise immediately.",
+            "whatHappened": "مهاجم چندین ساعت به آزمودن سایر روش‌های نفوذ به حسابتان ادامه داد.",
+            "why": "رمز سرقت‌شده یک خطر فعال است و تاخیر در تغییر آن به مهاجم فرصت دور زدن می‌دهد.",
+            "signals": ["افشای قطعی رمز عبور"],
+            "nextTime": "در صورت تایید افشای رمز، بلافاصله آن را تغییر دهید.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
@@ -207,49 +207,49 @@
     {
       "id": "after-code",
       "kind": "decision",
-      "artifact": { "type": "narrative", "title": "Ten minutes later", "text": ["You receive an email: \"New sign-in to your account from an unrecognised device.\" You didn't sign in anywhere new."] },
-      "prompt": "What do you do?",
+      "artifact": { "type": "narrative", "title": "ده دقیقه بعد", "text": ["ایمیلی دریافت می‌کنید: «ورود به حساب از یک دستگاه ناشناس جدید». در حالی که شما به هیچ دستگاه جدیدی متصل نشده‌اید."] },
+      "prompt": "متوجه تصاحب حساب شده‌اید. چه اقدامی می‌کنید؟",
       "cues": [],
       "inspectables": [],
       "options": [
         {
           "id": "report-immediately",
-          "label": "Call the service desk on ext. 4400 right away and explain what happened",
+          "label": "بلافاصله با داخلی ۴۴۰۰ تماس بگیرید و ماجرای خواندن کد را صادقانه توضیح دهید",
           "classification": "safe",
           "behaviors": ["reported"],
           "scoreDelta": 2,
           "skillEffects": [{ "skill": "incident_reporting", "delta": 3 }],
           "next": "end-contained",
           "feedback": {
-            "whatHappened": "The service desk locked the account, ended the attacker's session and reset your credentials.",
-            "why": "Reporting within minutes stopped the attacker before they could use your mailbox.",
-            "signals": ["Unrecognised sign-in alert"],
-            "nextTime": "Honest, fast reporting is exactly right.",
+            "whatHappened": "میز خدمت حساب را قفل کرد، نشست مهاجم را ابطال نمود و اعتبارنامه را ریست کرد.",
+            "why": "گزارش ظرف چند دقیقه مانع از سوءاستفاده مهاجم از ایمیل شما شد.",
+            "signals": ["هشدار ورود دستگاه ناشناس"],
+            "nextTime": "گزارش سریع و صادقانه بهترین تصمیم بود.",
             "reinforcedSkills": ["incident_reporting"]
           }
         },
         {
           "id": "hope-its-fine",
-          "label": "Assume it's the migration and ignore the alert",
+          "label": "فرض کنید این ورود مربوط به همان مهاجرت دانیال بوده و هشدار را نادیده بگیرید",
           "classification": "unsafe",
           "behaviors": ["incident_concealed"],
           "scoreDelta": -3,
           "skillEffects": [{ "skill": "incident_reporting", "delta": -3 }],
           "next": "end-compromised",
           "feedback": {
-            "whatHappened": "The attacker used your mailbox to send fake invoices to customers overnight.",
-            "why": "Sign-in alerts after sharing a code are a strong sign of account takeover.",
-            "signals": ["New device sign-in right after sharing a code"],
-            "nextTime": "Report immediately — no one will blame you for being tricked.",
+            "whatHappened": "مهاجم در طول شب از ایمیل شما برای ارسال فاکتورهای جعلی به مشتریان استفاده کرد.",
+            "why": "هشدار ورود دستگاه جدید پس از اعلام کد نشانه قطعی نفوذ به حساب است.",
+            "signals": ["لاگین دستگاه جدید بلافاصله پس از اشتراک کد"],
+            "nextTime": "فوراً گزارش دهید — هیچ توبیخی برای فریب خوردن وجود ندارد.",
             "reinforcedSkills": ["incident_reporting"]
           }
         }
       ]
     },
-    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "Impersonation stopped", "summary": "No code was shared, your password was reset, and security was alerted." },
-    { "id": "end-delayed", "kind": "end", "outcome": "contained", "title": "Stopped, but slowly", "summary": "The code wasn't shared, but the stolen password stayed active for hours." },
-    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "Takeover contained", "summary": "Fast reporting limited the damage after the code was shared." },
-    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "Account taken over", "summary": "Your mailbox was used to defraud customers." }
+    { "id": "end-secure", "kind": "end", "outcome": "secure", "title": "شکست کامل حمله ویشینگ تلفنی", "summary": "هیچ کدی افشا نشد، رمز عبور تغییر یافت و امنیت سازمان از حمله مطلع گردید." },
+    { "id": "end-delayed", "kind": "end", "outcome": "contained", "title": "دفع خطر با تاخیر در ریست رمز", "summary": "کد افشا نشد، اما رمز سرقت‌شده برای ساعت‌ها فعال باقی ماند." },
+    { "id": "end-contained", "kind": "end", "outcome": "contained", "title": "مهار سریع پس از افشای کد", "summary": "گزارش‌دهی سریع خسارت ناشی از افشای کد را محدود و کنترل کرد." },
+    { "id": "end-compromised", "kind": "end", "outcome": "compromised", "title": "تسخیر کامل حساب کاربری", "summary": "ایمیل شما برای کلاهبرداری مالی و ارسال فاکتورهای جعلی به مشتریان مورد سوءاستفاده قرار گرفت." }
   ],
   "remediation": { "trainingModuleIds": ["impersonation_calls_and_chat", "mfa_prompts_and_codes"] }
 }

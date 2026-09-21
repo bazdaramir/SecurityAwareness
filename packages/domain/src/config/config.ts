@@ -1,6 +1,4 @@
 import { z } from "zod";
-import { ContextPolicySchema, DEFAULT_CONTEXT_POLICY } from "../behavior/context.js";
-import { DEFAULT_EVIDENCE_POLICY, EvidencePolicySchema } from "../evidence/uncertainty.js";
 
 /**
  * Versioned scoring + adaptation configuration. Every numeric value here is a PRODUCT DECISION
@@ -56,12 +54,7 @@ export const AdaptiveConfigSchema = z.object({
     challengeDistance: z.number(),
     neverCompleted: z.number(),
     sameAsTriggerScenario: z.number(),
-    recoveryStep: z.number().default(0),
   }),
-  /** A micro-training completed this many days before a repeated failure is treated as not (yet) effective. */
-  interventionWindowDays: z.number().int().min(0).default(0),
-  /** Skill reinforced when a learner did not report after a mistake (recovery-aware R1). */
-  reportingSkillId: z.string().optional(),
 });
 
 export const ScoringConfigSchema = z.object({
@@ -69,8 +62,6 @@ export const ScoringConfigSchema = z.object({
   description: z.string(),
   skillModel: SkillModelConfigSchema,
   adaptive: AdaptiveConfigSchema,
-  evidence: EvidencePolicySchema.default(DEFAULT_EVIDENCE_POLICY),
-  context: ContextPolicySchema.default(DEFAULT_CONTEXT_POLICY),
 });
 
 export type SkillModelConfig = z.infer<typeof SkillModelConfigSchema>;

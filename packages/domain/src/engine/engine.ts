@@ -12,7 +12,7 @@ import type { NewSessionEvent, SessionCommand, SessionEvent, SessionEventType } 
  * It knows nothing about phishing, MFA or BEC — those differences live entirely in scenario data.
  */
 
-export type BehaviorSignal = "report" | "verification" | "concealment" | "none";
+export type BehaviorSignal = "report" | "verification" | "none";
 
 export interface EngineContext {
   definition: ScenarioDefinition;
